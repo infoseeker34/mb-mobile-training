@@ -354,7 +354,8 @@ const TrainingScreen = ({ navigation }) => {
       setPlanToAssign(null);
     } catch (error) {
       console.error('Error saving assignment:', error);
-      Alert.alert('Error', error.hasServerMessage ? error.message : 'Failed to assign plan to schedule');
+      // The modal shows the alert (with our generic text) and stays open.
+      throw error;
     }
   };
 
@@ -815,6 +816,7 @@ const TrainingScreen = ({ navigation }) => {
       {planToAssign && (
         <AssignmentModal
           visible={showAssignmentModal}
+          genericErrorMessage="Failed to assign plan to schedule"
           onClose={() => {
             setShowAssignmentModal(false);
             setPlanToAssign(null);
