@@ -30,6 +30,25 @@ import Layout from '../../constants/Layout';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const VIDEO_HEIGHT = SCREEN_WIDTH * 0.5625; // 16:9 aspect ratio
 
+// Phases in session order. Anything else (no phase, or a phase from a newer server) is unphased.
+const PHASES = [
+  { value: 'warm_up', label: 'Warm-up' },
+  { value: 'technical', label: 'Technical' },
+  { value: 'game', label: 'Game' },
+  { value: 'cool_down', label: 'Cool-down' },
+];
+
+// Unphased tasks first (no header), then one group per phase that has tasks. Saved order is kept within a group.
+const groupTasksByPhase = (tasks = []) => {
+  const known = new Set(PHASES.map((p) => p.value));
+  const groups = [{ label: null, tasks: tasks.filter((t) => !known.has(t.phase)) }];
+  PHASES.forEach(({ value, label }) => groups.push({ label, tasks: tasks.filter((t) => t.phase === value) }));
+  return groups.filter((g) => g.tasks.length > 0);
+};
+
+// XP comes from the server; older APIs only send timeTarget and xpPerMinute.
+const taskXp = (task) => task.xp ?? task.timeTarget * task.xpPerMinute;
+
 const PlanDetailsScreen = ({ route, navigation }) => {
   const { assignmentId, programId, programName = 'Training Plan' } = route.params || {};
   const { user } = useAuth();
@@ -231,10 +250,11 @@ const PlanDetailsScreen = ({ route, navigation }) => {
   };
 
   const renderTask = (task, index) => {
-    const totalXp = task.timeTarget * task.xpPerMinute;
+    const totalXp = taskXp(task);
+    const cardKey = task.planTaskId || task.taskId;
     
     return (
-      <View key={task.taskId} style={styles.taskCard}>
+      <View key={cardKey} style={styles.taskCard}>
         <View style={styles.taskHeader}>
           <View style={styles.taskNumberBadge}>
             <Text style={styles.taskNumber}>{index + 1}</Text>
@@ -256,7 +276,19 @@ const PlanDetailsScreen = ({ route, navigation }) => {
             <Ionicons name="trophy-outline" size={16} color={Colors.warning} />
             <Text style={styles.taskMetaText}>{totalXp} XP</Text>
           </View>
+          {!!task.reps && (
+            <View style={styles.taskMetaItem}>
+              <Ionicons name="repeat-outline" size={16} color={Colors.primary} />
+              <Text style={styles.taskMetaText}>Reps: {task.reps}</Text>
+            </View>
+          )}
         </View>
+
+        {task.game && (
+          <View style={styles.gameBadge}>
+            <Text style={styles.gameBadgeText}>🎮 Play on Magic Board: {task.game.name}</Text>
+          </View>
+        )}
 
         {task.primaryVideoUrl && (
           <TouchableOpacity
@@ -268,10 +300,10 @@ const PlanDetailsScreen = ({ route, navigation }) => {
           </TouchableOpacity>
         )}
 
-        {renderCollapsibleSection(task.taskId, 'instructions', 'Instructions', task.instructions, 'list-outline')}
-        {renderCollapsibleSection(task.taskId, 'tips', 'Tips', task.tips, 'bulb-outline')}
-        {renderCollapsibleSection(task.taskId, 'safety', 'Safety Notes', task.safetyNotes, 'shield-checkmark-outline')}
-        {renderCollapsibleSection(task.taskId, 'equipment', 'Equipment', task.equipment, 'fitness-outline')}
+        {renderCollapsibleSection(cardKey, 'instructions', 'Instructions', task.instructions, 'list-outline')}
+        {renderCollapsibleSection(cardKey, 'tips', 'Tips', task.tips, 'bulb-outline')}
+        {renderCollapsibleSection(cardKey, 'safety', 'Safety Notes', task.safetyNotes, 'shield-checkmark-outline')}
+        {renderCollapsibleSection(cardKey, 'equipment', 'Equipment', task.equipment, 'fitness-outline')}
       </View>
     );
   };
@@ -302,6 +334,12 @@ const PlanDetailsScreen = ({ route, navigation }) => {
   }
 
   if (!planData) return null;
+
+  const taskGroups = groupTasksByPhase(planData.tasks);
+  // The order shown is the order the session plays: ActiveTraining walks planData.tasks in order.
+  const listedTasks = taskGroups.flatMap((g) => g.tasks);
+  const sessionPlanData = { ...planData, tasks: planData.tasks ? listedTasks : planData.tasks };
+  const planTotalXp = planData.totalXp ?? listedTasks.reduce((sum, t) => sum + taskXp(t), 0);
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
@@ -363,7 +401,7 @@ const PlanDetailsScreen = ({ route, navigation }) => {
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
               <Ionicons name="trophy-outline" size={20} color={Colors.warning} />
-              <Text style={styles.statValue}>{planData.totalXp}</Text>
+              <Text style={styles.statValue}>{planTotalXp}</Text>
               <Text style={styles.statLabel}>XP</Text>
             </View>
           </View>
@@ -371,7 +409,16 @@ const PlanDetailsScreen = ({ route, navigation }) => {
 
         <View style={styles.tasksSection}>
           <Text style={styles.sectionTitle}>Training Tasks</Text>
-          {planData.tasks?.map((task, index) => renderTask(task, index))}
+          {taskGroups.map((group) => (
+            <React.Fragment key={group.label || 'unphased'}>
+              {group.label && (
+                <Text style={styles.phaseHeader} accessibilityRole="header" numberOfLines={1}>
+                  {group.label}
+                </Text>
+              )}
+              {group.tasks.map((task) => renderTask(task, listedTasks.indexOf(task)))}
+            </React.Fragment>
+          ))}
         </View>
 
         <View style={styles.bottomPadding} />
@@ -384,7 +431,7 @@ const PlanDetailsScreen = ({ route, navigation }) => {
             <TouchableOpacity 
               style={[styles.actionButton, styles.primaryButton]}
               onPress={() => navigation.navigate('ActiveTraining', { 
-                planData, 
+                planData: sessionPlanData, 
                 assignmentId: currentAssignment?.assignmentId 
               })}
             >
@@ -407,7 +454,7 @@ const PlanDetailsScreen = ({ route, navigation }) => {
             <TouchableOpacity 
               style={[styles.actionButton, styles.primaryButton, canEditPersonalAssignment ? { flex: 2 } : { flex: 1 }]}
               onPress={() => navigation.navigate('ActiveTraining', { 
-                planData, 
+                planData: sessionPlanData, 
                 assignmentId: currentAssignment?.assignmentId 
               })}
             >
@@ -427,7 +474,7 @@ const PlanDetailsScreen = ({ route, navigation }) => {
             </TouchableOpacity>
             <TouchableOpacity 
               style={[styles.actionButton, styles.primaryButton, { flex: 2 }]}
-              onPress={() => navigation.navigate('ActiveTraining', { planData, assignmentId: null })}
+              onPress={() => navigation.navigate('ActiveTraining', { planData: sessionPlanData, assignmentId: null })}
             >
               <Ionicons name="play" size={20} color={Colors.white} style={{ marginRight: 8 }} />
               <Text style={styles.actionButtonText}>Start Training</Text>
@@ -610,6 +657,26 @@ const styles = StyleSheet.create({
   // Tasks Section
   tasksSection: {
     padding: Layout.spacing.lg,
+  },
+  phaseHeader: {
+    fontSize: Layout.fontSize.lg,
+    fontWeight: '700',
+    color: Colors.primary,
+    marginTop: Layout.spacing.sm,
+    marginBottom: Layout.spacing.sm,
+  },
+  gameBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: Colors.primary + '20',
+    paddingHorizontal: Layout.spacing.md,
+    paddingVertical: Layout.spacing.xs,
+    borderRadius: Layout.borderRadius.md,
+    marginBottom: Layout.spacing.sm,
+  },
+  gameBadgeText: {
+    fontSize: Layout.fontSize.sm,
+    fontWeight: '600',
+    color: Colors.primary,
   },
   sectionTitle: {
     fontSize: Layout.fontSize.xl,
