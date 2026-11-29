@@ -22,6 +22,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Unit tests (Jest + React Native Testing Library). CI=true: no watch mode.
+      - name: Unit tests
+        run: npm test -- --ci
+        env:
+          CI: 'true'
+
       # Hard gate: a full web export bundles the whole app through Metro, so it
       # catches the breakage class we otherwise only find by hand — bad imports,
       # JSX/syntax errors, unresolved modules.
