@@ -5,7 +5,7 @@ export const legacyPlan = {
   description: 'Build a reliable jump shot.',
   difficulty: 'medium',
   sportCategory: 'basketball',
-  estimatedDurationMinutes: 30,
+  estimatedDuration: 30,
   totalXp: 240,
   tasks: [
     {

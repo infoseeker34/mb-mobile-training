@@ -389,7 +389,7 @@ const PlanDetailsScreen = ({ route, navigation }) => {
           <View style={styles.planStats}>
             <View style={styles.statItem}>
               <Ionicons name="time-outline" size={20} color={Colors.primary} />
-              <Text style={styles.statValue}>{planData.estimatedDurationMinutes}</Text>
+              <Text style={styles.statValue}>{planData.estimatedDuration ?? 0}</Text>
               <Text style={styles.statLabel}>minutes</Text>
             </View>
             <View style={styles.statDivider} />

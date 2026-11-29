@@ -44,6 +44,7 @@ const AssignmentModal = ({
   isEditing = false,
   teams = [],
   userRole = 'player',
+  genericErrorMessage = 'Failed to save assignment',
 }) => {
   const [assignmentType, setAssignmentType] = useState('personal');
   const [selectedTeam, setSelectedTeam] = useState('');
@@ -139,7 +140,7 @@ const AssignmentModal = ({
       onClose();
     } catch (error) {
       // Show the server's reason when it gave one; otherwise (network, timeout, bare 5xx) the generic text.
-      Alert.alert('Error', error.hasServerMessage ? error.message : 'Failed to save assignment');
+      Alert.alert('Error', error.hasServerMessage ? error.message : genericErrorMessage);
     } finally {
       setSaving(false);
     }

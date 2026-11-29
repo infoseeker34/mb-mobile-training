@@ -35,10 +35,11 @@ const DRAFTS_MESSAGE = 'This plan has 2 draft tasks. Publish them first, or publ
 const apiError = (message, status, code) =>
   Object.assign(new Error(message), { status, code, hasServerMessage: true });
 
-const startAssign = async () => {
+const startAssign = async (note) => {
   render(<TrainingScreen navigation={{ navigate: jest.fn() }} />);
   // the button calls e.stopPropagation(), which a bare fireEvent.press does not supply
   fireEvent.press(await screen.findByText('Assign to Schedule'), { stopPropagation: jest.fn() });
+  if (note) fireEvent.changeText(await screen.findByPlaceholderText(/Add notes/), note);
   fireEvent.press(await screen.findByText('Save'));
 };
 
@@ -89,5 +90,43 @@ describe('TrainingScreen assign flow', () => {
     assignmentApi.createAssignment.mockResolvedValue({ assignmentId: 'a-1' });
     await startAssign();
     await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Success', 'Plan assigned to schedule successfully!'));
+  });
+
+  describe('assign modal after a refusal (TD P9.14)', () => {
+    const errorAlerts = () => alertSpy.mock.calls.filter(([title]) => title === 'Error');
+
+    it('AC-5: a server refusal alerts once, shows no success, and keeps the modal open with the note', async () => {
+      assignmentApi.createAssignment.mockRejectedValue(apiError(DRAFTS_MESSAGE, 409, 'PLAN_HAS_DRAFTS'));
+      await startAssign('Before school');
+      await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Error', DRAFTS_MESSAGE));
+      await waitFor(() => expect(screen.getByText('Save')).toBeOnTheScreen());
+      expect(errorAlerts()).toHaveLength(1);
+      expect(alertSpy).not.toHaveBeenCalledWith('Success', expect.anything());
+      expect(screen.getByDisplayValue('Before school')).toBeOnTheScreen();
+    }, 15000);
+
+    it.each([
+      ['a network error', Object.assign(new Error('Network Error'), { hasServerMessage: false })],
+      ['a 500 without a body', Object.assign(new Error('Request failed with status code 500'), { status: 500, hasServerMessage: false })],
+    ])('AC-6: %s alerts the generic text once and keeps the modal open', async (_name, error) => {
+      assignmentApi.createAssignment.mockRejectedValue(error);
+      await startAssign('Before school');
+      await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Error', 'Failed to assign plan to schedule'));
+      await waitFor(() => expect(screen.getByText('Save')).toBeOnTheScreen());
+      expect(errorAlerts()).toHaveLength(1);
+      expect(screen.getByDisplayValue('Before school')).toBeOnTheScreen();
+    }, 15000);
+
+    it('AC-7: saving again after a refusal succeeds, alerts success and closes the modal', async () => {
+      assignmentApi.createAssignment
+        .mockRejectedValueOnce(apiError(DRAFTS_MESSAGE, 409, 'PLAN_HAS_DRAFTS'))
+        .mockResolvedValueOnce({ assignmentId: 'a-1' });
+      await startAssign('Before school');
+      await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Error', DRAFTS_MESSAGE));
+      await waitFor(() => expect(screen.getByText('Save')).toBeOnTheScreen());
+      fireEvent.press(screen.getByText('Save'));
+      await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Success', 'Plan assigned to schedule successfully!'));
+      await waitFor(() => expect(screen.queryByText('Save')).toBeNull());
+    }, 15000);
   });
 });

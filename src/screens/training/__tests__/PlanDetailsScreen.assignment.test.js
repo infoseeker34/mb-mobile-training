@@ -24,7 +24,7 @@ const planFixture = {
   name: 'Shooting Fundamentals',
   difficulty: 'beginner',
   sportCategory: 'basketball',
-  estimatedDurationMinutes: 30,
+  estimatedDuration: 30,
   totalXp: 100,
   tasks: [{ taskId: 't1', name: 'Form Shooting', timeTarget: 10, xpPerMinute: 2 }],
 };

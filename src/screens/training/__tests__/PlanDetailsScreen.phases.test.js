@@ -42,7 +42,7 @@ const plan = (tasks, over = {}) => ({
   name: 'Shooting Fundamentals',
   difficulty: 'medium',
   sportCategory: 'basketball',
-  estimatedDurationMinutes: 40,
+  estimatedDuration: 40,
   totalXp: 320,
   tasks,
   ...over,
@@ -147,7 +147,7 @@ describe('phase grouping', () => {
 
   it('AC-5: total time, task count and total XP are the plan values, unchanged by grouping', async () => {
     const data = plan([task('Stretch', { phase: 'warm_up' }), task('Layups', { phase: 'technical' })], {
-      estimatedDurationMinutes: 20,
+      estimatedDuration: 20,
       totalXp: 160,
     });
     await renderPlan(data);
