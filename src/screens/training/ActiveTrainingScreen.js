@@ -51,6 +51,8 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   const timeRemainingRef = useRef(0);
   const timerStartedRef = useRef(false);
   const minutesTrainedRef = useRef({}); // itemKey -> minutes trained, filled as items end
+  const endedItemsRef = useRef(new Set()); // itemKeys already completed or skipped: each ends once
+  const autoFinishRef = useRef(null); // pending auto-finish timeout after the timer hits 0
   
   // Audio players using expo-audio
   const player30s = useAudioPlayer(require('../../assets/sounds/beep.mp3'));
@@ -84,6 +86,9 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
       setLoadingPlan(false);
     }
   };
+
+  // Cancel a pending auto-finish when the screen goes away
+  useEffect(() => () => clearTimeout(autoFinishRef.current), []);
 
   // Configure audio mode on mount
   useEffect(() => {
@@ -152,7 +157,9 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
               playerComplete.play();
             }, 600);
             // Auto-finish the task after sounds play
-            setTimeout(() => {
+            clearTimeout(autoFinishRef.current);
+            autoFinishRef.current = setTimeout(() => {
+              autoFinishRef.current = null;
               handleTaskComplete();
             }, 1500);
             return 0;
@@ -255,6 +262,16 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     }
   };
 
+  // Start ending the current item. Returns false if it already ended (a late or repeated call),
+  // so each plan item is completed or skipped exactly once.
+  const beginEndingTask = () => {
+    clearTimeout(autoFinishRef.current);
+    autoFinishRef.current = null;
+    if (!currentTask || endedItemsRef.current.has(itemKey(currentTask))) return false;
+    endedItemsRef.current.add(itemKey(currentTask));
+    return true;
+  };
+
   // Record the minutes the timer actually ran for the item that is ending (0 if it never started).
   const recordTimeTrained = () => {
     const trainedSeconds = timerStartedRef.current
@@ -264,6 +281,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   };
 
   const handleSkipTask = () => {
+    if (!beginEndingTask()) return;
     recordTimeTrained();
     // Add time spent on this task (even if skipped) to total
     if (taskStartTime) {
@@ -283,6 +301,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   };
 
   const handleTaskComplete = () => {
+    if (!beginEndingTask()) return;
     recordTimeTrained();
     // Add time spent on this task to total
     if (taskStartTime) {

@@ -182,6 +182,60 @@ describe('AC-T2: real minutes per item', () => {
   });
 });
 
+describe('AC-T2: each plan item ends exactly once (auto-finish racing a tap)', () => {
+  const twoItems = () => makePlan([item({ timeTarget: 1 }), item({ taskId: 't2', planTaskId: 'pt2', timeTarget: 1 })]);
+
+  it('AC-T2: Finish within 1.5s of 0:00 keeps the minutes and counts the item once', async () => {
+    await mount(twoItems());
+    play();
+    tick(60); // timer at 0:00, auto-finish pending
+    press('Finish');
+    await flush(); // the late auto-finish would fire here
+    train(60, 'Finish');
+    await flush();
+    const body = completeBody();
+    expect(body.performanceData.map((p) => [p.timeSpent, p.completed])).toEqual([[1, true], [1, true]]);
+    expect(body.tasksCompleted).toBe(2);
+  });
+
+  it('AC-T2: Skip within 1.5s of 0:00 keeps the minutes and does not also complete the item', async () => {
+    await mount(twoItems());
+    play();
+    tick(60);
+    press('Skip');
+    await flush();
+    train(60, 'Finish');
+    await flush();
+    const body = completeBody();
+    expect(body.performanceData[0]).toMatchObject({ planTaskId: 'pt1', timeSpent: 1, completed: false, skipped: true });
+    expect(body.performanceData[1]).toMatchObject({ completed: true, timeSpent: 1 });
+    expect(body.tasksCompleted).toBe(1);
+  });
+
+  it('AC-T2: the late auto-finish does nothing once the player has moved on', async () => {
+    await mount(twoItems());
+    play();
+    tick(60);
+    press('Finish');
+    expect(screen.getByText('Task 2/2')).toBeTruthy();
+    await flush();
+    expect(screen.getByText('Task 2/2')).toBeTruthy(); // still on item 2, not skipped past
+  });
+
+  it('AC-T2: the summary counts and XP are right after the race', async () => {
+    completeResult = () => Promise.reject(new Error('offline'));
+    await mount(makePlan([item({ timeTarget: 2, xpPerMinute: 10 }), item({ taskId: 't2', planTaskId: 'pt2', timeTarget: 1, xpPerMinute: 10 })]));
+    play();
+    tick(120);
+    press('Finish');
+    await flush();
+    train(60, 'Finish');
+    await flush();
+    expect(screen.getByText('33')).toBeTruthy(); // 22 + 11
+    expect(screen.getByText('2')).toBeTruthy(); // Tasks Completed, not 3
+  });
+});
+
 describe('AC-1: the completion screen shows the server XP', () => {
   it('AC-1: while waiting it shows the local estimate, then the response totalXP', async () => {
     const pending = deferred();
