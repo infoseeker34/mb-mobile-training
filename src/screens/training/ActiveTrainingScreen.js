@@ -183,6 +183,49 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     return (match && match[2].length === 11) ? match[2] : null;
   };
 
+  // Media decision: media[0].kind when the server sends media, else primaryVideoUrl (older API).
+  // Only a playable YouTube video counts; any other or unknown kind is treated as no media.
+  const getPlayableVideoId = (task) => {
+    const first = Array.isArray(task?.media) ? task.media[0] : null;
+    if (first) {
+      return first.kind === 'video' ? getYouTubeVideoId(first.url || task.primaryVideoUrl) : null;
+    }
+    return getYouTubeVideoId(task?.primaryVideoUrl);
+  };
+
+  const asText = (value) => (Array.isArray(value) ? value.join(', ') : value);
+
+  const renderInstructionsCard = (task) => {
+    const sections = [
+      ['Instructions', task?.instructions],
+      ['Tips', task?.tips],
+      ['Safety Notes', task?.safetyNotes],
+      ['Equipment', task?.equipment],
+    ].filter(([, v]) => v && (!Array.isArray(v) || v.length > 0));
+    return (
+      <ScrollView
+        testID="instructions-card"
+        style={styles.instructionsCard}
+        contentContainerStyle={styles.instructionsContent}
+      >
+        {!task?.instructions && (
+          <>
+            <Text style={styles.instructionsTitle}>{task?.name}</Text>
+            {!!task?.description && (
+              <Text style={styles.instructionsText}>{task.description}</Text>
+            )}
+          </>
+        )}
+        {sections.map(([title, value]) => (
+          <View key={title} style={styles.instructionsSection}>
+            <Text style={styles.instructionsHeading}>{title}</Text>
+            <Text style={styles.instructionsText}>{asText(value)}</Text>
+          </View>
+        ))}
+      </ScrollView>
+    );
+  };
+
   const startTimer = () => {
     if (currentTask) {
       setTimeRemaining(currentTask.timeTarget * 60); // Convert minutes to seconds
@@ -443,7 +486,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   }
 
   // Active Task Screen
-  const videoId = getYouTubeVideoId(currentTask?.primaryVideoUrl);
+  const videoId = getPlayableVideoId(currentTask);
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
@@ -469,9 +512,21 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
               {currentTask.description}
             </Text>
           )}
+          {!!currentTask?.coachNotes && (
+            <View style={styles.noteBanner}>
+              <Text
+                style={styles.noteText}
+                numberOfLines={3}
+                accessibilityLabel={`Coach note: ${currentTask.coachNotes}`}
+              >
+                {currentTask.coachNotes}
+              </Text>
+            </View>
+          )}
         </View>
 
-        {/* Optimized Video Player */}
+        {/* Optimized Video Player, or the instructions card when there is nothing to play */}
+        {!videoId && renderInstructionsCard(currentTask)}
         {videoId && (
           <View style={styles.videoContainer}>
             <YoutubePlayer
@@ -507,6 +562,23 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
               </Text>
             </View>
           </View>
+
+          {!!currentTask?.reps && (
+            <Text
+              style={styles.repsText}
+              accessibilityLabel={`Reps: ${currentTask.reps}`}
+            >
+              {currentTask.reps}
+            </Text>
+          )}
+
+          {!!currentTask?.game?.name && (
+            <View style={styles.gameBadge}>
+              <Text style={styles.gameBadgeText}>
+                🎮 Play on Magic Board: {currentTask.game.name}
+              </Text>
+            </View>
+          )}
 
           <View style={styles.actionButtons}>
             <TouchableOpacity 
@@ -581,6 +653,68 @@ const styles = StyleSheet.create({
   videoContainer: {
     width: SCREEN_WIDTH,
     backgroundColor: Colors.black,
+  },
+  noteBanner: {
+    marginTop: Layout.spacing.xs,
+    padding: Layout.spacing.xs,
+    borderRadius: Layout.borderRadius.md,
+    backgroundColor: Colors.coachNoteBackground,
+  },
+  noteText: {
+    fontSize: Layout.fontSize.sm,
+    color: Colors.text,
+    lineHeight: 18,
+  },
+  repsText: {
+    fontSize: Layout.fontSize.sm,
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    marginBottom: Layout.spacing.xs,
+  },
+  gameBadge: {
+    alignSelf: 'center',
+    paddingHorizontal: Layout.spacing.sm,
+    paddingVertical: Layout.spacing.xs,
+    borderRadius: Layout.borderRadius.md,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.primary,
+    marginBottom: Layout.spacing.xs,
+  },
+  gameBadgeText: {
+    fontSize: Layout.fontSize.sm,
+    fontWeight: '600',
+    color: Colors.primary,
+  },
+  instructionsCard: {
+    flex: 1,
+    backgroundColor: Colors.surface,
+    marginHorizontal: Layout.spacing.md,
+    marginVertical: Layout.spacing.xs,
+    borderRadius: Layout.borderRadius.md,
+  },
+  instructionsContent: {
+    padding: Layout.spacing.md,
+  },
+  instructionsTitle: {
+    fontSize: Layout.fontSize.lg,
+    fontWeight: 'bold',
+    color: Colors.text,
+    marginBottom: Layout.spacing.xs,
+  },
+  instructionsSection: {
+    marginBottom: Layout.spacing.sm,
+  },
+  instructionsHeading: {
+    fontSize: Layout.fontSize.sm,
+    fontWeight: '700',
+    color: Colors.primary,
+    marginBottom: 2,
+  },
+  instructionsText: {
+    fontSize: Layout.fontSize.md,
+    color: Colors.text,
+    lineHeight: 22,
   },
   bottomSection: {
     paddingHorizontal: Layout.spacing.md,
