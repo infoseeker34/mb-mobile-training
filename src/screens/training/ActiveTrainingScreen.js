@@ -22,6 +22,7 @@ import apiClient from '../../services/api/apiClient';
 import planApi from '../../services/api/planApi';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import { estimateSessionXP, itemKey, serverTotalXP } from './sessionXp';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const VIDEO_HEIGHT = SCREEN_WIDTH * 0.5; // Optimized for space usage
@@ -44,6 +45,14 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   const [sessionId, setSessionId] = useState(null);
   const [totalTrainingTime, setTotalTrainingTime] = useState(0); // Accumulated time in seconds
   const [taskStartTime, setTaskStartTime] = useState(null);
+  const [serverXp, setServerXp] = useState(null); // totalXP from the complete response
+  // Seconds left on the running item's timer, kept in a ref so the auto-finish at 0 reads the
+  // current value instead of the one from the render that scheduled it.
+  const timeRemainingRef = useRef(0);
+  const timerStartedRef = useRef(false);
+  const minutesTrainedRef = useRef({}); // itemKey -> minutes trained, filled as items end
+  const endedItemsRef = useRef(new Set()); // itemKeys already completed or skipped: each ends once
+  const autoFinishRef = useRef(null); // pending auto-finish timeout after the timer hits 0
   
   // Audio players using expo-audio
   const player30s = useAudioPlayer(require('../../assets/sounds/beep.mp3'));
@@ -78,6 +87,9 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     }
   };
 
+  // Cancel a pending auto-finish when the screen goes away
+  useEffect(() => () => clearTimeout(autoFinishRef.current), []);
+
   // Configure audio mode on mount
   useEffect(() => {
     configureAudio();
@@ -91,6 +103,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     setVideoKey(prev => prev + 1); // Force video reload
     // Reset task start time for new task
     setTaskStartTime(null);
+    timerStartedRef.current = false;
   }, [currentTaskIndex]);
 
   // Start session when component mounts
@@ -112,6 +125,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
       interval = setInterval(() => {
         setTimeRemaining(prev => {
           const newTime = prev - 1;
+          timeRemainingRef.current = Math.max(newTime, 0);
           
           // Play 30 second warning
           if (newTime === 30 && !hasPlayed30sWarning) {
@@ -143,7 +157,9 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
               playerComplete.play();
             }, 600);
             // Auto-finish the task after sounds play
-            setTimeout(() => {
+            clearTimeout(autoFinishRef.current);
+            autoFinishRef.current = setTimeout(() => {
+              autoFinishRef.current = null;
               handleTaskComplete();
             }, 1500);
             return 0;
@@ -229,6 +245,8 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   const startTimer = () => {
     if (currentTask) {
       setTimeRemaining(currentTask.timeTarget * 60); // Convert minutes to seconds
+      timeRemainingRef.current = currentTask.timeTarget * 60;
+      timerStartedRef.current = true;
       setTimerActive(true);
       setTimerPaused(false);
       // Track when this task actually starts
@@ -244,7 +262,27 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     }
   };
 
+  // Start ending the current item. Returns false if it already ended (a late or repeated call),
+  // so each plan item is completed or skipped exactly once.
+  const beginEndingTask = () => {
+    clearTimeout(autoFinishRef.current);
+    autoFinishRef.current = null;
+    if (!currentTask || endedItemsRef.current.has(itemKey(currentTask))) return false;
+    endedItemsRef.current.add(itemKey(currentTask));
+    return true;
+  };
+
+  // Record the minutes the timer actually ran for the item that is ending (0 if it never started).
+  const recordTimeTrained = () => {
+    const trainedSeconds = timerStartedRef.current
+      ? Math.max(currentTask.timeTarget * 60 - timeRemainingRef.current, 0)
+      : 0;
+    minutesTrainedRef.current[itemKey(currentTask)] = Math.round((trainedSeconds / 60) * 100) / 100;
+  };
+
   const handleSkipTask = () => {
+    if (!beginEndingTask()) return;
+    recordTimeTrained();
     // Add time spent on this task (even if skipped) to total
     if (taskStartTime) {
       const taskEndTime = new Date();
@@ -252,7 +290,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
       setTotalTrainingTime(prev => prev + taskDuration);
     }
     
-    setSkippedTasks([...skippedTasks, currentTask.taskId]);
+    setSkippedTasks(prev => [...prev, itemKey(currentTask)]);
     setTimerActive(false);
     
     if (!isLastTask) {
@@ -263,6 +301,8 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   };
 
   const handleTaskComplete = () => {
+    if (!beginEndingTask()) return;
+    recordTimeTrained();
     // Add time spent on this task to total
     if (taskStartTime) {
       const taskEndTime = new Date();
@@ -270,7 +310,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
       setTotalTrainingTime(prev => prev + taskDuration);
     }
     
-    setCompletedTasks([...completedTasks, currentTask.taskId]);
+    setCompletedTasks(prev => [...prev, itemKey(currentTask)]);
     playerComplete.seekTo(0);
     playerComplete.play();
     setTimerActive(false);
@@ -351,15 +391,17 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
       }
 
       // Convert accumulated seconds to minutes
-      const totalTime = Math.ceil(totalTrainingTime / 60) || 1; // At least 1 minute
+      // The server accepts a whole number of minutes from 1 to 1440
+      const totalTime = Math.min(1440, Math.max(1, Math.ceil(totalTrainingTime / 60)));
       console.log(`Total training time: ${totalTime} minutes (${totalTrainingTime} seconds)`);
 
       // Build performance data for each task
       const performanceData = tasks.map(task => ({
+        planTaskId: task.planTaskId,
         taskId: task.taskId,
-        completed: completedTasks.includes(task.taskId),
-        skipped: skippedTasks.includes(task.taskId),
-        timeSpent: task.timeTarget || 0
+        completed: completedTasks.includes(itemKey(task)),
+        skipped: skippedTasks.includes(itemKey(task)),
+        timeSpent: minutesTrainedRef.current[itemKey(task)] || 0
       }));
 
       const completionData = {
@@ -379,6 +421,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
       
       if (response.data.status === 'success') {
         console.log('Training session completed successfully:', response.data.data);
+        setServerXp(serverTotalXP(response.data.data));
       }
     } catch (error) {
       console.error('Error completing training session:', error);
@@ -395,10 +438,14 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     const totalTasks = tasks.length;
     const completed = completedTasks.length;
     const skipped = skippedTasks.length;
-    const totalXp = completedTasks.reduce((sum, taskId) => {
-      const task = tasks.find(t => t.taskId === taskId);
-      return sum + (task?.xpPerMinute * task?.timeTarget || 0);
-    }, 0);
+    // The server's XP once it arrives; until then (or if the API sends none) an estimate that
+    // follows the server's rule, including the 60-minute cap.
+    const totalXp = serverXp ?? estimateSessionXP(tasks.map(task => ({
+      xpRate: task.xpPerMinute,
+      timeTarget: task.timeTarget,
+      minutes: minutesTrainedRef.current[itemKey(task)] || 0,
+      completed: completedTasks.includes(itemKey(task)),
+    })));
 
     return { totalTasks, completed, skipped, totalXp };
   };
