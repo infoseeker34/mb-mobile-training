@@ -6,6 +6,22 @@
 
 import apiClient from './apiClient';
 
+/**
+ * Turn a failed create/update call into an Error whose message is the server's own text
+ * (`response.data.message`) when it sent one. The HTTP status and the server's `code`
+ * (e.g. PLAN_HAS_DRAFTS) ride along; `hasServerMessage` tells a screen whether the text is
+ * the server's or only axios's ("Request failed with status code 500", "Network Error").
+ */
+function toServerError(error) {
+  const data = error?.response?.data;
+  const serverMessage = data && typeof data.message === 'string' && data.message ? data.message : null;
+  const mapped = new Error(serverMessage || error?.message || 'Request failed');
+  mapped.status = error?.response?.status;
+  mapped.code = data && typeof data === 'object' ? data.code : undefined;
+  mapped.hasServerMessage = serverMessage !== null;
+  return mapped;
+}
+
 const assignmentApi = {
   /**
    * Get user's plan assignments (personal + team)
@@ -167,7 +183,7 @@ const assignmentApi = {
       }
     } catch (error) {
       console.error('Error creating assignment:', error);
-      throw error;
+      throw toServerError(error);
     }
   },
 
@@ -193,7 +209,7 @@ const assignmentApi = {
       }
     } catch (error) {
       console.error('Error updating assignment:', error);
-      throw error;
+      throw toServerError(error);
     }
   },
 

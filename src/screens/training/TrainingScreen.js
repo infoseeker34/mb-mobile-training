@@ -354,7 +354,7 @@ const TrainingScreen = ({ navigation }) => {
       setPlanToAssign(null);
     } catch (error) {
       console.error('Error saving assignment:', error);
-      Alert.alert('Error', 'Failed to assign plan to schedule');
+      Alert.alert('Error', error.hasServerMessage ? error.message : 'Failed to assign plan to schedule');
     }
   };
 

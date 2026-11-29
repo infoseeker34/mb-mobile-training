@@ -45,6 +45,12 @@ const PlanDetailsScreen = ({ route, navigation }) => {
   const [assignmentType, setAssignmentType] = useState(null); // 'personal' | 'team' | null
   const [showAssignmentModal, setShowAssignmentModal] = useState(false);
 
+  // The server lets the assigner, org admins/managers and system admins change a personal
+  // assignment. The app offers the edit only to the assigner and system admins; the server decides.
+  const canEditPersonalAssignment =
+    !!user?.isSystemAdmin ||
+    (!!currentAssignment?.assignedBy && currentAssignment.assignedBy === user?.userId);
+
   useEffect(() => {
     fetchPlanDetails();
     if (user?.userId) {
@@ -387,17 +393,19 @@ const PlanDetailsScreen = ({ route, navigation }) => {
             </TouchableOpacity>
           </View>
         ) : assignmentType === 'personal' ? (
-          // Personal assignment: Start Training + Edit Assignment buttons
+          // Personal assignment: Start Training, plus Update for those who may change it
           <View style={styles.footerButtons}>
+            {canEditPersonalAssignment && (
+              <TouchableOpacity 
+                style={[styles.actionButton, styles.secondaryButton]}
+                onPress={() => setShowAssignmentModal(true)}
+              >
+                <Ionicons name="create-outline" size={20} color={Colors.primary} />
+                <Text style={styles.secondaryButtonText}>Update</Text>
+              </TouchableOpacity>
+            )}
             <TouchableOpacity 
-              style={[styles.actionButton, styles.secondaryButton]}
-              onPress={() => setShowAssignmentModal(true)}
-            >
-              <Ionicons name="create-outline" size={20} color={Colors.primary} />
-              <Text style={styles.secondaryButtonText}>Update</Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.actionButton, styles.primaryButton, { flex: 2 }]}
+              style={[styles.actionButton, styles.primaryButton, canEditPersonalAssignment ? { flex: 2 } : { flex: 1 }]}
               onPress={() => navigation.navigate('ActiveTraining', { 
                 planData, 
                 assignmentId: currentAssignment?.assignmentId 
