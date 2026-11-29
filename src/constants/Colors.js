@@ -48,6 +48,9 @@ const palette = {
   // Streak Fire Colors
   streakOrange: '#f97316',
   streakYellow: '#fbbf24',
+
+  // Coach note banner background (light amber; dark text on it is well above 4.5:1)
+  amberLight: '#fef3c7',
 };
 
 // Export organized color groups
@@ -81,6 +84,8 @@ export default {
   error: palette.error,
   info: palette.info,
   
+  coachNoteBackground: palette.amberLight,
+
   // Interactive States
   buttonPrimary: palette.primary,
   buttonPrimaryPressed: palette.primaryDark,

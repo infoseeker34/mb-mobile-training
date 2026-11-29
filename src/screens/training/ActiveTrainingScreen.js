@@ -512,19 +512,18 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
               {currentTask.description}
             </Text>
           )}
+          {!!currentTask?.coachNotes && (
+            <View style={styles.noteBanner}>
+              <Text
+                style={styles.noteText}
+                numberOfLines={3}
+                accessibilityLabel={`Coach note: ${currentTask.coachNotes}`}
+              >
+                {currentTask.coachNotes}
+              </Text>
+            </View>
+          )}
         </View>
-
-        {!!currentTask?.coachNotes && (
-          <View style={styles.noteBanner}>
-            <Text
-              style={styles.noteText}
-              numberOfLines={3}
-              accessibilityLabel={`Coach note: ${currentTask.coachNotes}`}
-            >
-              {currentTask.coachNotes}
-            </Text>
-          </View>
-        )}
 
         {/* Optimized Video Player, or the instructions card when there is nothing to play */}
         {!videoId && renderInstructionsCard(currentTask)}
@@ -573,7 +572,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
             </Text>
           )}
 
-          {currentTask?.game && (
+          {!!currentTask?.game?.name && (
             <View style={styles.gameBadge}>
               <Text style={styles.gameBadgeText}>
                 🎮 Play on Magic Board: {currentTask.game.name}
@@ -656,9 +655,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.black,
   },
   noteBanner: {
-    paddingHorizontal: Layout.spacing.md,
-    paddingVertical: Layout.spacing.xs,
-    backgroundColor: Colors.warningLight,
+    marginTop: Layout.spacing.xs,
+    padding: Layout.spacing.xs,
+    borderRadius: Layout.borderRadius.md,
+    backgroundColor: Colors.coachNoteBackground,
   },
   noteText: {
     fontSize: Layout.fontSize.sm,
@@ -676,7 +676,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Layout.spacing.sm,
     paddingVertical: Layout.spacing.xs,
     borderRadius: Layout.borderRadius.md,
-    backgroundColor: Colors.primaryLight,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.primary,
     marginBottom: Layout.spacing.xs,
   },
   gameBadgeText: {

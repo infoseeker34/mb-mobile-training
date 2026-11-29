@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react-native';
+import { render, screen, within } from '@testing-library/react-native';
 import ActiveTrainingScreen from '../ActiveTrainingScreen';
 import PlanDetailsScreen from '../PlanDetailsScreen';
 import planApi from '../../../services/api/planApi';
@@ -32,8 +32,8 @@ jest.mock('@expo/vector-icons', () => {
 });
 
 const YT = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
-const NOTE_140 = 'N'.repeat(140);
-const REPS_100 = 'R'.repeat(100);
+const NOTE_140 = 'Keep your elbow tucked and follow through on every shot '.repeat(3).slice(0, 140);
+const REPS_100 = 'Three sets of ten shots each foot with a short rest between every set '.repeat(2).slice(0, 100);
 
 const task = (over = {}) => ({
   taskId: 't1',
@@ -128,6 +128,51 @@ describe('ActiveTrainingScreen: coach note, reps, game badge', () => {
   it('AC-7: no auth change (the session screen does not read auth)', () => {
     const src = require('fs').readFileSync(require.resolve('../ActiveTrainingScreen'), 'utf8');
     expect(src).not.toMatch(/AuthContext|useAuth/);
+  });
+});
+
+const flatStyle = (node) => Object.assign({}, ...[node.props.style].flat(Infinity).filter(Boolean));
+// Nearest ancestor (host View) that sets a background colour.
+const bgOf = (node) => {
+  for (let n = node.parent; n; n = n.parent) {
+    const bg = flatStyle(n).backgroundColor;
+    if (bg) return { bg, node: n };
+  }
+  return {};
+};
+const lum = (hex) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const contrast = (a, b) => {
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+describe('ActiveTrainingScreen: banner and badge styling', () => {
+  it('AC-1: the note banner has a defined background and sits directly under the progress header', () => {
+    renderSession(task({ coachNotes: 'Elbow in', primaryVideoUrl: YT }));
+    const { bg } = bgOf(screen.getByText('Elbow in'));
+    expect(bg).toMatch(/^#[0-9a-f]{6}$/i);
+    // Banner shares the progress header's container, so nothing floats between them.
+    const { node: header } = bgOf(screen.getByText('Task 1/1'));
+    expect(within(header).getByText('Elbow in')).toBeTruthy();
+  });
+
+  it('AC-3: badge text meets WCAG AA contrast (4.5:1) on its background', () => {
+    renderSession(task({ game: { name: 'Target Practice' }, primaryVideoUrl: YT }));
+    const text = screen.getByText('🎮 Play on Magic Board: Target Practice');
+    const fg = flatStyle(text).color;
+    const { bg } = bgOf(text);
+    expect(fg).toMatch(/^#/);
+    expect(bg).toMatch(/^#/);
+    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('AC-3: a game with no name shows no badge', () => {
+    renderSession(task({ game: { type: 'x' }, primaryVideoUrl: YT }));
+    expect(screen.queryByText(/Play on Magic Board/)).toBeNull();
   });
 });
 
