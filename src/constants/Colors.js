@@ -51,6 +51,8 @@ const palette = {
 
   // Coach note banner background (light amber; dark text on it is well above 4.5:1)
   amberLight: '#fef3c7',
+  // Dark amber text on amberLight (about 6.4:1)
+  amberDark: '#92400e',
 };
 
 // Export organized color groups
@@ -85,6 +87,10 @@ export default {
   info: palette.info,
   
   coachNoteBackground: palette.amberLight,
+  warningLight: palette.amberLight,
+  warningText: palette.amberDark,
+  lightBackground: palette.gray100,
+  lightGray: palette.gray300,
 
   // Interactive States
   buttonPrimary: palette.primary,

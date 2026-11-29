@@ -230,7 +230,7 @@ describe('ActiveTrainingScreen: media and the instructions card', () => {
 
   it('AC-13: no auth change (no auth reads or role checks gate the media area)', () => {
     const src = require('fs').readFileSync(require.resolve('../ActiveTrainingScreen'), 'utf8');
-    expect(src).not.toMatch(/AuthContext|useAuth|role/i);
+    expect(src).not.toMatch(/AuthContext|useAuth|(?<!accessibility)role/i);
   });
 
   it('AC-14: the instructions card fills the slot (scrolls, no fixed height, no clipping)', () => {

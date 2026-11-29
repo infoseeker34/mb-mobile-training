@@ -405,6 +405,9 @@ const PlanDetailsScreen = ({ route, navigation }) => {
               <Text style={styles.statLabel}>XP</Text>
             </View>
           </View>
+          {planData.estimatedDuration > 60 && (
+            <Text style={styles.xpLimitNote}>XP counts for the first 60 minutes of each session.</Text>
+          )}
         </View>
 
         <View style={styles.tasksSection}>
@@ -647,6 +650,12 @@ const styles = StyleSheet.create({
     fontSize: Layout.fontSize.xs,
     color: Colors.textSecondary,
     marginTop: 2,
+  },
+  xpLimitNote: {
+    fontSize: Layout.fontSize.sm,
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    marginTop: Layout.spacing.sm,
   },
   statDivider: {
     width: 1,

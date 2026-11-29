@@ -146,6 +146,8 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
         }
       >
         <View
+          accessibilityLabel="Start timer"
+          accessibilityRole="button"
           accessibilityState={
             {
               "busy": undefined,
@@ -217,6 +219,18 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
             }
           >
             10 min
+          </Text>
+          <Text
+            accessibilityRole="text"
+            style={
+              {
+                "color": "#4b5563",
+                "fontSize": 14,
+                "marginTop": 4,
+              }
+            }
+          >
+            Start the timer to earn XP for this task.
           </Text>
         </View>
       </View>
