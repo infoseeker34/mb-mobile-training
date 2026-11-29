@@ -138,7 +138,8 @@ const AssignmentModal = ({
       await onSave(assignmentData);
       onClose();
     } catch (error) {
-      Alert.alert('Error', error.message || 'Failed to save assignment');
+      // Show the server's reason when it gave one; otherwise (network, timeout, bare 5xx) the generic text.
+      Alert.alert('Error', error.hasServerMessage ? error.message : 'Failed to save assignment');
     } finally {
       setSaving(false);
     }
