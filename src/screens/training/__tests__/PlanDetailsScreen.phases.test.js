@@ -223,7 +223,7 @@ describe('XP from the server', () => {
     await renderPlan(
       plan([task('A', { timeTarget: 10, xpPerMinute: 2, xp: undefined }), task('B', { timeTarget: 5, xpPerMinute: 4, xp: undefined })], { totalXp: undefined })
     );
-    expect(within(screen.getByText('XP', { exact: true }).parent).getByText('40')).toBeOnTheScreen();
+    expect(within(screen.getByText('XP', { exact: true }).parent.parent).getByText('40')).toBeOnTheScreen();
   });
 });
 
