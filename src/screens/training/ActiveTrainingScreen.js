@@ -592,6 +592,8 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
             <TouchableOpacity 
               style={styles.timerButton}
               onPress={toggleTimer}
+              accessibilityRole="button"
+              accessibilityLabel={!timerActive ? 'Start timer' : (timerPaused ? 'Resume timer' : 'Pause timer')}
             >
               <Ionicons 
                 name={!timerActive ? "play" : (timerPaused ? "play" : "pause")} 
@@ -607,6 +609,11 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
               <Text style={styles.timerDisplay}>
                 {timerActive ? formatTime(timeRemaining) : `${currentTask?.timeTarget || 0} min`}
               </Text>
+              {!timerActive && (
+                <Text style={styles.timerHint} accessibilityRole="text">
+                  Start the timer to earn XP for this task.
+                </Text>
+              )}
             </View>
           </View>
 
@@ -872,6 +879,11 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     textAlign: 'center',
   },
+  timerHint: {
+    fontSize: Layout.fontSize.sm,
+    color: Colors.textSecondary,
+    marginTop: Layout.spacing.xs,
+  },
   skippedInfo: {
     marginHorizontal: Layout.spacing.lg,
     padding: Layout.spacing.md,
@@ -881,7 +893,7 @@ const styles = StyleSheet.create({
   },
   skippedText: {
     fontSize: Layout.fontSize.md,
-    color: Colors.warning,
+    color: Colors.warningText,
     textAlign: 'center',
   },
   doneButton: {
