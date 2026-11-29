@@ -1,0 +1,351 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, reps or game the screen is unchanged (snapshot) 1`] = `
+<RNCSafeAreaView
+  edges={
+    {
+      "bottom": "additive",
+      "left": "off",
+      "right": "off",
+      "top": "off",
+    }
+  }
+  style={
+    {
+      "backgroundColor": "#ffffff",
+      "flex": 1,
+    }
+  }
+>
+  <View
+    style={
+      {
+        "flex": 1,
+        "justifyContent": "space-between",
+      }
+    }
+  >
+    <View
+      style={
+        {
+          "backgroundColor": "#f9fafb",
+          "paddingBottom": 4,
+          "paddingHorizontal": 16,
+          "paddingTop": 8,
+        }
+      }
+    >
+      <View
+        style={
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "space-between",
+            "marginBottom": 4,
+          }
+        }
+      >
+        <Text
+          style={
+            {
+              "color": "#4b5563",
+              "fontSize": 14,
+              "fontWeight": "600",
+            }
+          }
+        >
+          Task 
+          1
+          /
+          1
+        </Text>
+        <Text
+          style={
+            {
+              "color": "#111827",
+              "fontSize": 16,
+              "fontWeight": "bold",
+            }
+          }
+        >
+          Form Shooting
+        </Text>
+      </View>
+      <View
+        style={
+          {
+            "backgroundColor": "#e5e7eb",
+            "borderRadius": 2,
+            "height": 4,
+            "overflow": "hidden",
+          }
+        }
+      >
+        <View
+          style={
+            [
+              {
+                "backgroundColor": "#0b3d91",
+                "height": "100%",
+              },
+              {
+                "width": "100%",
+              },
+            ]
+          }
+        />
+      </View>
+      <Text
+        numberOfLines={2}
+        style={
+          {
+            "color": "#4b5563",
+            "fontSize": 14,
+            "lineHeight": 18,
+            "marginTop": 4,
+          }
+        }
+      >
+        Close-range form work
+      </Text>
+    </View>
+    <View
+      style={
+        {
+          "backgroundColor": "#000000",
+          "width": 750,
+        }
+      }
+    >
+      <YoutubePlayer
+        height={375}
+        onError={[Function]}
+        play={false}
+        videoId="dQw4w9WgXcQ"
+      />
+    </View>
+    <View
+      style={
+        {
+          "paddingBottom": 8,
+          "paddingHorizontal": 16,
+        }
+      }
+    >
+      <View
+        style={
+          {
+            "alignItems": "center",
+            "backgroundColor": "#f9fafb",
+            "borderRadius": 8,
+            "flexDirection": "row",
+            "gap": 8,
+            "marginBottom": 4,
+            "padding": 8,
+          }
+        }
+      >
+        <View
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "alignItems": "center",
+              "backgroundColor": "#145da0",
+              "borderRadius": 22,
+              "height": 44,
+              "justifyContent": "center",
+              "opacity": 1,
+              "width": 44,
+            }
+          }
+        >
+          <Text>
+            icon:play
+          </Text>
+        </View>
+        <View
+          style={
+            {
+              "alignItems": "center",
+              "flex": 1,
+            }
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#4b5563",
+                "fontSize": 12,
+              }
+            }
+          >
+            Target
+          </Text>
+          <Text
+            style={
+              {
+                "color": "#0b3d91",
+                "fontSize": 28,
+                "fontWeight": "bold",
+              }
+            }
+          >
+            10 min
+          </Text>
+        </View>
+      </View>
+      <View
+        style={
+          {
+            "flexDirection": "row",
+            "gap": 4,
+          }
+        }
+      >
+        <View
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "alignItems": "center",
+              "backgroundColor": "#f9fafb",
+              "borderColor": "#e5e7eb",
+              "borderRadius": 8,
+              "borderWidth": 1,
+              "flex": 1,
+              "flexDirection": "row",
+              "gap": 4,
+              "justifyContent": "center",
+              "opacity": 1,
+              "paddingVertical": 8,
+            }
+          }
+        >
+          <Text>
+            icon:play-skip-forward
+          </Text>
+          <Text
+            style={
+              {
+                "color": "#4b5563",
+                "fontSize": 16,
+                "fontWeight": "600",
+              }
+            }
+          >
+            Skip
+          </Text>
+        </View>
+        <View
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "alignItems": "center",
+              "backgroundColor": "#10b981",
+              "borderRadius": 8,
+              "flex": 1,
+              "flexDirection": "row",
+              "gap": 4,
+              "justifyContent": "center",
+              "opacity": 1,
+              "paddingVertical": 8,
+            }
+          }
+        >
+          <Text>
+            icon:checkmark-circle
+          </Text>
+          <Text
+            style={
+              {
+                "color": "#ffffff",
+                "fontSize": 16,
+                "fontWeight": "600",
+              }
+            }
+          >
+            Finish
+          </Text>
+        </View>
+      </View>
+    </View>
+  </View>
+</RNCSafeAreaView>
+`;
