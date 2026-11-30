@@ -140,7 +140,8 @@ const HomeScreen = ({ navigation }) => {
       
       // Transform assignments to incomplete format
       const transformedIncomplete = assignments.map(assignment => ({
-        id: assignment.assignmentId,
+        // (assignmentId, userId) is unique: the feed has one row per player per assignment
+        id: `${assignment.assignmentId}:${assignment.userId}`,
         userId: assignment.userId,
         userName: assignment.userName,
         teamName: assignment.teamName,
