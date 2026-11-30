@@ -23,7 +23,7 @@ import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
 
 // Helper function to expand recurring assignments into multiple calendar events
-const expandRecurringAssignment = (assignment) => {
+export const expandRecurringAssignment = (assignment) => {
   const events = [];
   const startDate = new Date(assignment.startDate);
   const endDate = assignment.endDate ? new Date(assignment.endDate) : new Date(startDate.getTime() + 90 * 24 * 60 * 60 * 1000); // Default 90 days if no end date
@@ -35,7 +35,9 @@ const expandRecurringAssignment = (assignment) => {
   if (!assignment.isRecurring) {
     // Non-recurring: single event
     const dateString = startDate.toISOString().split('T')[0];
-    const isCompleted = completedDates.includes(dateString);
+    // Done on any day: the server sends status 'completed' (personal, or the team
+    // projection) and/or this player's completion dates (also kept after a cancel).
+    const isCompleted = assignment.status === 'completed' || completedDates.length > 0;
     
     events.push({
       id: `${assignment.assignmentId}-${dateString}`,
