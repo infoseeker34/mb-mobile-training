@@ -10,8 +10,11 @@ import { useNavigation } from '@react-navigation/native';
 import assignmentApi from '../../services/api/assignmentApi';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import {
+  assignmentDay, localToday, addDays, daysBetween, weekdayOf, formatDay, formatShortDay,
+} from '../../services/utils/assignmentDates';
 
-const NextTrainingWidget = ({ userId }) => {
+const NextTrainingWidget = ({ userId, refreshKey = 0 }) => {
   const navigation = useNavigation();
   const [loading, setLoading] = useState(true);
   const [nextTraining, setNextTraining] = useState(null);
@@ -19,7 +22,7 @@ const NextTrainingWidget = ({ userId }) => {
 
   useEffect(() => {
     fetchNextTraining();
-  }, [userId]);
+  }, [userId, refreshKey]);
 
   const fetchNextTraining = async () => {
     if (!userId) {
@@ -45,21 +48,22 @@ const NextTrainingWidget = ({ userId }) => {
         return;
       }
 
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      
+      // Days are 'YYYY-MM-DD' strings: today is the device's local date, a one-off assignment's day
+      // is the day the coach picked (see assignmentDates).
+      const today = localToday();
+
       // Separate today's training from future training
       const todaysTraining = [];
       const futureTraining = [];
-      
+
       assignments.forEach(a => {
         let nextOccurrence = null;
-        
+
         if (a.isRecurring && a.daysOfWeek && a.daysOfWeek.length > 0) {
           // For recurring assignments, find the next occurrence
-          const currentDayOfWeek = today.getDay();
+          const currentDayOfWeek = weekdayOf(today);
           const sortedDays = [...a.daysOfWeek].sort((x, y) => x - y);
-          
+
           // Find next occurrence
           let daysUntilNext = null;
           for (const day of sortedDays) {
@@ -71,29 +75,27 @@ const NextTrainingWidget = ({ userId }) => {
               break;
             }
           }
-          
+
           // If no future day this week, use first day next week
           if (daysUntilNext === null) {
             daysUntilNext = 7 - currentDayOfWeek + sortedDays[0];
           }
-          
-          nextOccurrence = new Date(today);
-          nextOccurrence.setDate(today.getDate() + daysUntilNext);
+
+          nextOccurrence = addDays(today, daysUntilNext);
         } else {
-          // For non-recurring assignments, use the start date
-          const startDate = new Date(a.startDate);
-          nextOccurrence = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+          // For non-recurring assignments, use the day the coach picked
+          nextOccurrence = assignmentDay(a.startDate);
         }
-        
+
         if (nextOccurrence) {
-          if (nextOccurrence.getTime() === today.getTime()) {
+          if (nextOccurrence === today) {
             todaysTraining.push({ ...a, nextOccurrence });
           } else if (nextOccurrence > today) {
             futureTraining.push({ ...a, nextOccurrence });
           }
         }
       });
-      
+
       // Prioritize today's training, then future training
       let selectedTraining = null;
       
@@ -102,7 +104,7 @@ const NextTrainingWidget = ({ userId }) => {
         selectedTraining = todaysTraining[0];
       } else if (futureTraining.length > 0) {
         // Otherwise show the next upcoming training
-        futureTraining.sort((a, b) => a.nextOccurrence - b.nextOccurrence);
+        futureTraining.sort((a, b) => (a.nextOccurrence < b.nextOccurrence ? -1 : a.nextOccurrence > b.nextOccurrence ? 1 : 0));
         selectedTraining = futureTraining[0];
       }
       
@@ -114,7 +116,7 @@ const NextTrainingWidget = ({ userId }) => {
         } else {
           setNextTraining({
             planName: selectedTraining.programName,
-            scheduledDate: selectedTraining.nextOccurrence || new Date(selectedTraining.startDate),
+            scheduledDate: selectedTraining.nextOccurrence,
             duration: 45,
             difficulty: 'Intermediate',
             assignmentId: selectedTraining.assignmentId,
@@ -134,37 +136,24 @@ const NextTrainingWidget = ({ userId }) => {
     }
   };
 
+  // scheduledDate is a 'YYYY-MM-DD' day; "days" are calendar days, not 24-hour periods
   const getTimeUntilTraining = (scheduledDate) => {
-    const now = new Date();
-    const training = new Date(scheduledDate);
-    const diffMs = training - now;
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-    const diffHours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const diffDays = daysBetween(localToday(), scheduledDate);
 
-    if (diffDays === 0 && diffHours < 24) {
+    if (diffDays <= 0) {
       return 'today';
     } else if (diffDays === 1) {
       return 'tomorrow';
     } else if (diffDays < 7) {
       return `in ${diffDays} days`;
     } else {
-      return `on ${training.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+      return `on ${formatShortDay(scheduledDate)}`;
     }
   };
 
-  const isToday = (scheduledDate) => {
-    const now = new Date();
-    const training = new Date(scheduledDate);
-    return now.toDateString() === training.toDateString();
-  };
+  const isToday = (scheduledDate) => scheduledDate === localToday();
 
-  const formatDate = (date) => {
-    return new Date(date).toLocaleDateString('en-US', {
-      weekday: 'long',
-      month: 'short',
-      day: 'numeric'
-    });
-  };
+  const formatDate = formatDay;
 
   if (loading) {
     return (

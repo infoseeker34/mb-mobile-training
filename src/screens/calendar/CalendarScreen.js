@@ -21,6 +21,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import assignmentApi from '../../services/api/assignmentApi';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import { localToday, addDays, addMonths, daysBetween, formatDay } from '../../services/utils/assignmentDates';
 
 // Helper function to expand recurring assignments into multiple calendar events
 export const expandRecurringAssignment = (assignment) => {
@@ -210,8 +211,13 @@ const CalendarScreen = ({ navigation }) => {
     fetchAssignments();
   };
 
-  // Apply filters to events
+  // Apply filters to events. A cancelled assignment's events go unless the player did them.
+  const todayDay = localToday(today);
   const filteredEvents = events.filter(event => {
+    if (event.status === 'cancelled' && !event.isCompleted) {
+      return false;
+    }
+
     // Filter by event type
     if (filters.eventTypes.length > 0 && !filters.eventTypes.includes(event.type)) {
       return false;
@@ -224,31 +230,16 @@ const CalendarScreen = ({ navigation }) => {
       }
     }
 
-    // Filter by date start (show events from selected date forward)
-    if (filters.dateStart !== 'all') {
-      const eventDate = new Date(event.date);
-      const todayDate = new Date(today.toDateString());
-      
-      if (filters.dateStart === 'today') {
-        // Show events from today forward
-        if (eventDate < todayDate) {
-          return false;
-        }
-      } else if (filters.dateStart === 'week') {
-        // Show events from 1 week from now forward
-        const weekFromNow = new Date(todayDate);
-        weekFromNow.setDate(weekFromNow.getDate() + 7);
-        if (eventDate < weekFromNow) {
-          return false;
-        }
-      } else if (filters.dateStart === 'month') {
-        // Show events from 1 month from now forward
-        const monthFromNow = new Date(todayDate);
-        monthFromNow.setMonth(monthFromNow.getMonth() + 1);
-        if (eventDate < monthFromNow) {
-          return false;
-        }
-      }
+    // Filter by date start (show events from the selected day forward). Event dates and
+    // these bounds are 'YYYY-MM-DD' strings, compared as strings.
+    if (filters.dateStart === 'today') {
+      if (event.date < todayDay) return false;
+    } else if (filters.dateStart === 'week') {
+      // 1 week from now forward
+      if (event.date < addDays(todayDay, 7)) return false;
+    } else if (filters.dateStart === 'month') {
+      // 1 month from now forward
+      if (event.date < addMonths(todayDay, 1)) return false;
     }
 
     return true;
@@ -315,27 +306,14 @@ const CalendarScreen = ({ navigation }) => {
 
   // Format date for display
   const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    const isToday = date.toDateString() === today.toDateString();
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const isTomorrow = date.toDateString() === tomorrow.toDateString();
-
-    if (isToday) return 'Today';
-    if (isTomorrow) return 'Tomorrow';
-
-    return date.toLocaleDateString('en-US', { 
-      weekday: 'long', 
-      month: 'short', 
-      day: 'numeric' 
-    });
+    const diff = daysBetween(todayDay, dateString);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Tomorrow';
+    return formatDay(dateString);
   };
 
   // Check if date is today
-  const isToday = (dateString) => {
-    const date = new Date(dateString);
-    return date.toDateString() === today.toDateString();
-  };
+  const isToday = (dateString) => dateString === todayDay;
 
   const renderFilterPanel = () => {
     if (!showFilters) return null;

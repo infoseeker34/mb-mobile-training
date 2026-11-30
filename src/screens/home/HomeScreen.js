@@ -35,6 +35,7 @@ const HomeScreen = ({ navigation }) => {
   const [incompleteLoading, setIncompleteLoading] = useState(true);
   const [teamsLoading, setTeamsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const handleCelebrate = async (milestoneId) => {
     try {
@@ -173,6 +174,7 @@ const HomeScreen = ({ navigation }) => {
 
   const onRefresh = async () => {
     setRefreshing(true);
+    setRefreshKey(k => k + 1); // reloads the next-training widget
     try {
       // Refresh all data in parallel
       await Promise.all([
@@ -406,7 +408,7 @@ const HomeScreen = ({ navigation }) => {
         </View>
 
         {/* Next Training Widget */}
-        <NextTrainingWidget userId={user?.userId} />
+        <NextTrainingWidget userId={user?.userId} refreshKey={refreshKey} />
 
         {/* Team Status Widgets */}
         {teamsLoading ? (
