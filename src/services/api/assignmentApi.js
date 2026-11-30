@@ -232,30 +232,6 @@ const assignmentApi = {
       throw error;
     }
   },
-
-  /**
-   * Complete a plan assignment
-   * @param {string} assignmentId - Assignment ID
-   * @param {object} completionData - Completion data
-   * @returns {Promise<object>} Completion record
-   */
-  async completeAssignment(assignmentId, completionData) {
-    try {
-      const response = await apiClient.post(
-        `/api/gamification/assignments/${assignmentId}/complete`,
-        completionData
-      );
-      
-      if (response.data.status === 'success') {
-        return response.data.data.completion;
-      } else {
-        throw new Error(response.data.message || 'Failed to complete assignment');
-      }
-    } catch (error) {
-      console.error('Error completing assignment:', error);
-      throw error;
-    }
-  },
 };
 
 export default assignmentApi;

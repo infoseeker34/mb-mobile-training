@@ -27,6 +27,21 @@ import { estimateSessionXP, itemKey, serverTotalXP } from './sessionXp';
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const VIDEO_HEIGHT = SCREEN_WIDTH * 0.5; // Optimized for space usage
 
+const START_FAILURE_COPY = {
+  assignment: {
+    title: 'This assignment is no longer available',
+    message: "Your coach may have cancelled it. Training now won't earn XP.",
+  },
+  plan: {
+    title: 'This plan is no longer available',
+    message: "Training now won't earn XP.",
+  },
+  error: {
+    title: null,
+    message: "Couldn't start your session. Check your connection and try again.",
+  },
+};
+
 const ActiveTrainingScreen = ({ route, navigation }) => {
   const { planData: initialPlanData, assignmentId, planId, programId } = route.params || {};
   
@@ -46,6 +61,8 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   const [totalTrainingTime, setTotalTrainingTime] = useState(0); // Accumulated time in seconds
   const [taskStartTime, setTaskStartTime] = useState(null);
   const [serverXp, setServerXp] = useState(null); // totalXP from the complete response
+  // Why the server refused to start a session: 'assignment' | 'plan' | 'error'. null = no refusal.
+  const [startFailure, setStartFailure] = useState(null);
   // Seconds left on the running item's timer, kept in a ref so the auto-finish at 0 reads the
   // current value instead of the one from the render that scheduled it.
   const timeRemainingRef = useRef(0);
@@ -330,15 +347,18 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
       return;
     }
 
+    // Opened with only a plan id: the plan isn't loaded yet, so there is no programId to start with.
+    // (Unchanged from before this card: such a screen runs without a session.)
+    if (!planData) return;
+
+    const startBody = {
+      programId: planData.programId,
+      assignmentId: assignmentId || null
+    };
+
     try {
-      console.log('Starting session with programId:', planData.programId);
-      console.log('Starting session with assignmentId:', assignmentId);
-      
-      const response = await apiClient.post('/api/gamification/sessions/start', {
-        programId: planData.programId,
-        assignmentId: assignmentId || null
-      });
-      
+      const response = await apiClient.post('/api/gamification/sessions/start', startBody);
+
       if (response.data.status === 'success') {
         setSessionId(response.data.data.session.sessionId);
         setTotalTrainingTime(0);
@@ -348,7 +368,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
       // If there's already an active session, use it or abandon it
       if (error.response?.status === 400 && error.response?.data?.data?.activeSession) {
         const activeSession = error.response.data.data.activeSession;
-        
+
         // If it's for the same program, reuse it
         if (activeSession.programId === planData.programId) {
           console.log('♻️ Reusing existing session for same program:', activeSession.sessionId);
@@ -360,27 +380,50 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
           console.log('🔄 Abandoning old session for different program');
           try {
             await apiClient.post(`/api/gamification/sessions/${activeSession.sessionId}/abandon`);
-            console.log('✅ Old session abandoned, starting new session');
-            // Clear sessionId to allow retry
-            setSessionId(null);
             // Try starting again (but only once to prevent infinite loop)
-            const retryResponse = await apiClient.post('/api/gamification/sessions/start', {
-              programId: planData.programId,
-              assignmentId: assignmentId || null
-            });
+            const retryResponse = await apiClient.post('/api/gamification/sessions/start', startBody);
             if (retryResponse.data.status === 'success') {
               setSessionId(retryResponse.data.data.session.sessionId);
               setTotalTrainingTime(0);
               console.log('✅ New training session started:', retryResponse.data.data.session.sessionId);
             }
-          } catch (abandonError) {
-            console.error('❌ Error abandoning/restarting session:', abandonError.message);
+          } catch (retryError) {
+            refuseStart(retryError);
           }
         }
       } else {
-        console.error('❌ Error starting training session:', error.message);
+        refuseStart(error);
       }
     }
+  };
+
+  // The server won't give this player a session: stop anything running and show why, so the
+  // player doesn't train a workout that records nothing.
+  const refuseStart = (error) => {
+    console.error('❌ Error starting training session:', error.message);
+    clearTimeout(autoFinishRef.current);
+    autoFinishRef.current = null;
+    setTimerActive(false);
+    if (error.response?.status === 404) {
+      setStartFailure(assignmentId ? 'assignment' : 'plan');
+    } else {
+      setStartFailure('error');
+    }
+  };
+
+  // Start over from the first task once a retried start works.
+  const retryStart = async () => {
+    setStartFailure(null);
+    setCurrentTaskIndex(0);
+    setCompletedTasks([]);
+    setSkippedTasks([]);
+    setTotalTrainingTime(0);
+    setTimeRemaining(0);
+    timeRemainingRef.current = 0;
+    timerStartedRef.current = false;
+    minutesTrainedRef.current = {};
+    endedItemsRef.current = new Set();
+    await startTrainingSession();
   };
 
   const completeTrainingSession = async () => {
@@ -482,6 +525,40 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
             <Text style={styles.retryButtonText}>
               {planId || programId ? 'Retry' : 'Go Back'}
             </Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // The server refused to start the session
+  if (startFailure) {
+    const copy = START_FAILURE_COPY[startFailure];
+    return (
+      <SafeAreaView style={styles.container} edges={['bottom']}>
+        <View style={styles.errorContainer}>
+          <View accessible accessibilityRole="alert" style={styles.errorMessage}>
+            <Ionicons name="alert-circle" size={64} color={Colors.error} />
+            {copy.title && <Text style={styles.errorTitle}>{copy.title}</Text>}
+            <Text style={styles.errorText}>{copy.message}</Text>
+          </View>
+          {startFailure === 'error' && (
+            <TouchableOpacity
+              style={styles.retryButton}
+              onPress={retryStart}
+              accessibilityRole="button"
+              accessibilityLabel="Try again"
+            >
+              <Text style={styles.retryButtonText}>Try again</Text>
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity
+            style={startFailure === 'error' ? styles.backButton : styles.retryButton}
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+          >
+            <Text style={startFailure === 'error' ? styles.backButtonText : styles.retryButtonText}>Back</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -932,6 +1009,26 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: Layout.spacing.md,
     marginBottom: Layout.spacing.lg,
+  },
+  errorMessage: {
+    alignItems: 'center',
+  },
+  errorTitle: {
+    fontSize: Layout.fontSize.lg,
+    fontWeight: '700',
+    color: Colors.text,
+    textAlign: 'center',
+    marginTop: Layout.spacing.md,
+  },
+  backButton: {
+    marginTop: Layout.spacing.md,
+    paddingHorizontal: Layout.spacing.xl,
+    paddingVertical: Layout.spacing.md,
+  },
+  backButtonText: {
+    fontSize: Layout.fontSize.md,
+    fontWeight: '600',
+    color: Colors.primary,
   },
   retryButton: {
     backgroundColor: Colors.primary,
