@@ -324,7 +324,8 @@ const TrainingScreen = ({ navigation }) => {
     id: plan.programId,
     name: plan.name,
     category: plan.sportCategory,
-    difficulty: plan.difficulty.charAt(0).toUpperCase() + plan.difficulty.slice(1),
+    // a plan can have no difficulty (null, missing or '')
+    difficulty: plan.difficulty ? plan.difficulty.charAt(0).toUpperCase() + plan.difficulty.slice(1) : null,
     duration: plan.estimatedDuration,
     sessions: plan.timesCompleted || 0,
     description: plan.description || 'No description available',
@@ -498,9 +499,11 @@ const TrainingScreen = ({ navigation }) => {
           <View style={styles.planHeader}>
             <View style={styles.planTitleRow}>
               <Text style={styles.planName}>{plan.name}</Text>
-              <View style={[styles.difficultyBadge, styles[`difficulty${plan.difficulty}`]]}>
-                <Text style={styles.difficultyText}>{plan.difficulty}</Text>
-              </View>
+              {plan.difficulty ? (
+                <View style={[styles.difficultyBadge, styles[`difficulty${plan.difficulty}`]]}>
+                  <Text style={styles.difficultyText}>{plan.difficulty}</Text>
+                </View>
+              ) : null}
             </View>
             <Text style={styles.planCategory}>{plan.category}</Text>
           </View>

@@ -36,6 +36,14 @@ const START_FAILURE_COPY = {
     title: 'This plan is no longer available',
     message: "Training now won't earn XP.",
   },
+  rateLimited: {
+    title: null,
+    message: 'Too many attempts. Wait a minute, then try again.',
+  },
+  refused: {
+    title: "You can't start this session",
+    message: 'Go back and open the plan again. If this keeps happening, ask your coach.',
+  },
   error: {
     title: null,
     message: "Couldn't start your session. Check your connection and try again.",
@@ -404,8 +412,14 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     clearTimeout(autoFinishRef.current);
     autoFinishRef.current = null;
     setTimerActive(false);
-    if (error.response?.status === 404) {
+    const status = error.response?.status;
+    if (status === 404) {
       setStartFailure(assignmentId ? 'assignment' : 'plan');
+    } else if (status === 429) {
+      setStartFailure('rateLimited');
+    } else if (status >= 400 && status < 500 && status !== 401) {
+      // 403 (profile missing, account deactivated) and other 4xx: trying again won't change the answer
+      setStartFailure('refused');
     } else {
       setStartFailure('error');
     }
@@ -534,6 +548,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   // The server refused to start the session
   if (startFailure) {
     const copy = START_FAILURE_COPY[startFailure];
+    const canRetry = startFailure === 'error' || startFailure === 'rateLimited';
     return (
       <SafeAreaView style={styles.container} edges={['bottom']}>
         <View style={styles.errorContainer}>
@@ -542,7 +557,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
             {copy.title && <Text style={styles.errorTitle}>{copy.title}</Text>}
             <Text style={styles.errorText}>{copy.message}</Text>
           </View>
-          {startFailure === 'error' && (
+          {canRetry && (
             <TouchableOpacity
               style={styles.retryButton}
               onPress={retryStart}
@@ -553,12 +568,12 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
             </TouchableOpacity>
           )}
           <TouchableOpacity
-            style={startFailure === 'error' ? styles.backButton : styles.retryButton}
+            style={canRetry ? styles.backButton : styles.retryButton}
             onPress={() => navigation.goBack()}
             accessibilityRole="button"
             accessibilityLabel="Back"
           >
-            <Text style={startFailure === 'error' ? styles.backButtonText : styles.retryButtonText}>Back</Text>
+            <Text style={canRetry ? styles.backButtonText : styles.retryButtonText}>Back</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>

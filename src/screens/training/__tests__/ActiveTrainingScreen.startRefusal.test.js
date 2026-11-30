@@ -215,3 +215,61 @@ describe('AC-8: accessibility', () => {
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 });
+
+describe('refusals that are not a connection problem (TD P2.30)', () => {
+  const COULD_NOT = "Couldn't start your session. Check your connection and try again.";
+  const CANT = "You can't start this session";
+  const CANT_MSG = 'Go back and open the plan again. If this keeps happening, ask your coach.';
+  const expectCantStart = () => {
+    expect(screen.getByText(CANT)).toBeTruthy();
+    expect(screen.getByText(CANT_MSG)).toBeTruthy();
+    expect(screen.getByText('Back')).toBeTruthy();
+    expect(screen.queryByText('Try again')).toBeNull();
+    expect(screen.queryByText(COULD_NOT)).toBeNull();
+    expectNoTrainingControls();
+  };
+
+  it('AC-14: a 403 PROFILE_REQUIRED says the player can\'t start, with Back only', async () => {
+    apiClient.post.mockRejectedValue(
+      httpError(403, 'Create your profile before using this feature', { code: 'PROFILE_REQUIRED' })
+    );
+    await mount();
+    expectCantStart();
+  });
+
+  it.each([409, 422, 400])('AC-15: a %i (no activeSession) gives the same screen', async (status) => {
+    apiClient.post.mockRejectedValue(httpError(status, 'Nope'));
+    await mount();
+    expectCantStart();
+  });
+
+  it('AC-16: a 429 says to wait, offers Try again and Back, and Try again posts the same start body', async () => {
+    apiClient.post
+      .mockRejectedValueOnce(httpError(429, 'Too many requests'))
+      .mockResolvedValueOnce(START_OK);
+    await mount();
+    expect(screen.getByText('Too many attempts. Wait a minute, then try again.')).toBeTruthy();
+    expect(screen.getByText('Back')).toBeTruthy();
+    expect(screen.queryByText(COULD_NOT)).toBeNull();
+    fireEvent.press(screen.getByText('Try again'));
+    await act(async () => {});
+    expect(startCalls()).toHaveLength(2);
+    expect(startCalls()[1][1]).toEqual(startCalls()[0][1]);
+  });
+
+  it('AC-17: a 403 on the retried start after abandoning another session gives the 403 screen', async () => {
+    apiClient.post
+      .mockRejectedValueOnce(httpError(400, 'Active session', { data: { activeSession: { sessionId: 'old', programId: 'other' } } }))
+      .mockResolvedValueOnce({ data: { status: 'success' } })
+      .mockRejectedValueOnce(httpError(403, 'Deactivated', { code: 'ACCOUNT_DEACTIVATED' }));
+    await mount();
+    expectCantStart();
+  });
+
+  it('AC-18: a 503 still gets the connection message with Try again', async () => {
+    apiClient.post.mockRejectedValue(httpError(503, 'Unavailable'));
+    await mount();
+    expect(screen.getByText(COULD_NOT)).toBeTruthy();
+    expect(screen.getByText('Try again')).toBeTruthy();
+  });
+});
