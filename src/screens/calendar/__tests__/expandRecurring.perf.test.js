@@ -28,12 +28,12 @@ describe('expandRecurringAssignment cost', () => {
     expect(Math.min(...runs)).toBeLessThan(50);
   });
 
-  it('AC-T2: a daily assignment ending in 2099 gives at most the 90-day window of events', () => {
+  it('AC-T1: a year-long weekly assignment gives every Monday to its end date', () => {
     const events = expandRecurringAssignment(
-      { ...base, assignmentId: 'far', recurrenceFrequency: 'daily', startDate: '2026-11-30T00:00:00.000Z', endDate: '2099-12-31T00:00:00.000Z' },
+      { ...base, assignmentId: 'year', daysOfWeek: [1], startDate: '2026-11-30T00:00:00.000Z', endDate: '2027-11-22T00:00:00.000Z' },
       TODAY,
     );
-    expect(events).toHaveLength(91);
-    expect(events[events.length - 1].date).toBe('2027-02-28');
+    expect(events).toHaveLength(52);
+    expect(events[51].date).toBe('2027-11-22');
   });
 });

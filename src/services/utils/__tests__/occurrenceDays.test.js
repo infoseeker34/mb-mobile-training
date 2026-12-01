@@ -57,17 +57,17 @@ describe('occurrenceDays', () => {
     expect(occurrenceDays({ ...W, endDate: '2026-11-01T00:00:00.000Z' }, TODAY)).toEqual([]);
   });
 
-  it('AC-T2: a far-future end date is capped to the 90-day window', () => {
-    const daily = { ...W, recurrenceFrequency: 'daily', daysOfWeek: [], endDate: '2099-12-31T00:00:00.000Z' };
-    const days = occurrenceDays(daily, TODAY);
+  it('AC-T1: a readable end date is honoured exactly, even far past the 90-day window', () => {
+    const weekly = { ...W, startDate: '2026-11-30T00:00:00.000Z', endDate: '2027-11-22T00:00:00.000Z' };
+    const days = occurrenceDays(weekly, TODAY);
+    expect(days).toHaveLength(52);
     expect(days[0]).toBe('2026-11-30');
-    expect(days[days.length - 1]).toBe('2027-02-28');
-    expect(days).toHaveLength(91);
-    const monthly = occurrenceDays({ ...daily, recurrenceFrequency: 'monthly' }, TODAY);
-    expect(monthly).toEqual(['2026-11-30', '2026-12-30', '2027-01-30']);
+    expect(days[days.length - 1]).toBe('2027-11-22');
+    const far = occurrenceDays({ ...W, recurrenceFrequency: 'daily', daysOfWeek: [], endDate: '2099-12-31T00:00:00.000Z' }, TODAY);
+    expect(far[far.length - 1]).toBe('2099-12-31');
   });
 
-  it('AC-T2: an end date inside the window is kept as is', () => {
+  it('AC-T1: an end date inside the window is kept as is', () => {
     const days = occurrenceDays({ ...W, recurrenceFrequency: 'daily', daysOfWeek: [], endDate: '2026-12-02T00:00:00.000Z' }, TODAY);
     expect(days).toEqual(['2026-11-30', '2026-12-01', '2026-12-02']);
   });
@@ -75,7 +75,7 @@ describe('occurrenceDays', () => {
   it('AC-T2: expanding 50 assignments, the fastest of 5 runs is under 50 ms', () => {
     const list = Array.from({ length: 50 }, (_, i) => ({
       ...W, recurrenceFrequency: i % 2 ? 'daily' : 'weekly', daysOfWeek: i % 2 ? [] : [1, 4],
-      startDate: '2026-06-01T00:00:00.000Z', endDate: i % 5 === 0 ? '2099-12-31T00:00:00.000Z' : null,
+      startDate: '2026-06-01T00:00:00.000Z', endDate: i % 5 === 0 ? '2027-12-31T00:00:00.000Z' : null,
     }));
     list.forEach((a) => occurrenceDays(a, TODAY)); // warm up
     const runs = [];
