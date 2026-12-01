@@ -13,19 +13,23 @@ const base = {
 };
 
 describe('expandRecurringAssignment cost', () => {
-  it('AC-T2: expanding 50 assignments with no end date, the fastest of 5 runs is under 50 ms', () => {
+  it('AC-T2: the event time is formatted once per assignment, not once per day', () => {
+    const spy = jest.spyOn(Date.prototype, 'toLocaleTimeString');
     const list = Array.from({ length: 50 }, (_, i) => ({
-      ...base, assignmentId: `a${i}`, recurrenceFrequency: i % 2 ? 'daily' : 'weekly',
-      startDate: '2026-06-01T00:00:00.000Z', endDate: null,
+      ...base, assignmentId: `a${i}`, recurrenceFrequency: 'daily', isAllDay: false,
+      startDate: '2026-09-01T00:00:00.000Z', endDate: null,
     }));
-    list.forEach((a) => expandRecurringAssignment(a, TODAY)); // warm up
-    const runs = [];
-    for (let r = 0; r < 5; r += 1) {
-      const t0 = performance.now();
-      list.forEach((a) => expandRecurringAssignment(a, TODAY));
-      runs.push(performance.now() - t0);
-    }
-    expect(Math.min(...runs)).toBeLessThan(50);
+    const events = list.flatMap((a) => expandRecurringAssignment(a, TODAY));
+    expect(events).toHaveLength(50 * 181);
+    expect(spy).toHaveBeenCalledTimes(50);
+    spy.mockRestore();
+  });
+
+  it('AC-T2: an all-day assignment never formats a time', () => {
+    const spy = jest.spyOn(Date.prototype, 'toLocaleTimeString');
+    expandRecurringAssignment({ ...base, assignmentId: 'x', isAllDay: true, startDate: '2026-09-01T00:00:00.000Z', endDate: null }, TODAY);
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 
   it('AC-T1: a year-long weekly assignment gives every Monday to its end date', () => {

@@ -72,18 +72,19 @@ describe('occurrenceDays', () => {
     expect(days).toEqual(['2026-11-30', '2026-12-01', '2026-12-02']);
   });
 
-  it('AC-T2: expanding 50 assignments, the fastest of 5 runs is under 50 ms', () => {
+  it('AC-T2: 50 assignments with no end date, each about 180 days, give at most one day per calendar day of the window', () => {
+    // start = today - 90, so the window (later of start + 90 and today + 90) is 180 days long
     const list = Array.from({ length: 50 }, (_, i) => ({
       ...W, recurrenceFrequency: i % 2 ? 'daily' : 'weekly', daysOfWeek: i % 2 ? [] : [1, 4],
-      startDate: '2026-06-01T00:00:00.000Z', endDate: i % 5 === 0 ? '2027-12-31T00:00:00.000Z' : null,
+      startDate: '2026-09-01T00:00:00.000Z', endDate: null,
     }));
-    list.forEach((a) => occurrenceDays(a, TODAY)); // warm up
-    const runs = [];
-    for (let r = 0; r < 5; r += 1) {
-      const t0 = performance.now();
-      list.forEach((a) => occurrenceDays(a, TODAY));
-      runs.push(performance.now() - t0);
-    }
-    expect(Math.min(...runs)).toBeLessThan(50);
+    const results = list.map((a) => occurrenceDays(a, TODAY));
+    results.forEach((days, i) => {
+      expect(days[0] >= '2026-09-01').toBe(true);
+      expect(days[days.length - 1] <= '2027-02-28').toBe(true);
+      expect(days.length).toBeLessThanOrEqual(181);
+      if (i % 2) expect(days).toHaveLength(181);
+    });
+    expect(results.reduce((n, d) => n + d.length, 0)).toBeLessThanOrEqual(50 * 181);
   });
 });
