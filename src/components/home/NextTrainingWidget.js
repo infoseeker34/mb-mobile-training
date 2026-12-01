@@ -11,7 +11,7 @@ import assignmentApi from '../../services/api/assignmentApi';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
 import {
-  assignmentDay, localToday, addDays, daysBetween, weekdayOf, formatDay, formatShortDay,
+  localToday, daysBetween, formatDay, formatShortDay, occurrenceDays,
 } from '../../services/utils/assignmentDates';
 
 const NextTrainingWidget = ({ userId, refreshKey = 0 }) => {
@@ -57,35 +57,8 @@ const NextTrainingWidget = ({ userId, refreshKey = 0 }) => {
       const futureTraining = [];
 
       assignments.forEach(a => {
-        let nextOccurrence = null;
-
-        if (a.isRecurring && a.daysOfWeek && a.daysOfWeek.length > 0) {
-          // For recurring assignments, find the next occurrence
-          const currentDayOfWeek = weekdayOf(today);
-          const sortedDays = [...a.daysOfWeek].sort((x, y) => x - y);
-
-          // Find next occurrence
-          let daysUntilNext = null;
-          for (const day of sortedDays) {
-            if (day === currentDayOfWeek) {
-              daysUntilNext = 0;
-              break;
-            } else if (day > currentDayOfWeek) {
-              daysUntilNext = day - currentDayOfWeek;
-              break;
-            }
-          }
-
-          // If no future day this week, use first day next week
-          if (daysUntilNext === null) {
-            daysUntilNext = 7 - currentDayOfWeek + sortedDays[0];
-          }
-
-          nextOccurrence = addDays(today, daysUntilNext);
-        } else {
-          // For non-recurring assignments, use the day the coach picked
-          nextOccurrence = assignmentDay(a.startDate);
-        }
+        // First day on or after today; an assignment with no readable start date has none
+        const nextOccurrence = occurrenceDays(a, today).find((day) => day >= today) || null;
 
         if (nextOccurrence) {
           if (nextOccurrence === today) {

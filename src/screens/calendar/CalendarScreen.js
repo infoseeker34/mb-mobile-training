@@ -21,100 +21,41 @@ import { useAuth } from '../../contexts/AuthContext';
 import assignmentApi from '../../services/api/assignmentApi';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
-import { localToday, addDays, addMonths, daysBetween, formatDay } from '../../services/utils/assignmentDates';
+import { localToday, addDays, addMonths, daysBetween, formatDay, occurrenceDays } from '../../services/utils/assignmentDates';
 
-// Helper function to expand recurring assignments into multiple calendar events
-export const expandRecurringAssignment = (assignment) => {
-  const events = [];
-  const startDate = new Date(assignment.startDate);
-  const endDate = assignment.endDate ? new Date(assignment.endDate) : new Date(startDate.getTime() + 90 * 24 * 60 * 60 * 1000); // Default 90 days if no end date
+// Expand an assignment into calendar events, one per day it falls on (see assignmentDates).
+// An assignment with a missing or unreadable startDate gives no events.
+export const expandRecurringAssignment = (assignment, today = localToday()) => {
   const completedDates = assignment.completedDates || [];
-  
-  // Determine event type
   const type = assignment.assignmentType === 'personal' ? 'training' : 'team';
-  
-  if (!assignment.isRecurring) {
-    // Non-recurring: single event
-    const dateString = startDate.toISOString().split('T')[0];
-    // Done on any day: the server sends status 'completed' (personal, or the team
+  const recurring = !!assignment.isRecurring;
+
+  return occurrenceDays(assignment, today).map((dateString) => {
+    // One-off: done on any day. The server sends status 'completed' (personal, or the team
     // projection) and/or this player's completion dates (also kept after a cancel).
-    const isCompleted = assignment.status === 'completed' || completedDates.length > 0;
-    
-    events.push({
+    const isCompleted = recurring
+      ? completedDates.includes(dateString)
+      : assignment.status === 'completed' || completedDates.length > 0;
+
+    return {
       id: `${assignment.assignmentId}-${dateString}`,
       assignmentId: assignment.assignmentId,
       date: dateString,
-      type: type,
+      type,
       title: assignment.programName || 'Training Plan',
       description: assignment.programDescription,
-      time: assignment.isAllDay ? 'All Day' : startDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+      time: assignment.isAllDay ? 'All Day' : new Date(assignment.startDate).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
       duration: assignment.estimatedDuration || 30,
       teamId: assignment.teamId || null,
       teamName: assignment.teamName || null,
       status: assignment.status,
-      isRecurring: false,
+      isRecurring: recurring,
       isAllDay: assignment.isAllDay ?? true,
+      ...(recurring ? { recurrenceFrequency: assignment.recurrenceFrequency } : {}),
       assignedBy: assignment.assignedByName,
-      isCompleted: isCompleted,
-    });
-  } else {
-    // Recurring: generate events based on frequency
-    const currentDate = new Date(startDate);
-    const daysOfWeek = assignment.daysOfWeek || []; // Array of day numbers: 0=Sunday, 1=Monday, etc.
-    
-    while (currentDate <= endDate) {
-      let shouldAddEvent = false;
-      
-      if (assignment.recurrenceFrequency === 'daily') {
-        shouldAddEvent = true;
-      } else if (assignment.recurrenceFrequency === 'weekly') {
-        // Check if current day matches any of the specified days of week
-        const dayOfWeek = currentDate.getDay();
-        shouldAddEvent = daysOfWeek.length === 0 || daysOfWeek.includes(dayOfWeek);
-      } else if (assignment.recurrenceFrequency === 'monthly') {
-        // Monthly on the same day of month as start date
-        shouldAddEvent = currentDate.getDate() === startDate.getDate();
-      }
-      
-      if (shouldAddEvent) {
-        const dateString = currentDate.toISOString().split('T')[0];
-        const isCompleted = completedDates.includes(dateString);
-        
-        events.push({
-          id: `${assignment.assignmentId}-${dateString}`,
-          assignmentId: assignment.assignmentId,
-          date: dateString,
-          type: type,
-          title: assignment.programName || 'Training Plan',
-          description: assignment.programDescription,
-          time: assignment.isAllDay ? 'All Day' : startDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
-          duration: assignment.estimatedDuration || 30,
-          teamId: assignment.teamId || null,
-          teamName: assignment.teamName || null,
-          status: assignment.status,
-          isRecurring: true,
-          isAllDay: assignment.isAllDay ?? true,
-          recurrenceFrequency: assignment.recurrenceFrequency,
-          assignedBy: assignment.assignedByName,
-          isCompleted: isCompleted,
-        });
-      }
-      
-      // Increment date based on frequency
-      if (assignment.recurrenceFrequency === 'daily') {
-        currentDate.setDate(currentDate.getDate() + 1);
-      } else if (assignment.recurrenceFrequency === 'weekly') {
-        currentDate.setDate(currentDate.getDate() + 1);
-      } else if (assignment.recurrenceFrequency === 'monthly') {
-        currentDate.setMonth(currentDate.getMonth() + 1);
-      } else {
-        // Unknown frequency, break to avoid infinite loop
-        break;
-      }
-    }
-  }
-  
-  return events;
+      isCompleted,
+    };
+  });
 };
 
 const CalendarScreen = ({ navigation }) => {
@@ -161,12 +102,12 @@ const CalendarScreen = ({ navigation }) => {
       // Convert assignments to calendar events, expanding recurring assignments
       const calendarEvents = [];
       fetchedAssignments.forEach(assignment => {
-        const expandedEvents = expandRecurringAssignment(assignment);
+        const expandedEvents = expandRecurringAssignment(assignment, localToday());
         calendarEvents.push(...expandedEvents);
       });
       
       // Sort events by date
-      calendarEvents.sort((a, b) => new Date(a.date) - new Date(b.date));
+      calendarEvents.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
       
       setEvents(calendarEvents);
       
