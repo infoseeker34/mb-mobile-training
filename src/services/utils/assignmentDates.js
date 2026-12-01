@@ -61,3 +61,56 @@ export const formatShortDay = (day) => {
   const { m, d } = parts(day);
   return `${MONTHS[m]} ${d}`;
 };
+
+/** True when `startDate` is something `new Date()` can read as a moment in time. */
+const isReadable = (value) =>
+  value !== undefined && value !== null && value !== '' && !Number.isNaN(new Date(value).getTime());
+
+const NO_END_DAYS = 90;
+
+/**
+ * The days an assignment falls on, as sorted 'YYYY-MM-DD' strings. This is the one rule both Home and
+ * the Calendar use, and it works only on day strings (never a local `Date`), so it gives the same days in
+ * every time zone.
+ *
+ * - A missing or unparseable `startDate` gives `[]` (the caller skips the assignment).
+ * - One-off: the start day.
+ * - Recurring: every day from the start day to the last day, inclusive, kept by frequency: daily keeps
+ *   all, weekly keeps `daysOfWeek` (all when empty), monthly keeps the start day of each month. The last
+ *   day is the `endDate` day. With no (or an unparseable) `endDate` it is the later of start + 90 days
+ *   and `today` + 90 days.
+ *
+ * @param {object} assignment
+ * @param {string} [today] 'YYYY-MM-DD', the device's local date
+ */
+export const occurrenceDays = (assignment, today = localToday()) => {
+  if (!isReadable(assignment.startDate)) return [];
+  const start = assignmentDay(assignment.startDate);
+  if (!assignment.isRecurring) return [start];
+
+  // With no (or an unparseable) endDate the last day is the later of start + 90 days and today + 90
+  // days. A readable endDate is honoured exactly.
+  let last;
+  if (isReadable(assignment.endDate)) {
+    last = assignmentDay(assignment.endDate);
+  } else {
+    const startPlus = addDays(start, NO_END_DAYS);
+    const todayPlus = addDays(today, NO_END_DAYS);
+    last = startPlus > todayPlus ? startPlus : todayPlus;
+  }
+
+  const days = [];
+  if (assignment.recurrenceFrequency === 'monthly') {
+    for (let k = 0, day = start; day <= last; k += 1, day = addMonths(start, k)) days.push(day);
+    return days;
+  }
+
+  const every = assignment.recurrenceFrequency === 'daily';
+  const weekdays = assignment.daysOfWeek || [];
+  const all = every || weekdays.length === 0;
+  let weekday = weekdayOf(start);
+  for (let day = start; day <= last; day = addDays(day, 1), weekday = (weekday + 1) % 7) {
+    if (all || weekdays.includes(weekday)) days.push(day);
+  }
+  return days;
+};
