@@ -29,8 +29,13 @@ export const expandRecurringAssignment = (assignment, today = localToday()) => {
   const completedDates = assignment.completedDates || [];
   const type = assignment.assignmentType === 'personal' ? 'training' : 'team';
   const recurring = !!assignment.isRecurring;
+  const days = occurrenceDays(assignment, today);
+  // Same for every day, and formatting it is the costly part, so do it once
+  const time = days.length === 0 || assignment.isAllDay
+    ? 'All Day'
+    : new Date(assignment.startDate).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
-  return occurrenceDays(assignment, today).map((dateString) => {
+  return days.map((dateString) => {
     // One-off: done on any day. The server sends status 'completed' (personal, or the team
     // projection) and/or this player's completion dates (also kept after a cancel).
     const isCompleted = recurring
@@ -44,7 +49,7 @@ export const expandRecurringAssignment = (assignment, today = localToday()) => {
       type,
       title: assignment.programName || 'Training Plan',
       description: assignment.programDescription,
-      time: assignment.isAllDay ? 'All Day' : new Date(assignment.startDate).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+      time,
       duration: assignment.estimatedDuration || 30,
       teamId: assignment.teamId || null,
       teamName: assignment.teamName || null,

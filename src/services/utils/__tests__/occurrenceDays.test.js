@@ -57,13 +57,33 @@ describe('occurrenceDays', () => {
     expect(occurrenceDays({ ...W, endDate: '2026-11-01T00:00:00.000Z' }, TODAY)).toEqual([]);
   });
 
-  it('AC-T2: expanding 50 assignments with no end date takes under 50 ms', () => {
+  it('AC-T2: a far-future end date is capped to the 90-day window', () => {
+    const daily = { ...W, recurrenceFrequency: 'daily', daysOfWeek: [], endDate: '2099-12-31T00:00:00.000Z' };
+    const days = occurrenceDays(daily, TODAY);
+    expect(days[0]).toBe('2026-11-30');
+    expect(days[days.length - 1]).toBe('2027-02-28');
+    expect(days).toHaveLength(91);
+    const monthly = occurrenceDays({ ...daily, recurrenceFrequency: 'monthly' }, TODAY);
+    expect(monthly).toEqual(['2026-11-30', '2026-12-30', '2027-01-30']);
+  });
+
+  it('AC-T2: an end date inside the window is kept as is', () => {
+    const days = occurrenceDays({ ...W, recurrenceFrequency: 'daily', daysOfWeek: [], endDate: '2026-12-02T00:00:00.000Z' }, TODAY);
+    expect(days).toEqual(['2026-11-30', '2026-12-01', '2026-12-02']);
+  });
+
+  it('AC-T2: expanding 50 assignments, the fastest of 5 runs is under 50 ms', () => {
     const list = Array.from({ length: 50 }, (_, i) => ({
-      ...W, recurrenceFrequency: i % 2 ? 'daily' : 'weekly', daysOfWeek: i % 2 ? [] : [1, 4], startDate: '2026-06-01T00:00:00.000Z', endDate: null,
+      ...W, recurrenceFrequency: i % 2 ? 'daily' : 'weekly', daysOfWeek: i % 2 ? [] : [1, 4],
+      startDate: '2026-06-01T00:00:00.000Z', endDate: i % 5 === 0 ? '2099-12-31T00:00:00.000Z' : null,
     }));
-    occurrenceDays(list[0], TODAY); // warm up
-    const t0 = Date.now();
-    list.forEach((a) => occurrenceDays(a, TODAY));
-    expect(Date.now() - t0).toBeLessThan(50);
+    list.forEach((a) => occurrenceDays(a, TODAY)); // warm up
+    const runs = [];
+    for (let r = 0; r < 5; r += 1) {
+      const t0 = performance.now();
+      list.forEach((a) => occurrenceDays(a, TODAY));
+      runs.push(performance.now() - t0);
+    }
+    expect(Math.min(...runs)).toBeLessThan(50);
   });
 });

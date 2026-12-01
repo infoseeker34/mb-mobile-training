@@ -77,8 +77,8 @@ const NO_END_DAYS = 90;
  * - One-off: the start day.
  * - Recurring: every day from the start day to the last day, inclusive, kept by frequency: daily keeps
  *   all, weekly keeps `daysOfWeek` (all when empty), monthly keeps the start day of each month. The last
- *   day is the `endDate` day. With no (or an unparseable) `endDate` it is the later of start + 90 days
- *   and `today` + 90 days.
+ *   day is the `endDate` day, or the later of start + 90 days and `today` + 90 days when there is no
+ *   usable `endDate` or it is further out than that (which keeps the walk short).
  *
  * @param {object} assignment
  * @param {string} [today] 'YYYY-MM-DD', the device's local date
@@ -88,12 +88,13 @@ export const occurrenceDays = (assignment, today = localToday()) => {
   const start = assignmentDay(assignment.startDate);
   if (!assignment.isRecurring) return [start];
 
-  let last = isReadable(assignment.endDate) ? assignmentDay(assignment.endDate) : null;
-  if (last === null) {
-    const startPlus = addDays(start, NO_END_DAYS);
-    const todayPlus = addDays(today, NO_END_DAYS);
-    last = startPlus > todayPlus ? startPlus : todayPlus;
-  }
+  // The window: the later of start + 90 days and today + 90 days. It is the last day when there is no
+  // (or an unparseable) endDate, and it caps a far-future endDate so the walk stays short.
+  const startPlus = addDays(start, NO_END_DAYS);
+  const todayPlus = addDays(today, NO_END_DAYS);
+  const window = startPlus > todayPlus ? startPlus : todayPlus;
+  const end = isReadable(assignment.endDate) ? assignmentDay(assignment.endDate) : window;
+  const last = end < window ? end : window;
 
   const days = [];
   if (assignment.recurrenceFrequency === 'monthly') {
