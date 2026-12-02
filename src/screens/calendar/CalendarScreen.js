@@ -9,7 +9,7 @@ import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
+  FlatList,
   TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
@@ -62,6 +62,13 @@ export const expandRecurringAssignment = (assignment, today = localToday()) => {
     };
   });
 };
+
+// How many day sections the list mounts at once (initial, per batch, and the window in screen heights)
+const INITIAL_SECTIONS = 10;
+const BATCH_SECTIONS = 10;
+const WINDOW_SIZE = 5;
+const EMPTY = [];
+const keyExtractor = (dateString) => dateString;
 
 const CalendarScreen = ({ navigation }) => {
   const { user } = useAuth();
@@ -455,12 +462,12 @@ const CalendarScreen = ({ navigation }) => {
     );
   };
 
-  const renderDateSection = (dateString) => {
+  const renderDateItem = ({ item: dateString }) => {
     const events = eventsByDate[dateString];
     const todayDate = isToday(dateString);
 
     return (
-      <View key={dateString} style={styles.dateSection}>
+      <View style={styles.dateSection}>
         <View style={[styles.dateBadge, todayDate && styles.todayBadge]}>
           <Text style={[styles.dateText, todayDate && styles.todayText]}>
             {formatDate(dateString)}
@@ -526,8 +533,15 @@ const CalendarScreen = ({ navigation }) => {
 
       {renderFilterPanel()}
 
-      <ScrollView 
+      {/* A daily assignment can run for decades, so only the day sections near the screen are mounted */}
+      <FlatList
         style={styles.content}
+        data={loading || error ? EMPTY : sortedDates}
+        keyExtractor={keyExtractor}
+        renderItem={renderDateItem}
+        initialNumToRender={INITIAL_SECTIONS}
+        maxToRenderPerBatch={BATCH_SECTIONS}
+        windowSize={WINDOW_SIZE}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -536,34 +550,32 @@ const CalendarScreen = ({ navigation }) => {
             colors={[Colors.primary]}
           />
         }
-      >
-        {loading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={Colors.primary} />
-            <Text style={styles.loadingText}>Loading assignments...</Text>
-          </View>
-        ) : error ? (
-          <View style={styles.errorContainer}>
-            <Ionicons name="alert-circle" size={48} color={Colors.error} />
-            <Text style={styles.errorText}>{error}</Text>
-            <TouchableOpacity style={styles.retryButton} onPress={handleRefresh}>
-              <Text style={styles.retryButtonText}>Retry</Text>
-            </TouchableOpacity>
-          </View>
-        ) : sortedDates.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Ionicons name="calendar-outline" size={64} color={Colors.textTertiary} />
-            <Text style={styles.emptyStateText}>No assignments found</Text>
-            <Text style={styles.emptyStateSubtext}>
-              {hasActiveFilters ? 'Try adjusting your filters' : 'Your coach will assign training plans soon'}
-            </Text>
-          </View>
-        ) : (
-          sortedDates.map(renderDateSection)
-        )}
-        
-        <View style={styles.bottomPadding} />
-      </ScrollView>
+        ListEmptyComponent={
+          loading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="large" color={Colors.primary} />
+              <Text style={styles.loadingText}>Loading assignments...</Text>
+            </View>
+          ) : error ? (
+            <View style={styles.errorContainer}>
+              <Ionicons name="alert-circle" size={48} color={Colors.error} />
+              <Text style={styles.errorText}>{error}</Text>
+              <TouchableOpacity style={styles.retryButton} onPress={handleRefresh}>
+                <Text style={styles.retryButtonText}>Retry</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.emptyState}>
+              <Ionicons name="calendar-outline" size={64} color={Colors.textTertiary} />
+              <Text style={styles.emptyStateText}>No assignments found</Text>
+              <Text style={styles.emptyStateSubtext}>
+                {hasActiveFilters ? 'Try adjusting your filters' : 'Your coach will assign training plans soon'}
+              </Text>
+            </View>
+          )
+        }
+        ListFooterComponent={<View style={styles.bottomPadding} />}
+      />
     </View>
   );
 };
