@@ -166,49 +166,24 @@ const CalendarScreen = ({ navigation }) => {
 
   // Apply filters to events. A cancelled assignment's events go unless the player did them.
   const todayDay = localToday(today);
-  const filteredEvents = events.filter(event => {
-    if (event.status === 'cancelled' && !event.isCompleted) {
-      return false;
-    }
-
-    // Filter by event type
-    if (filters.eventTypes.length > 0 && !filters.eventTypes.includes(event.type)) {
-      return false;
-    }
-
-    // Filter by team
-    if (filters.teams.length > 0) {
-      if (!event.teamId || !filters.teams.includes(event.teamId)) {
-        return false;
-      }
-    }
-
-    // Filter by date start (show events from the selected day forward). Event dates and
-    // these bounds are 'YYYY-MM-DD' strings, compared as strings.
-    if (filters.dateStart === 'today') {
-      if (event.date < todayDay) return false;
-    } else if (filters.dateStart === 'week') {
-      // 1 week from now forward
-      if (event.date < addDays(todayDay, 7)) return false;
-    } else if (filters.dateStart === 'month') {
-      // 1 month from now forward
-      if (event.date < addMonths(todayDay, 1)) return false;
-    }
-
-    return true;
-  });
-
-  // Group filtered events by date
-  const eventsByDate = filteredEvents.reduce((acc, event) => {
-    if (!acc[event.date]) {
-      acc[event.date] = [];
-    }
-    acc[event.date].push(event);
-    return acc;
-  }, {});
-
-  // Get sorted dates
-  const sortedDates = Object.keys(eventsByDate).sort();
+  // Filtering and grouping run only when the events, the filters or the local day change, not on
+  // every render (such as opening the filter panel). The date bounds are worked out once per pass.
+  const { eventsByDate, sortedDates } = useMemo(() => {
+    const minDate = filters.dateStart === 'today' ? todayDay
+      : filters.dateStart === 'week' ? addDays(todayDay, 7)
+      : filters.dateStart === 'month' ? addMonths(todayDay, 1)
+      : null;
+    const byDate = {};
+    events.forEach(event => {
+      if (event.status === 'cancelled' && !event.isCompleted) return;
+      if (filters.eventTypes.length > 0 && !filters.eventTypes.includes(event.type)) return;
+      if (filters.teams.length > 0 && (!event.teamId || !filters.teams.includes(event.teamId))) return;
+      // Show events from the selected day forward. Event dates and the bound are 'YYYY-MM-DD' strings.
+      if (minDate !== null && event.date < minDate) return;
+      (byDate[event.date] || (byDate[event.date] = [])).push(event);
+    });
+    return { eventsByDate: byDate, sortedDates: Object.keys(byDate).sort() };
+  }, [events, filters, todayDay]);
 
   // Toggle filter
   const toggleEventTypeFilter = (type) => {
