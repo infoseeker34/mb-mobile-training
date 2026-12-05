@@ -10,15 +10,18 @@ import {
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
 import { messageApi } from '../../services/api/messageApi';
 import teamApi from '../../services/api/teamApi';
 import { organizationApi } from '../../services/api/organizationApi';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import Typography, { labelFor } from '../../constants/Typography';
+import { useBrandColors } from '../../contexts/BrandThemeContext';
 
 const ConversationListScreen = ({ navigation }) => {
+  // The org colour goes on the button only; everything else is Firebox Orange.
+  const { primary } = useBrandColors();
   const [conversations, setConversations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -151,11 +154,7 @@ const ConversationListScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={[Colors.primary, Colors.primaryLight, Colors.background]}
-        locations={[0, 0.3, 1]}
-        style={styles.gradient}
-      >
+      <View style={styles.gradient}>
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Messages</Text>
           <View style={styles.headerButtons}>
@@ -164,7 +163,7 @@ const ConversationListScreen = ({ navigation }) => {
               onPress={() => navigation.navigate('Invitations')}
             >
               <View>
-                <Ionicons name="notifications-outline" size={22} color={Colors.white} />
+                <Ionicons name="notifications-outline" size={22} color={Colors.text} />
                 {pendingInvitationsCount > 0 && (
                   <View style={styles.badge}>
                     <Text style={styles.badgeText}>{pendingInvitationsCount}</Text>
@@ -176,11 +175,11 @@ const ConversationListScreen = ({ navigation }) => {
               style={styles.headerIconButton}
               onPress={() => navigation.navigate('ComposeMessage', { teams, organizations, recipients })}
             >
-              <Ionicons name="create-outline" size={22} color={Colors.white} />
+              <Ionicons name="create-outline" size={22} color={Colors.text} />
             </TouchableOpacity>
           </View>
         </View>
-      </LinearGradient>
+      </View>
 
       {conversations.length === 0 ? (
         <View style={styles.emptyContainer}>
@@ -188,10 +187,10 @@ const ConversationListScreen = ({ navigation }) => {
           <Text style={styles.emptyTitle}>No conversations yet</Text>
           <Text style={styles.emptyText}>Start a new conversation to get started!</Text>
           <TouchableOpacity
-            style={styles.emptyButton}
+            style={[styles.emptyButton, { backgroundColor: primary }]}
             onPress={() => navigation.navigate('ComposeMessage', { teams, organizations, recipients })}
           >
-            <Ionicons name="create-outline" size={20} color={Colors.white} />
+            <Ionicons name="create-outline" size={20} color={Colors.onPrimary} />
             <Text style={styles.emptyButtonText}>New Message</Text>
           </TouchableOpacity>
         </View>
@@ -228,8 +227,8 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: Layout.fontSize.xxxl,
-    fontWeight: 'bold',
-    color: Colors.white,
+    ...Typography.display,
+    color: Colors.text,
   },
   headerButtons: {
     flexDirection: 'row',
@@ -239,17 +238,17 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: Colors.card,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.28)',
+    borderColor: Colors.border,
   },
   badge: {
     position: 'absolute',
     top: -4,
     right: -4,
-    backgroundColor: Colors.error,
+    backgroundColor: Colors.palette.fireboxOrange,
     borderRadius: 10,
     minWidth: 20,
     height: 20,
@@ -258,17 +257,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   badgeText: {
-    color: 'white',
-    fontSize: 12,
-    fontWeight: 'bold',
+    color: Colors.onPrimary,
+    ...labelFor(12),
   },
   loadingContainer: {
     flex: 1,
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
   loadingText: {
     marginTop: 12,
+    ...Typography.body,
     fontSize: 16,
     color: Colors.textSecondary,
   },
@@ -279,15 +279,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.card,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.lightBackground,
+    borderBottomColor: Colors.border,
   },
   conversationIcon: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: Colors.lightBackground,
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -303,13 +303,13 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   conversationName: {
-    fontSize: 16,
-    fontWeight: '600',
+    ...labelFor(16),
     color: Colors.text,
     flex: 1,
     marginRight: 8,
   },
   conversationTime: {
+    ...Typography.body,
     fontSize: 12,
     color: Colors.textSecondary,
   },
@@ -317,18 +317,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   previewSender: {
-    fontSize: 14,
-    fontWeight: '500',
+    ...labelFor(14),
     color: Colors.text,
     marginRight: 4,
   },
   previewText: {
+    ...Typography.body,
     fontSize: 14,
     color: Colors.textSecondary,
     flex: 1,
   },
   unreadBadge: {
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.palette.fireboxOrange,
     borderRadius: 10,
     minWidth: 20,
     height: 20,
@@ -337,12 +337,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   unreadText: {
-    color: Colors.white,
-    fontSize: 12,
-    fontWeight: '600',
+    color: Colors.onPrimary,
+    ...labelFor(12),
   },
   emptyContainer: {
     flex: 1,
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 40,
@@ -352,12 +352,13 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   emptyTitle: {
+    ...Typography.display,
     fontSize: 20,
-    fontWeight: '600',
     color: Colors.text,
     marginBottom: 8,
   },
   emptyText: {
+    ...Typography.body,
     fontSize: 14,
     color: Colors.textSecondary,
     textAlign: 'center',
@@ -366,16 +367,15 @@ const styles = StyleSheet.create({
   emptyButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.primary, // overridden by the org colour at render
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 8,
     gap: 8,
   },
   emptyButtonText: {
-    color: Colors.white,
-    fontSize: 16,
-    fontWeight: '600',
+    color: Colors.onPrimary,
+    ...labelFor(16),
   },
 });
 

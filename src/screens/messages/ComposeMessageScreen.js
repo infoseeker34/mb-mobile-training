@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   ScrollView,
   KeyboardAvoidingView,
@@ -14,8 +13,13 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { messageApi } from '../../services/api/messageApi';
 import Colors from '../../constants/Colors';
+import Typography, { labelFor } from '../../constants/Typography';
+import { useBrandColors } from '../../contexts/BrandThemeContext';
+import DarkTextInput from '../../components/common/DarkTextInput';
 
 const ComposeMessageScreen = ({ route, navigation }) => {
+  // The org colour goes on the active segment and the Send button only.
+  const { primary } = useBrandColors();
   const { teams = [], organizations = [], recipients = [] } = route.params || {};
   
   const [messageContext, setMessageContext] = useState('team');
@@ -90,7 +94,7 @@ const ComposeMessageScreen = ({ route, navigation }) => {
             <Text style={styles.label}>Message Type</Text>
             <View style={styles.typeButtons}>
               <TouchableOpacity
-                style={[styles.typeButton, messageContext === 'team' && styles.typeButtonActive]}
+                style={[styles.typeButton, messageContext === 'team' && [styles.typeButtonActive, { backgroundColor: primary, borderColor: primary }]]}
                 onPress={() => {
                   setMessageContext('team');
                   setSelectedContextId('');
@@ -101,7 +105,7 @@ const ComposeMessageScreen = ({ route, navigation }) => {
                 <Ionicons
                   name="people"
                   size={20}
-                  color={messageContext === 'team' ? Colors.white : Colors.primary}
+                  color={messageContext === 'team' ? Colors.onPrimary : Colors.text}
                 />
                 <Text style={[styles.typeButtonText, messageContext === 'team' && styles.typeButtonTextActive]}>
                   Team
@@ -109,7 +113,7 @@ const ComposeMessageScreen = ({ route, navigation }) => {
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.typeButton, messageContext === 'organization' && styles.typeButtonActive]}
+                style={[styles.typeButton, messageContext === 'organization' && [styles.typeButtonActive, { backgroundColor: primary, borderColor: primary }]]}
                 onPress={() => {
                   setMessageContext('organization');
                   setSelectedContextId('');
@@ -120,7 +124,7 @@ const ComposeMessageScreen = ({ route, navigation }) => {
                 <Ionicons
                   name="business"
                   size={20}
-                  color={messageContext === 'organization' ? Colors.white : Colors.primary}
+                  color={messageContext === 'organization' ? Colors.onPrimary : Colors.text}
                 />
                 <Text style={[styles.typeButtonText, messageContext === 'organization' && styles.typeButtonTextActive]}>
                   Organization
@@ -128,7 +132,7 @@ const ComposeMessageScreen = ({ route, navigation }) => {
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.typeButton, messageContext === 'direct' && styles.typeButtonActive]}
+                style={[styles.typeButton, messageContext === 'direct' && [styles.typeButtonActive, { backgroundColor: primary, borderColor: primary }]]}
                 onPress={() => {
                   setMessageContext('direct');
                   setSelectedContextId('');
@@ -139,7 +143,7 @@ const ComposeMessageScreen = ({ route, navigation }) => {
                 <Ionicons
                   name="chatbubble"
                   size={20}
-                  color={messageContext === 'direct' ? Colors.white : Colors.primary}
+                  color={messageContext === 'direct' ? Colors.onPrimary : Colors.text}
                 />
                 <Text style={[styles.typeButtonText, messageContext === 'direct' && styles.typeButtonTextActive]}>
                   Direct
@@ -206,12 +210,11 @@ const ComposeMessageScreen = ({ route, navigation }) => {
           {messageContext === 'direct' && (
             <View style={styles.formGroup}>
               <Text style={styles.label}>Select Recipient</Text>
-              <TextInput
+              <DarkTextInput
                 style={styles.searchInput}
                 placeholder="Search by name or email..."
                 value={recipientSearchQuery}
                 onChangeText={setRecipientSearchQuery}
-                placeholderTextColor={Colors.textSecondary}
               />
               {recipients.length === 0 ? (
                 <View style={styles.emptyState}>
@@ -253,7 +256,7 @@ const ComposeMessageScreen = ({ route, navigation }) => {
           {/* Message Input */}
           <View style={styles.formGroup}>
             <Text style={styles.label}>Message</Text>
-            <TextInput
+            <DarkTextInput
               style={styles.messageInput}
               placeholder="Write your message..."
               value={messageContent}
@@ -261,7 +264,6 @@ const ComposeMessageScreen = ({ route, navigation }) => {
               multiline
               numberOfLines={6}
               maxLength={10000}
-              placeholderTextColor={Colors.textSecondary}
             />
           </View>
         </View>
@@ -272,6 +274,7 @@ const ComposeMessageScreen = ({ route, navigation }) => {
         <TouchableOpacity
           style={[
             styles.sendButton,
+            { backgroundColor: primary },
             (!messageContent.trim() ||
               sending ||
               (messageContext === 'team' && !selectedContextId) ||
@@ -289,10 +292,10 @@ const ComposeMessageScreen = ({ route, navigation }) => {
           }
         >
           {sending ? (
-            <ActivityIndicator size="small" color={Colors.white} />
+            <ActivityIndicator size="small" color={Colors.onPrimary} />
           ) : (
             <>
-              <Ionicons name="send" size={20} color={Colors.white} />
+              <Ionicons name="send" size={20} color={Colors.onPrimary} />
               <Text style={styles.sendButtonText}>Send Message</Text>
             </>
           )}
@@ -317,8 +320,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...labelFor(14),
     color: Colors.text,
     marginBottom: 8,
   },
@@ -334,25 +336,21 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: Colors.primary,
-    backgroundColor: Colors.white,
+    borderColor: Colors.border,
+    backgroundColor: Colors.card,
     gap: 6,
   },
   typeButtonActive: {
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.primary, // overridden by the org colour at render
   },
   typeButtonText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: Colors.primary,
+    ...labelFor(14),
+    color: Colors.text,
   },
   typeButtonTextActive: {
-    color: Colors.white,
+    color: Colors.onPrimary,
   },
   searchInput: {
-    backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: Colors.border,
     borderRadius: 8,
     padding: 12,
     fontSize: 15,
@@ -360,7 +358,7 @@ const styles = StyleSheet.create({
   },
   optionsList: {
     maxHeight: 200,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.border,
     borderRadius: 8,
@@ -371,12 +369,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 12,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.lightBackground,
+    borderBottomColor: Colors.border,
   },
   optionItemSelected: {
-    backgroundColor: Colors.lightBackground,
+    backgroundColor: Colors.background,
   },
   optionText: {
+    ...Typography.body,
     fontSize: 15,
     color: Colors.text,
   },
@@ -384,31 +383,29 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   recipientName: {
-    fontSize: 15,
-    fontWeight: '500',
+    ...labelFor(15),
     color: Colors.text,
     marginBottom: 2,
   },
   recipientEmail: {
+    ...Typography.body,
     fontSize: 13,
     color: Colors.textSecondary,
   },
   emptyState: {
     padding: 20,
     alignItems: 'center',
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.border,
     borderRadius: 8,
   },
   emptyStateText: {
+    ...Typography.body,
     fontSize: 14,
     color: Colors.textSecondary,
   },
   messageInput: {
-    backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: Colors.border,
     borderRadius: 8,
     padding: 12,
     fontSize: 15,
@@ -417,12 +414,12 @@ const styles = StyleSheet.create({
   },
   footer: {
     padding: 16,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.card,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
   },
   sendButton: {
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.primary, // overridden by the org colour at render
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -434,9 +431,8 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   sendButtonText: {
-    color: Colors.white,
-    fontSize: 16,
-    fontWeight: '600',
+    color: Colors.onPrimary,
+    ...labelFor(16),
   },
 });
 

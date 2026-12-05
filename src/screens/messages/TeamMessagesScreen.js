@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   FlatList,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
   Alert,
@@ -13,15 +12,19 @@ import {
   Platform
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../../contexts/AuthContext';
 import { messageApi } from '../../services/api/messageApi';
 import Colors from '../../constants/Colors';
+import Typography, { labelFor } from '../../constants/Typography';
+import { useBrandColors } from '../../contexts/BrandThemeContext';
+import DarkTextInput from '../../components/common/DarkTextInput';
 
 const TeamMessagesScreen = ({ route, navigation }) => {
   const { teamId, teamName } = route.params;
   const { user } = useAuth();
   const currentUserId = user?.userId || null;
+  // The org colour goes on the Send / Send Reply / Save buttons only.
+  const { primary } = useBrandColors();
   
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -256,21 +259,22 @@ const TeamMessagesScreen = ({ route, navigation }) => {
         style={[
           styles.messageCard,
           item.is_announcement && styles.announcementCard,
-          !item.read_at && styles.unreadCard
+          !item.read_at && styles.unreadCard,
+          isOwnMessage && styles.ownCard
         ]}
         onPress={() => toggleReplies(item.message_id)}
         activeOpacity={0.7}
       >
         <View style={styles.messageHeader}>
           <View style={styles.senderInfo}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>
+            <View style={[styles.avatar, isOwnMessage && styles.ownAvatar]}>
+              <Text style={[styles.avatarText, isOwnMessage && styles.ownAvatarText]}>
                 {item.sender_name.charAt(0).toUpperCase()}
               </Text>
             </View>
             <View>
-              <Text style={styles.senderName}>{item.sender_name}</Text>
-              <Text style={styles.messageTime}>{formatDate(item.created_at)}</Text>
+              <Text style={[styles.senderName, isOwnMessage && styles.ownText]}>{item.sender_name}</Text>
+              <Text style={[styles.messageTime, isOwnMessage && styles.ownText]}>{formatDate(item.created_at)}</Text>
             </View>
           </View>
           {item.is_announcement && (
@@ -282,7 +286,7 @@ const TeamMessagesScreen = ({ route, navigation }) => {
 
         {isEditing ? (
           <View style={styles.editContainer}>
-            <TextInput
+            <DarkTextInput
               style={styles.editInput}
               value={editingContent}
               onChangeText={setEditingContent}
@@ -291,7 +295,7 @@ const TeamMessagesScreen = ({ route, navigation }) => {
             />
             <View style={styles.editActions}>
               <TouchableOpacity
-                style={[styles.editButton, styles.saveButton]}
+                style={[styles.editButton, styles.saveButton, { backgroundColor: primary }]}
                 onPress={handleSaveEdit}
               >
                 <Text style={styles.saveButtonText}>Save</Text>
@@ -305,16 +309,16 @@ const TeamMessagesScreen = ({ route, navigation }) => {
             </View>
           </View>
         ) : (
-          <Text style={styles.messageContent}>{item.content}</Text>
+          <Text style={[styles.messageContent, isOwnMessage && styles.ownText]}>{item.content}</Text>
         )}
 
-        <View style={styles.messageFooter}>
+        <View style={[styles.messageFooter, isOwnMessage && styles.ownFooter]}>
           <View style={styles.messageStats}>
-            <Text style={styles.readCount}>
+            <Text style={[styles.readCount, isOwnMessage && styles.ownText]}>
               {item.read_count}/{item.total_recipients} read
             </Text>
             {item.reply_count > 0 && (
-              <Text style={styles.replyCount}>
+              <Text style={[styles.replyCount, isOwnMessage && styles.ownText]}>
                 • {item.reply_count} {item.reply_count === 1 ? 'reply' : 'replies'}
               </Text>
             )}
@@ -364,7 +368,7 @@ const TeamMessagesScreen = ({ route, navigation }) => {
             
             {/* Reply Input */}
             <View style={styles.replyCompose}>
-              <TextInput
+              <DarkTextInput
                 style={styles.replyInput}
                 placeholder="Write a reply..."
                 value={replyContent[item.message_id] || ''}
@@ -374,6 +378,7 @@ const TeamMessagesScreen = ({ route, navigation }) => {
               <TouchableOpacity
                 style={[
                   styles.sendReplyButton,
+                  { backgroundColor: primary },
                   (!replyContent[item.message_id]?.trim() || sendingReply[item.message_id]) && styles.sendReplyButtonDisabled
                 ]}
                 onPress={() => handleSendReply(item.message_id)}
@@ -393,7 +398,7 @@ const TeamMessagesScreen = ({ route, navigation }) => {
   if (loading) {
     return (
       <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#0066cc" />
+        <ActivityIndicator size="large" color={Colors.primary} />
         <Text style={styles.loadingText}>Loading messages...</Text>
       </View>
     );
@@ -402,21 +407,18 @@ const TeamMessagesScreen = ({ route, navigation }) => {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <LinearGradient
-        colors={[Colors.primary, Colors.primaryLight]}
-        style={styles.header}
-      >
+      <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}
         >
-          <Ionicons name="arrow-back" size={24} color="#fff" />
+          <Ionicons name="arrow-back" size={24} color={Colors.text} />
         </TouchableOpacity>
         <View style={styles.headerContent}>
           <Text style={styles.headerTitle}>{teamName}</Text>
           <Text style={styles.headerSubtitle}>Team Messages</Text>
         </View>
-      </LinearGradient>
+      </View>
 
       <KeyboardAvoidingView
         style={styles.contentContainer}
@@ -442,7 +444,7 @@ const TeamMessagesScreen = ({ route, navigation }) => {
 
       <View style={styles.composeContainer}>
         <View style={styles.inputContainer}>
-          <TextInput
+          <DarkTextInput
             style={styles.input}
             placeholder="Type your message..."
             value={newMessage}
@@ -451,12 +453,12 @@ const TeamMessagesScreen = ({ route, navigation }) => {
             maxLength={10000}
           />
           <TouchableOpacity
-            style={[styles.sendButton, (!newMessage.trim() || sending) && styles.sendButtonDisabled]}
+            style={[styles.sendButton, { backgroundColor: primary }, (!newMessage.trim() || sending) && styles.sendButtonDisabled]}
             onPress={handleSendMessage}
             disabled={!newMessage.trim() || sending}
           >
             {sending ? (
-              <ActivityIndicator size="small" color="#fff" />
+              <ActivityIndicator size="small" color={Colors.onPrimary} />
             ) : (
               <Text style={styles.sendButtonText}>Send</Text>
             )}
@@ -471,14 +473,17 @@ const TeamMessagesScreen = ({ route, navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5'
+    backgroundColor: Colors.background
   },
   header: {
     paddingTop: 50,
     paddingBottom: 16,
     paddingHorizontal: 16,
     flexDirection: 'row',
-    alignItems: 'center'
+    alignItems: 'center',
+    backgroundColor: Colors.background,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border
   },
   backButton: {
     marginRight: 12,
@@ -488,13 +493,14 @@ const styles = StyleSheet.create({
     flex: 1
   },
   headerTitle: {
+    ...Typography.display,
     fontSize: 20,
-    fontWeight: 'bold',
-    color: '#fff'
+    color: Colors.text
   },
   headerSubtitle: {
+    ...Typography.body,
     fontSize: 14,
-    color: 'rgba(255, 255, 255, 0.8)',
+    color: Colors.textSecondary,
     marginTop: 2
   },
   contentContainer: {
@@ -503,23 +509,25 @@ const styles = StyleSheet.create({
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
+    backgroundColor: Colors.background
   },
   loadingText: {
     marginTop: 12,
+    ...Typography.body,
     fontSize: 16,
-    color: '#666'
+    color: Colors.textSecondary
   },
   messagesList: {
     padding: 16,
     paddingBottom: 8
   },
   messageCard: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
-    shadowColor: '#000',
+    shadowColor: Colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
@@ -527,13 +535,29 @@ const styles = StyleSheet.create({
   },
   announcementCard: {
     borderLeftWidth: 4,
-    borderLeftColor: '#0066cc',
-    backgroundColor: '#f0f7ff'
+    borderLeftColor: Colors.text,
+    backgroundColor: Colors.card
   },
   unreadCard: {
-    backgroundColor: '#fffbf0',
+    backgroundColor: Colors.card,
     borderLeftWidth: 4,
-    borderLeftColor: '#ffa500'
+    borderLeftColor: Colors.palette.fireboxOrange
+  },
+  // The player's own messages: Firebox Orange with Coal Black text (6.0:1)
+  ownCard: {
+    backgroundColor: Colors.palette.fireboxOrange
+  },
+  ownText: {
+    color: Colors.onPrimary
+  },
+  ownFooter: {
+    borderTopColor: Colors.onPrimary
+  },
+  ownAvatar: {
+    backgroundColor: Colors.palette.coalBlack
+  },
+  ownAvatarText: {
+    color: Colors.text
   },
   messageHeader: {
     flexDirection: 'row',
@@ -549,41 +573,40 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#0066cc',
+    backgroundColor: Colors.border,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12
   },
   avatarText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600'
+    color: Colors.text,
+    ...labelFor(18)
   },
   senderName: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#333'
+    ...labelFor(14),
+    color: Colors.text
   },
   messageTime: {
+    ...Typography.body,
     fontSize: 12,
-    color: '#666',
+    color: Colors.textSecondary,
     marginTop: 2
   },
   announcementBadge: {
-    backgroundColor: '#0066cc',
+    backgroundColor: Colors.border,
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 12
   },
   announcementText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '500'
+    color: Colors.text,
+    ...labelFor(12)
   },
   messageContent: {
+    ...Typography.body,
     fontSize: 15,
     lineHeight: 22,
-    color: '#333',
+    color: Colors.text,
     marginBottom: 12
   },
   messageFooter: {
@@ -592,7 +615,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0'
+    borderTopColor: Colors.border
   },
   messageStats: {
     flexDirection: 'row',
@@ -600,12 +623,14 @@ const styles = StyleSheet.create({
     gap: 8
   },
   readCount: {
+    ...Typography.body,
     fontSize: 12,
-    color: '#666'
+    color: Colors.textSecondary
   },
   replyCount: {
+    ...Typography.body,
     fontSize: 12,
-    color: '#666'
+    color: Colors.textSecondary
   },
   messageActions: {
     flexDirection: 'row',
@@ -614,49 +639,45 @@ const styles = StyleSheet.create({
   replyButton: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    backgroundColor: '#6c757d',
+    backgroundColor: Colors.border,
     borderRadius: 6
   },
   replyButtonText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '500'
+    color: Colors.text,
+    ...labelFor(12)
   },
   actionButton: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    backgroundColor: '#6c757d',
+    backgroundColor: Colors.border,
     borderRadius: 6
   },
   actionButtonText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '500'
+    color: Colors.text,
+    ...labelFor(12)
   },
   deleteButton: {
-    backgroundColor: '#dc3545'
+    backgroundColor: Colors.border
   },
   deleteButtonText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '500'
+    color: Colors.text,
+    ...labelFor(12)
   },
+  // Sits on the player's own Firebox Orange card, so Coal Black with Steam White text
   editMessageButton: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    backgroundColor: '#0066cc',
+    backgroundColor: Colors.background,
     borderRadius: 6
   },
   editMessageButtonText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '500'
+    color: Colors.text,
+    ...labelFor(12)
   },
   editContainer: {
     marginBottom: 12
   },
   editInput: {
-    backgroundColor: '#f5f5f5',
     borderRadius: 8,
     padding: 12,
     fontSize: 15,
@@ -675,39 +696,40 @@ const styles = StyleSheet.create({
     borderRadius: 6
   },
   saveButton: {
-    backgroundColor: '#28a745'
+    backgroundColor: Colors.primary // overridden by the org colour at render
   },
   saveButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600'
+    color: Colors.onPrimary,
+    ...labelFor(14)
   },
   cancelButton: {
-    backgroundColor: '#6c757d'
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border
   },
   cancelButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600'
+    color: Colors.text,
+    ...labelFor(14)
   },
   emptyContainer: {
     alignItems: 'center',
     paddingVertical: 60
   },
   emptyText: {
+    ...Typography.display,
     fontSize: 18,
-    fontWeight: '600',
-    color: '#666',
+    color: Colors.text,
     marginBottom: 8
   },
   emptySubtext: {
+    ...Typography.body,
     fontSize: 14,
-    color: '#999'
+    color: Colors.textSecondary
   },
   composeContainer: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.card,
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
+    borderTopColor: Colors.border,
     padding: 12
   },
   announcementToggle: {
@@ -719,7 +741,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderWidth: 2,
-    borderColor: '#0066cc',
+    borderColor: Colors.border,
     borderRadius: 4,
     marginRight: 8,
     justifyContent: 'center',
@@ -728,12 +750,13 @@ const styles = StyleSheet.create({
   checkboxChecked: {
     width: 12,
     height: 12,
-    backgroundColor: '#0066cc',
+    backgroundColor: Colors.text,
     borderRadius: 2
   },
   announcementLabel: {
+    ...Typography.body,
     fontSize: 14,
-    color: '#333'
+    color: Colors.text
   },
   inputContainer: {
     flexDirection: 'row',
@@ -741,7 +764,6 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 10,
@@ -750,7 +772,7 @@ const styles = StyleSheet.create({
     marginRight: 8
   },
   sendButton: {
-    backgroundColor: '#0066cc',
+    backgroundColor: Colors.primary, // overridden by the org colour at render
     borderRadius: 20,
     paddingHorizontal: 20,
     paddingVertical: 10,
@@ -758,24 +780,23 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   sendButtonDisabled: {
-    backgroundColor: '#ccc'
+    opacity: 0.5
   },
   sendButtonText: {
-    color: '#fff',
-    fontSize: 15,
-    fontWeight: '600'
+    color: Colors.onPrimary,
+    ...labelFor(15)
   },
   repliesSection: {
     marginTop: 12,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0'
+    borderTopColor: Colors.border
   },
   repliesList: {
     marginBottom: 12
   },
   replyCard: {
-    backgroundColor: '#f8f9fa',
+    backgroundColor: Colors.card,
     borderRadius: 8,
     padding: 12,
     marginBottom: 8
@@ -787,20 +808,20 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#6c757d',
+    backgroundColor: Colors.border,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 8
   },
   avatarTextSmall: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600'
+    color: Colors.text,
+    ...labelFor(14)
   },
   replyContent: {
+    ...Typography.body,
     fontSize: 14,
     lineHeight: 20,
-    color: '#333'
+    color: Colors.text
   },
   replyCompose: {
     flexDirection: 'row',
@@ -809,28 +830,24 @@ const styles = StyleSheet.create({
   },
   replyInput: {
     flex: 1,
-    backgroundColor: '#fff',
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#ddd',
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 14,
     maxHeight: 80
   },
   sendReplyButton: {
-    backgroundColor: '#0066cc',
+    backgroundColor: Colors.primary, // overridden by the org colour at render
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 10
   },
   sendReplyButtonDisabled: {
-    backgroundColor: '#ccc'
+    opacity: 0.5
   },
   sendReplyButtonText: {
-    color: '#fff',
-    fontSize: 13,
-    fontWeight: '600'
+    color: Colors.onPrimary,
+    ...labelFor(13)
   }
 });
 

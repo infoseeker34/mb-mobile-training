@@ -15,7 +15,6 @@ import TrainingScreen from '../screens/training/TrainingScreen';
 import CalendarScreen from '../screens/calendar/CalendarScreen';
 import PlanDetailsScreen from '../screens/training/PlanDetailsScreen';
 import ActiveTrainingScreen from '../screens/training/ActiveTrainingScreen';
-import MessagesScreen from '../screens/messages/MessagesScreen';
 import ConversationListScreen from '../screens/messages/ConversationListScreen';
 import ThreadDetailScreen from '../screens/messages/ThreadDetailScreen';
 import ComposeMessageScreen from '../screens/messages/ComposeMessageScreen';
