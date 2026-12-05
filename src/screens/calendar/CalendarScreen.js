@@ -14,13 +14,14 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
 import assignmentApi from '../../services/api/assignmentApi';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import Typography, { labelFor } from '../../constants/Typography';
+import { useBrandColors } from '../../contexts/BrandThemeContext';
 import { localToday, addDays, addMonths, daysBetween, formatDay, occurrenceDays } from '../../services/utils/assignmentDates';
 
 // Expand an assignment into calendar events, one per day it falls on (see assignmentDates).
@@ -63,6 +64,20 @@ export const expandRecurringAssignment = (assignment, today = localToday()) => {
   });
 };
 
+// Item type colours: team (coach) items Firebox Orange, personal Steam Grey, events Smoke.
+export const getEventStyle = (type) => {
+  switch (type) {
+    case 'training':
+      return { iconName: 'barbell', color: Colors.textSecondary, label: 'Personal' };
+    case 'team':
+      return { iconName: 'people', color: Colors.primary, label: 'Team' };
+    case 'event':
+      return { iconName: 'calendar', color: Colors.border, label: 'Event' };
+    default:
+      return { iconName: 'bookmark', color: Colors.textSecondary, label: 'Event' };
+  }
+};
+
 // How many day sections the list mounts at once (initial, per batch, and the window in screen heights)
 const INITIAL_SECTIONS = 10;
 const BATCH_SECTIONS = 10;
@@ -72,6 +87,9 @@ const keyExtractor = (dateString) => dateString;
 
 const CalendarScreen = ({ navigation }) => {
   const { user } = useAuth();
+  // Buttons and the active filter chip follow the active org's guarded brand primary.
+  const { primary: brand } = useBrandColors();
+  const activeChip = { backgroundColor: brand, borderColor: brand };
   const [selectedDate, setSelectedDate] = useState(null);
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({
@@ -218,20 +236,6 @@ const CalendarScreen = ({ navigation }) => {
 
   const hasActiveFilters = filters.eventTypes.length > 0 || filters.teams.length > 0 || filters.dateStart !== 'today';
 
-  // Get event type icon and color
-  const getEventStyle = (type) => {
-    switch (type) {
-      case 'training':
-        return { iconName: 'barbell', color: Colors.primary, label: 'Personal' };
-      case 'team':
-        return { iconName: 'people', color: Colors.success, label: 'Team' };
-      case 'event':
-        return { iconName: 'calendar', color: Colors.warning, label: 'Event' };
-      default:
-        return { iconName: 'bookmark', color: Colors.textSecondary, label: 'Event' };
-    }
-  };
-
   // Format date for display
   const formatDate = (dateString) => {
     const diff = daysBetween(todayDay, dateString);
@@ -253,13 +257,13 @@ const CalendarScreen = ({ navigation }) => {
           <Text style={styles.filterSectionTitle}>Event Type</Text>
           <View style={styles.filterChips}>
             <TouchableOpacity
-              style={[styles.filterChip, filters.eventTypes.includes('training') && styles.filterChipActive]}
+              style={[styles.filterChip, filters.eventTypes.includes('training') && styles.filterChipActive, filters.eventTypes.includes('training') && activeChip]}
               onPress={() => toggleEventTypeFilter('training')}
             >
               <Ionicons 
                 name="barbell" 
                 size={16} 
-                color={filters.eventTypes.includes('training') ? Colors.white : Colors.text} 
+                color={filters.eventTypes.includes('training') ? Colors.onPrimary : Colors.text} 
                 style={{ marginRight: 4 }}
               />
               <Text style={[styles.filterChipText, filters.eventTypes.includes('training') && styles.filterChipTextActive]}>
@@ -267,13 +271,13 @@ const CalendarScreen = ({ navigation }) => {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.filterChip, filters.eventTypes.includes('team') && styles.filterChipActive]}
+              style={[styles.filterChip, filters.eventTypes.includes('team') && styles.filterChipActive, filters.eventTypes.includes('team') && activeChip]}
               onPress={() => toggleEventTypeFilter('team')}
             >
               <Ionicons 
                 name="people" 
                 size={16} 
-                color={filters.eventTypes.includes('team') ? Colors.white : Colors.text} 
+                color={filters.eventTypes.includes('team') ? Colors.onPrimary : Colors.text} 
                 style={{ marginRight: 4 }}
               />
               <Text style={[styles.filterChipText, filters.eventTypes.includes('team') && styles.filterChipTextActive]}>
@@ -293,7 +297,7 @@ const CalendarScreen = ({ navigation }) => {
               teams.map(team => (
               <TouchableOpacity
                 key={team.id}
-                style={[styles.filterChip, filters.teams.includes(team.id) && styles.filterChipActive]}
+                style={[styles.filterChip, filters.teams.includes(team.id) && styles.filterChipActive, filters.teams.includes(team.id) && activeChip]}
                 onPress={() => toggleTeamFilter(team.id)}
               >
                 <Text style={[styles.filterChipText, filters.teams.includes(team.id) && styles.filterChipTextActive]}>
@@ -310,7 +314,7 @@ const CalendarScreen = ({ navigation }) => {
           <Text style={styles.filterSectionTitle}>Date Start</Text>
           <View style={styles.filterChips}>
             <TouchableOpacity
-              style={[styles.filterChip, filters.dateStart === 'all' && styles.filterChipActive]}
+              style={[styles.filterChip, filters.dateStart === 'all' && styles.filterChipActive, filters.dateStart === 'all' && activeChip]}
               onPress={() => setDateStartFilter('all')}
             >
               <Text style={[styles.filterChipText, filters.dateStart === 'all' && styles.filterChipTextActive]}>
@@ -318,7 +322,7 @@ const CalendarScreen = ({ navigation }) => {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.filterChip, filters.dateStart === 'today' && styles.filterChipActive]}
+              style={[styles.filterChip, filters.dateStart === 'today' && styles.filterChipActive, filters.dateStart === 'today' && activeChip]}
               onPress={() => setDateStartFilter('today')}
             >
               <Text style={[styles.filterChipText, filters.dateStart === 'today' && styles.filterChipTextActive]}>
@@ -326,7 +330,7 @@ const CalendarScreen = ({ navigation }) => {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.filterChip, filters.dateStart === 'week' && styles.filterChipActive]}
+              style={[styles.filterChip, filters.dateStart === 'week' && styles.filterChipActive, filters.dateStart === 'week' && activeChip]}
               onPress={() => setDateStartFilter('week')}
             >
               <Text style={[styles.filterChipText, filters.dateStart === 'week' && styles.filterChipTextActive]}>
@@ -334,7 +338,7 @@ const CalendarScreen = ({ navigation }) => {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.filterChip, filters.dateStart === 'month' && styles.filterChipActive]}
+              style={[styles.filterChip, filters.dateStart === 'month' && styles.filterChipActive, filters.dateStart === 'month' && activeChip]}
               onPress={() => setDateStartFilter('month')}
             >
               <Text style={[styles.filterChipText, filters.dateStart === 'month' && styles.filterChipTextActive]}>
@@ -346,7 +350,7 @@ const CalendarScreen = ({ navigation }) => {
 
         {/* Clear Filters */}
         {hasActiveFilters && (
-          <TouchableOpacity style={styles.clearFiltersButton} onPress={clearFilters}>
+          <TouchableOpacity style={[styles.clearFiltersButton, { backgroundColor: brand }]} onPress={clearFilters}>
             <Text style={styles.clearFiltersText}>Clear All Filters</Text>
           </TouchableOpacity>
         )}
@@ -376,7 +380,7 @@ const CalendarScreen = ({ navigation }) => {
           });
         }}
       >
-        <View style={[styles.eventIconContainer, { backgroundColor: style.color + '20' }]}>
+        <View style={styles.eventIconContainer}>
           <Ionicons name={style.iconName} size={20} color={style.color} />
         </View>
         
@@ -403,8 +407,8 @@ const CalendarScreen = ({ navigation }) => {
                 />
               )}
             </View>
-            <View style={[styles.eventTypeBadge, { backgroundColor: style.color + '20' }]}>
-              <Text style={[styles.eventTypeText, { color: style.color }]}>
+            <View style={styles.eventTypeBadge}>
+              <Text style={[styles.eventTypeText, { color: style.color === Colors.border ? Colors.textSecondary : style.color }]}>
                 {style.label}
               </Text>
             </View>
@@ -459,11 +463,7 @@ const CalendarScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={[Colors.primary, Colors.primaryLight, Colors.background]}
-        locations={[0, 0.3, 1]}
-        style={styles.gradient}
-      >
+      <View style={styles.headerBand}>
         <View style={styles.header}>
           <View style={styles.headerTop}>
             <View>
@@ -479,7 +479,7 @@ const CalendarScreen = ({ navigation }) => {
                 <Ionicons
                   name="refresh"
                   size={20}
-                  color={refreshing ? 'rgba(255, 255, 255, 0.7)' : Colors.white}
+                  color={refreshing ? Colors.disabled : Colors.text}
                 />
               </TouchableOpacity>
               <TouchableOpacity
@@ -489,7 +489,7 @@ const CalendarScreen = ({ navigation }) => {
                 <Ionicons
                   name={showFilters ? 'close' : 'filter'}
                   size={16}
-                  color={Colors.white}
+                  color={Colors.text}
                   style={{ marginRight: 6 }}
                 />
                 <Text style={styles.headerFilterButtonText}>Filter</Text>
@@ -504,7 +504,7 @@ const CalendarScreen = ({ navigation }) => {
             </View>
           </View>
         </View>
-      </LinearGradient>
+      </View>
 
       {renderFilterPanel()}
 
@@ -535,13 +535,13 @@ const CalendarScreen = ({ navigation }) => {
             <View style={styles.errorContainer}>
               <Ionicons name="alert-circle" size={48} color={Colors.error} />
               <Text style={styles.errorText}>{error}</Text>
-              <TouchableOpacity style={styles.retryButton} onPress={handleRefresh}>
+              <TouchableOpacity style={[styles.retryButton, { backgroundColor: brand }]} onPress={handleRefresh}>
                 <Text style={styles.retryButtonText}>Retry</Text>
               </TouchableOpacity>
             </View>
           ) : (
             <View style={styles.emptyState}>
-              <Ionicons name="calendar-outline" size={64} color={Colors.textTertiary} />
+              <Ionicons name="calendar-outline" size={64} color={Colors.textSecondary} />
               <Text style={styles.emptyStateText}>No assignments found</Text>
               <Text style={styles.emptyStateSubtext}>
                 {hasActiveFilters ? 'Try adjusting your filters' : 'Your coach will assign training plans soon'}
@@ -560,7 +560,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  gradient: {
+  headerBand: {
+    backgroundColor: Colors.background,
     paddingTop: 60,
     paddingBottom: Layout.spacing.md,
   },
@@ -575,11 +576,12 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   headerTitle: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xxxl,
-    fontWeight: 'bold',
     color: Colors.text,
   },
   headerSubtitle: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.text,
     marginTop: Layout.spacing.xs,
@@ -595,33 +597,31 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: Colors.card,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.28)',
+    borderColor: Colors.border,
   },
   headerFilterButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: Colors.card,
     paddingHorizontal: Layout.spacing.md,
     paddingVertical: Layout.spacing.sm,
     borderRadius: Layout.borderRadius.md,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.28)',
+    borderColor: Colors.border,
   },
   headerFilterButtonActive: {
-    backgroundColor: 'rgba(255, 255, 255, 0.28)',
-    borderColor: 'rgba(255, 255, 255, 0.36)',
+    borderColor: Colors.primary,
   },
   headerFilterButtonText: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
-    color: Colors.white,
+    ...labelFor(Layout.fontSize.sm),
+    color: Colors.text,
   },
   filterBadge: {
-    backgroundColor: Colors.error,
+    backgroundColor: Colors.primary,
     borderRadius: 10,
     width: 20,
     height: 20,
@@ -630,9 +630,8 @@ const styles = StyleSheet.create({
     marginLeft: Layout.spacing.xs,
   },
   filterBadgeText: {
-    fontSize: Layout.fontSize.xs,
-    fontWeight: 'bold',
-    color: Colors.textInverse,
+    ...labelFor(Layout.fontSize.xs),
+    color: Colors.onPrimary,
   },
   
   // Filter Panel
@@ -649,8 +648,7 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.md,
   },
   filterSectionTitle: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.textSecondary,
     marginBottom: Layout.spacing.sm,
   },
@@ -674,29 +672,27 @@ const styles = StyleSheet.create({
     borderColor: Colors.primary,
   },
   filterChipText: {
-    fontSize: Layout.fontSize.sm,
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.text,
-    fontWeight: '500',
   },
   filterChipTextActive: {
-    color: Colors.textInverse,
-    fontWeight: '600',
+    color: Colors.onPrimary,
   },
   clearFiltersButton: {
-    backgroundColor: Colors.error,
+    backgroundColor: Colors.primary,
     paddingVertical: Layout.spacing.sm,
     borderRadius: Layout.borderRadius.md,
     alignItems: 'center',
     marginTop: Layout.spacing.xs,
   },
   clearFiltersText: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
-    color: Colors.textInverse,
+    ...labelFor(Layout.fontSize.sm),
+    color: Colors.onPrimary,
   },
   noTeamsText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
-    color: Colors.textTertiary,
+    color: Colors.textSecondary,
     fontStyle: 'italic',
   },
   
@@ -707,6 +703,7 @@ const styles = StyleSheet.create({
     paddingVertical: Layout.spacing.xxxl,
   },
   loadingText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.textSecondary,
     marginTop: Layout.spacing.md,
@@ -720,6 +717,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Layout.spacing.lg,
   },
   errorText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.error,
     textAlign: 'center',
@@ -733,9 +731,8 @@ const styles = StyleSheet.create({
     borderRadius: Layout.borderRadius.md,
   },
   retryButtonText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
-    color: Colors.white,
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.onPrimary,
   },
   
   // Empty State
@@ -749,14 +746,14 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.md,
   },
   emptyStateText: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.lg),
     color: Colors.textSecondary,
     marginBottom: Layout.spacing.xs,
   },
   emptyStateSubtext: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
-    color: Colors.textTertiary,
+    color: Colors.textSecondary,
   },
   
   content: {
@@ -779,14 +776,14 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary,
   },
   dateText: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: 'bold',
+    ...labelFor(Layout.fontSize.lg),
     color: Colors.text,
   },
   todayText: {
-    color: Colors.textInverse,
+    color: Colors.onPrimary,
   },
   eventCount: {
+    ...Typography.body,
     fontSize: Layout.fontSize.xs,
     color: Colors.textSecondary,
     marginTop: 2,
@@ -810,7 +807,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: Layout.spacing.md,
@@ -834,26 +831,25 @@ const styles = StyleSheet.create({
     marginRight: Layout.spacing.sm,
   },
   eventTitle: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
   },
   eventTitleCompleted: {
     textDecorationLine: 'line-through',
     color: Colors.textSecondary,
   },
+  // No opacity fade: it drops Steam Grey on Iron below 4.5:1. The strike-through, grey title and check mark say done.
   eventCardCompleted: {
-    opacity: 0.7,
     backgroundColor: Colors.surface,
   },
   eventTypeBadge: {
+    backgroundColor: Colors.background,
     paddingHorizontal: Layout.spacing.sm,
     paddingVertical: 4,
     borderRadius: Layout.borderRadius.sm,
   },
   eventTypeText: {
-    fontSize: Layout.fontSize.xs,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.xs),
   },
   eventMeta: {
     flexDirection: 'row',
@@ -866,18 +862,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   eventTime: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
   },
   eventDuration: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
   },
   eventTeam: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
   },
   eventAssignedBy: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
   },

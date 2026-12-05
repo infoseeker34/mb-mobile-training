@@ -19,6 +19,7 @@ import {
 } from 'react-native';
 import Colors from '../constants/Colors';
 import Layout from '../constants/Layout';
+import Typography, { labelFor } from '../constants/Typography';
 
 const OrgSwitcherModal = ({
   visible,
@@ -137,11 +138,11 @@ const styles = StyleSheet.create({
     padding: Layout.spacing.lg,
   },
   title: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: 'bold',
+    ...labelFor(Layout.fontSize.lg),
     color: Colors.text,
   },
   subtitle: {
+    ...Typography.body,
     marginTop: Layout.spacing.xs,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
@@ -153,6 +154,7 @@ const styles = StyleSheet.create({
     paddingBottom: Layout.spacing.xs,
   },
   emptyText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
     paddingVertical: Layout.spacing.md,
@@ -169,7 +171,7 @@ const styles = StyleSheet.create({
   },
   orgRowActive: {
     borderColor: Colors.primary,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.background, // small orange text sits on Coal Black, not Iron
   },
   orgRowMain: {
     flex: 1,
@@ -181,12 +183,12 @@ const styles = StyleSheet.create({
   },
   orgName: {
     flexShrink: 1,
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
     marginRight: Layout.spacing.sm,
   },
   orgMeta: {
+    ...Typography.body,
     marginTop: Layout.spacing.xs,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
@@ -197,13 +199,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   activeLabel: {
-    fontSize: Layout.fontSize.xs,
-    fontWeight: '700',
+    ...labelFor(Layout.fontSize.xs),
     color: Colors.primary,
   },
   selectChevron: {
     fontSize: 24,
-    color: Colors.textTertiary,
+    color: Colors.textSecondary,
     lineHeight: 24,
   },
   tenancyBadge: {
@@ -212,20 +213,19 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   tenancyPersonal: {
-    backgroundColor: '#e5e7eb',
+    backgroundColor: Colors.border,
   },
   tenancyEnterprise: {
-    backgroundColor: '#dbeafe',
+    backgroundColor: Colors.background,
   },
   tenancyBadgeText: {
-    fontSize: Layout.fontSize.xs,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.xs),
   },
   tenancyPersonalText: {
-    color: '#374151',
+    color: Colors.text,
   },
   tenancyEnterpriseText: {
-    color: '#1e40af',
+    color: Colors.text,
   },
   closeButton: {
     alignSelf: 'flex-end',
@@ -235,13 +235,12 @@ const styles = StyleSheet.create({
     borderRadius: Layout.borderRadius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.buttonSecondary,
+    backgroundColor: Colors.background,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   closeButtonText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
   },
 });
