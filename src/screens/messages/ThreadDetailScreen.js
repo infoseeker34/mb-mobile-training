@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   FlatList,
-  TextInput,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
@@ -14,8 +13,13 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { messageApi } from '../../services/api/messageApi';
 import Colors from '../../constants/Colors';
+import Typography, { labelFor } from '../../constants/Typography';
+import { useBrandColors } from '../../contexts/BrandThemeContext';
+import DarkTextInput from '../../components/common/DarkTextInput';
 
 const ThreadDetailScreen = ({ route, navigation }) => {
+  // The org colour goes on the send buttons only.
+  const { primary } = useBrandColors();
   const { conversation } = route.params;
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -185,25 +189,25 @@ const ThreadDetailScreen = ({ route, navigation }) => {
             ))}
 
             <View style={styles.replyInputContainer}>
-              <TextInput
+              <DarkTextInput
                 style={styles.replyInput}
                 placeholder="Write a reply..."
                 value={replyContent[item.message_id] || ''}
                 onChangeText={(text) =>
                   setReplyContent(prev => ({ ...prev, [item.message_id]: text }))
                 }
-                placeholderTextColor={Colors.textSecondary}
               />
               <TouchableOpacity
                 style={[
                   styles.replySendButton,
+                  { backgroundColor: primary },
                   (!replyContent[item.message_id]?.trim() || sendingReply[item.message_id]) &&
                     styles.replySendButtonDisabled,
                 ]}
                 onPress={() => handleSendReply(item.message_id)}
                 disabled={!replyContent[item.message_id]?.trim() || sendingReply[item.message_id]}
               >
-                <Ionicons name="send" size={20} color={Colors.white} />
+                <Ionicons name="send" size={20} color={Colors.onPrimary} />
               </TouchableOpacity>
             </View>
           </View>
@@ -242,24 +246,23 @@ const ThreadDetailScreen = ({ route, navigation }) => {
       )}
 
       <View style={styles.inputContainer}>
-        <TextInput
+        <DarkTextInput
           style={styles.input}
           placeholder="Type a message..."
           value={newMessage}
           onChangeText={setNewMessage}
           multiline
           maxLength={10000}
-          placeholderTextColor={Colors.textSecondary}
         />
         <TouchableOpacity
-          style={[styles.sendButton, (!newMessage.trim() || sending) && styles.sendButtonDisabled]}
+          style={[styles.sendButton, { backgroundColor: primary }, (!newMessage.trim() || sending) && styles.sendButtonDisabled]}
           onPress={handleSendMessage}
           disabled={!newMessage.trim() || sending}
         >
           {sending ? (
-            <ActivityIndicator size="small" color={Colors.white} />
+            <ActivityIndicator size="small" color={Colors.onPrimary} />
           ) : (
-            <Ionicons name="send" size={24} color={Colors.white} />
+            <Ionicons name="send" size={24} color={Colors.onPrimary} />
           )}
         </TouchableOpacity>
       </View>
@@ -273,7 +276,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
   },
   headerBadge: {
-    backgroundColor: Colors.lightBackground,
+    backgroundColor: Colors.card,
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 12,
@@ -281,16 +284,17 @@ const styles = StyleSheet.create({
   },
   headerBadgeText: {
     color: Colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
+    ...labelFor(12),
   },
   loadingContainer: {
     flex: 1,
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
   loadingText: {
     marginTop: 12,
+    ...Typography.body,
     fontSize: 16,
     color: Colors.textSecondary,
   },
@@ -306,18 +310,17 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: Colors.lightBackground,
+    backgroundColor: Colors.card,
     justifyContent: 'center',
     alignItems: 'center',
   },
   messageAvatarText: {
-    fontSize: 16,
-    fontWeight: '600',
+    ...labelFor(16),
     color: Colors.textSecondary,
   },
   messageBubble: {
     flex: 1,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.card,
     padding: 12,
     borderRadius: 16,
   },
@@ -328,15 +331,16 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   messageSender: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...labelFor(14),
     color: Colors.text,
   },
   messageTimestamp: {
+    ...Typography.body,
     fontSize: 12,
     color: Colors.textSecondary,
   },
   messageText: {
+    ...Typography.body,
     fontSize: 15,
     lineHeight: 22,
     color: Colors.text,
@@ -345,9 +349,8 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   viewRepliesText: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: Colors.primary,
+    ...labelFor(13),
+    color: Colors.text,
   },
   repliesSection: {
     marginTop: 12,
@@ -364,14 +367,13 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: Colors.lightBackground,
+    backgroundColor: Colors.border,
     justifyContent: 'center',
     alignItems: 'center',
   },
   replyAvatarText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: Colors.textSecondary,
+    ...labelFor(11),
+    color: Colors.text,
   },
   replyContent: {
     flex: 1,
@@ -383,15 +385,16 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   replySender: {
-    fontSize: 13,
-    fontWeight: '600',
+    ...labelFor(13),
     color: Colors.text,
   },
   replyTime: {
+    ...Typography.body,
     fontSize: 11,
     color: Colors.textSecondary,
   },
   replyText: {
+    ...Typography.body,
     fontSize: 14,
     color: Colors.textSecondary,
   },
@@ -402,15 +405,12 @@ const styles = StyleSheet.create({
   },
   replyInput: {
     flex: 1,
-    backgroundColor: Colors.background,
-    borderWidth: 1,
-    borderColor: Colors.border,
     borderRadius: 8,
     padding: 8,
     fontSize: 14,
   },
   replySendButton: {
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.primary, // overridden by the org colour at render
     width: 36,
     height: 36,
     borderRadius: 18,
@@ -422,11 +422,13 @@ const styles = StyleSheet.create({
   },
   emptyContainer: {
     flex: 1,
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 40,
   },
   emptyText: {
+    ...Typography.body,
     fontSize: 14,
     color: Colors.textSecondary,
     textAlign: 'center',
@@ -434,16 +436,13 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: 'row',
     padding: 12,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.card,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
     gap: 12,
   },
   input: {
     flex: 1,
-    backgroundColor: Colors.background,
-    borderWidth: 1,
-    borderColor: Colors.border,
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 10,
@@ -451,7 +450,7 @@ const styles = StyleSheet.create({
     maxHeight: 100,
   },
   sendButton: {
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.primary, // overridden by the org colour at render
     width: 44,
     height: 44,
     borderRadius: 22,

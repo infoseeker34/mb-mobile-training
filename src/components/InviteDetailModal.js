@@ -10,8 +10,12 @@ import { Ionicons } from '@expo/vector-icons';
 import invitationApi from '../services/api/invitationApi';
 import Colors from '../constants/Colors';
 import Layout from '../constants/Layout';
+import Typography, { labelFor } from '../constants/Typography';
+import { useBrandColors } from '../contexts/BrandThemeContext';
 
 const InviteDetailModal = ({ visible, onClose, invitationToken, onAccepted }) => {
+  // The org colour goes on the Accept and Retry buttons only.
+  const { primary } = useBrandColors();
   const [loading, setLoading] = useState(false);
   const [invitation, setInvitation] = useState(null);
   const [error, setError] = useState(null);
@@ -157,7 +161,7 @@ const InviteDetailModal = ({ visible, onClose, invitationToken, onAccepted }) =>
               <View style={styles.errorContainer}>
                 <Ionicons name="alert-circle" size={48} color={Colors.error} />
                 <Text style={styles.errorText}>{error}</Text>
-                <TouchableOpacity style={styles.retryButton} onPress={fetchInvitation}>
+                <TouchableOpacity style={[styles.retryButton, { backgroundColor: primary }]} onPress={fetchInvitation}>
                   <Text style={styles.retryButtonText}>Retry</Text>
                 </TouchableOpacity>
               </View>
@@ -197,7 +201,7 @@ const InviteDetailModal = ({ visible, onClose, invitationToken, onAccepted }) =>
 
                 {/* Status */}
                 {invitation.status !== 'pending' && (
-                  <View style={[styles.statusBadge, { backgroundColor: getStatusColor(invitation.status) }]}>
+                  <View style={styles.statusBadge}>
                     <Text style={styles.statusText}>{invitation.status}</Text>
                   </View>
                 )}
@@ -206,15 +210,15 @@ const InviteDetailModal = ({ visible, onClose, invitationToken, onAccepted }) =>
                 {invitation.status === 'pending' && (
                   <View style={styles.actions}>
                     <TouchableOpacity
-                      style={[styles.button, styles.acceptButton]}
+                      style={[styles.button, styles.acceptButton, { backgroundColor: primary }]}
                       onPress={handleAccept}
                       disabled={processing}
                     >
                       {processing ? (
-                        <ActivityIndicator color={Colors.white} />
+                        <ActivityIndicator color={Colors.onPrimary} />
                       ) : (
                         <>
-                          <Ionicons name="checkmark-circle" size={20} color={Colors.white} />
+                          <Ionicons name="checkmark-circle" size={20} color={Colors.onPrimary} />
                           <Text style={styles.acceptButtonText}>Accept</Text>
                         </>
                       )}
@@ -225,7 +229,7 @@ const InviteDetailModal = ({ visible, onClose, invitationToken, onAccepted }) =>
                       onPress={handleDecline}
                       disabled={processing}
                     >
-                      <Ionicons name="close-circle" size={20} color={Colors.error} />
+                      <Ionicons name="close-circle" size={20} color={Colors.text} />
                       <Text style={styles.declineButtonText}>Decline</Text>
                     </TouchableOpacity>
                   </View>
@@ -239,19 +243,10 @@ const InviteDetailModal = ({ visible, onClose, invitationToken, onAccepted }) =>
   );
 };
 
-const getStatusColor = (status) => {
-  switch (status) {
-    case 'accepted': return Colors.success;
-    case 'declined': return Colors.error;
-    case 'expired': return Colors.textSecondary;
-    default: return Colors.warning;
-  }
-};
-
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -276,8 +271,8 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   headerTitle: {
+    ...Typography.display,
     fontSize: Layout.fontSize.lg,
-    fontWeight: 'bold',
     color: Colors.text,
   },
   closeButton: {
@@ -292,6 +287,7 @@ const styles = StyleSheet.create({
     paddingVertical: Layout.spacing.xl,
   },
   loadingText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.textSecondary,
     marginTop: Layout.spacing.md,
@@ -301,22 +297,22 @@ const styles = StyleSheet.create({
     paddingVertical: Layout.spacing.xl,
   },
   errorText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
-    color: Colors.error,
+    color: Colors.text, // Redline on Iron is only 3.5:1, so the Redline icon carries the error colour
     textAlign: 'center',
     marginTop: Layout.spacing.md,
     marginBottom: Layout.spacing.lg,
   },
   retryButton: {
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.primary, // overridden by the org colour at render
     paddingVertical: Layout.spacing.md,
     paddingHorizontal: Layout.spacing.xl,
     borderRadius: Layout.borderRadius.md,
   },
   retryButtonText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
-    color: Colors.white,
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.onPrimary,
   },
   iconContainer: {
     marginBottom: Layout.spacing.lg,
@@ -325,25 +321,25 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: Colors.primaryLight + '20',
+    backgroundColor: Colors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
   inviteType: {
-    fontSize: Layout.fontSize.sm,
-    color: Colors.primary,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.sm),
+    color: Colors.textSecondary,
     textTransform: 'uppercase',
     marginBottom: Layout.spacing.xs,
   },
   contextName: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xxl,
-    fontWeight: 'bold',
     color: Colors.text,
     textAlign: 'center',
     marginBottom: Layout.spacing.xs,
   },
   roleText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.textSecondary,
     marginBottom: Layout.spacing.lg,
@@ -355,6 +351,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   invitedByText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
   },
@@ -365,6 +362,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   expirationText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
   },
@@ -373,11 +371,11 @@ const styles = StyleSheet.create({
     paddingVertical: Layout.spacing.sm,
     borderRadius: Layout.borderRadius.md,
     marginBottom: Layout.spacing.lg,
+    backgroundColor: Colors.border,
   },
   statusText: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
-    color: Colors.white,
+    ...labelFor(Layout.fontSize.sm),
+    color: Colors.text,
     textTransform: 'capitalize',
   },
   actions: {
@@ -395,22 +393,20 @@ const styles = StyleSheet.create({
     gap: Layout.spacing.sm,
   },
   acceptButton: {
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.primary, // overridden by the org colour at render
   },
   acceptButtonText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
-    color: Colors.white,
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.onPrimary,
   },
   declineButton: {
     backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: Colors.error,
+    borderColor: Colors.border,
   },
   declineButtonText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
-    color: Colors.error,
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.text,
   },
 });
 

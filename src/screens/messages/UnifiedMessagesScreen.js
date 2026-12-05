@@ -5,7 +5,6 @@ import {
   StyleSheet,
   FlatList,
   ScrollView,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
   Alert,
@@ -17,7 +16,6 @@ import {
   ActionSheetIOS
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Picker } from '@react-native-picker/picker';
 import * as Notifications from 'expo-notifications';
 import { useFocusEffect } from '@react-navigation/native';
@@ -26,10 +24,15 @@ import { messageApi } from '../../services/api/messageApi';
 import teamApi from '../../services/api/teamApi';
 import { organizationApi } from '../../services/api/organizationApi';
 import Colors from '../../constants/Colors';
+import Typography, { labelFor } from '../../constants/Typography';
+import { useBrandColors } from '../../contexts/BrandThemeContext';
+import DarkTextInput from '../../components/common/DarkTextInput';
 
 const UnifiedMessagesScreen = ({ navigation }) => {
   const { user } = useAuth();
   const currentUserId = user?.userId || null;
+  // The org colour goes on buttons and the active tab only; every other accent is Firebox Orange.
+  const { primary } = useBrandColors();
   
   const [activeTab, setActiveTab] = useState('messages');
   const [messages, setMessages] = useState([]);
@@ -86,7 +89,7 @@ const UnifiedMessagesScreen = ({ navigation }) => {
           style={styles.composeButton}
           activeOpacity={0.7}
         >
-          <Ionicons name="create-outline" size={26} color="#FFFFFF" />
+          <Ionicons name="create-outline" size={26} color={Colors.text} />
         </TouchableOpacity>
       )
     });
@@ -425,11 +428,11 @@ const UnifiedMessagesScreen = ({ navigation }) => {
 
   const getContextBadge = (msg) => {
     if (msg.context_type === 'organization') {
-      return { icon: '🏢', label: 'Org', color: Colors.primary };
+      return { icon: '🏢', label: 'Org' };
     } else if (msg.context_type === 'direct') {
-      return { icon: '💬', label: 'DM', color: Colors.info };
+      return { icon: '💬', label: 'DM' };
     } else {
-      return { icon: '👥', label: 'Team', color: Colors.accent };
+      return { icon: '👥', label: 'Team' };
     }
   };
 
@@ -439,36 +442,36 @@ const UnifiedMessagesScreen = ({ navigation }) => {
     const badge = getContextBadge(message);
 
     return (
-      <View style={[styles.messageCard, message.is_announcement && styles.announcementCard]}>
+      <View style={[styles.messageCard, message.is_announcement && styles.announcementCard, isOwnMessage && styles.ownCard]}>
         <View style={styles.messageHeader}>
           <View style={styles.senderInfo}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>
+            <View style={[styles.avatar, isOwnMessage && styles.ownAvatar]}>
+              <Text style={[styles.avatarText, isOwnMessage && styles.ownAvatarText]}>
                 {message.sender_name.charAt(0).toUpperCase()}
               </Text>
             </View>
             <View>
-              <Text style={styles.senderName}>{message.sender_name}</Text>
-              <Text style={styles.messageTime}>
+              <Text style={[styles.senderName, isOwnMessage && styles.ownText]}>{message.sender_name}</Text>
+              <Text style={[styles.messageTime, isOwnMessage && styles.ownText]}>
                 {new Date(message.created_at).toLocaleString()}
               </Text>
             </View>
           </View>
-          <View style={[styles.contextBadge, { backgroundColor: badge.color + '20' }]}>
-            <Text style={[styles.contextBadgeText, { color: badge.color }]}>
+          <View style={styles.contextBadge}>
+            <Text style={styles.contextBadgeText}>
               {badge.icon} {badge.label}
             </Text>
           </View>
         </View>
 
-        <Text style={styles.messageContent}>{message.content}</Text>
+        <Text style={[styles.messageContent, isOwnMessage && styles.ownText]}>{message.content}</Text>
 
         <View style={styles.messageFooter}>
-          <Text style={styles.readCount}>
+          <Text style={[styles.readCount, isOwnMessage && styles.ownText]}>
             {message.read_count}/{message.total_recipients} read
           </Text>
           {(message.reply_count || 0) > 0 && (
-            <Text style={styles.replyCount}>
+            <Text style={[styles.replyCount, isOwnMessage && styles.ownText]}>
               • {message.reply_count} {message.reply_count === 1 ? 'reply' : 'replies'}
             </Text>
           )}
@@ -509,7 +512,7 @@ const UnifiedMessagesScreen = ({ navigation }) => {
             )}
             
             <View style={styles.replyCompose}>
-              <TextInput
+              <DarkTextInput
                 style={styles.replyInput}
                 placeholder="Write a reply..."
                 value={replyContent[message.message_id] || ''}
@@ -517,7 +520,7 @@ const UnifiedMessagesScreen = ({ navigation }) => {
                 multiline
               />
               <TouchableOpacity
-                style={[styles.sendReplyButton, (!replyContent[message.message_id]?.trim() || sendingReply[message.message_id]) && styles.sendReplyButtonDisabled]}
+                style={[styles.sendReplyButton, { backgroundColor: primary }, (!replyContent[message.message_id]?.trim() || sendingReply[message.message_id]) && styles.sendReplyButtonDisabled]}
                 onPress={() => handleSendReply(message.message_id)}
                 disabled={Boolean(!replyContent[message.message_id]?.trim() || sendingReply[message.message_id])}
               >
@@ -653,7 +656,7 @@ const UnifiedMessagesScreen = ({ navigation }) => {
           <ScrollView style={styles.composeForm} showsVerticalScrollIndicator={false}>
           {teams.length === 0 && organizations.length === 0 && recipients.length === 0 ? (
             <View style={styles.emptyComposeState}>
-              <Ionicons name="people-outline" size={64} color={Colors.lightGray} />
+              <Ionicons name="people-outline" size={64} color={Colors.textSecondary} />
               <Text style={styles.emptyComposeTitle}>No Messaging Options</Text>
               <Text style={styles.emptyComposeText}>
                 Join a team or organization to start collaborating with messages!
@@ -729,7 +732,7 @@ const UnifiedMessagesScreen = ({ navigation }) => {
                 recipients && recipients.length > 0 ? (
                   <>
                     <Text style={styles.label}>Select Recipient</Text>
-                    <TextInput
+                    <DarkTextInput
                       style={styles.recipientSearchInput}
                       placeholder="Search by name or email..."
                       value={recipientSearchQuery}
@@ -783,7 +786,7 @@ const UnifiedMessagesScreen = ({ navigation }) => {
           )}
 
           <Text style={styles.label}>Message</Text>
-          <TextInput
+          <DarkTextInput
             style={[
               styles.messageInput,
               (messageContext === 'team' && !selectedContextId) ||
@@ -828,14 +831,11 @@ const UnifiedMessagesScreen = ({ navigation }) => {
               (messageContext === 'direct' && !selectedRecipient)
             )}
           >
-            <LinearGradient
-              colors={Colors.gradientPrimary}
-              style={styles.sendButtonGradient}
-            >
+            <View style={[styles.sendButtonGradient, { backgroundColor: primary }]}>
               <Text style={styles.sendButtonText}>
                 {sending ? 'Sending...' : 'Send Message'}
               </Text>
-            </LinearGradient>
+            </View>
           </TouchableOpacity>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -866,7 +866,7 @@ const UnifiedMessagesScreen = ({ navigation }) => {
         </Text>
         <View style={styles.alertActions}>
           <TouchableOpacity 
-            style={[styles.alertButton, styles.acceptButton]}
+            style={[styles.alertButton, styles.acceptButton, { backgroundColor: primary }]}
             onPress={() => handleAcceptInvitation(alert.token)}
           >
             <Text style={styles.acceptButtonText}>Accept</Text>
@@ -928,26 +928,26 @@ const UnifiedMessagesScreen = ({ navigation }) => {
     <View style={styles.container}>
       <View style={styles.tabBar}>
         <TouchableOpacity 
-          style={[styles.tab, activeTab === 'messages' && styles.activeTab]}
+          style={[styles.tab, activeTab === 'messages' && [styles.activeTab, { borderBottomColor: primary }]]}
           onPress={() => setActiveTab('messages')}
         >
           <Ionicons 
             name="chatbubbles" 
             size={20} 
-            color={activeTab === 'messages' ? Colors.primary : Colors.textSecondary} 
+            color={activeTab === 'messages' ? primary : Colors.textSecondary} 
           />
           <Text style={[styles.tabText, activeTab === 'messages' && styles.activeTabText]}>
             Messages
           </Text>
         </TouchableOpacity>
         <TouchableOpacity 
-          style={[styles.tab, activeTab === 'alerts' && styles.activeTab]}
+          style={[styles.tab, activeTab === 'alerts' && [styles.activeTab, { borderBottomColor: primary }]]}
           onPress={() => setActiveTab('alerts')}
         >
           <Ionicons 
             name="notifications" 
             size={20} 
-            color={activeTab === 'alerts' ? Colors.primary : Colors.textSecondary} 
+            color={activeTab === 'alerts' ? primary : Colors.textSecondary} 
           />
           <Text style={[styles.tabText, activeTab === 'alerts' && styles.activeTabText]}>
             Alerts
@@ -979,7 +979,7 @@ const UnifiedMessagesScreen = ({ navigation }) => {
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Ionicons name="chatbubbles-outline" size={64} color={Colors.lightGray} />
+            <Ionicons name="chatbubbles-outline" size={64} color={Colors.textSecondary} />
             <Text style={styles.emptyText}>No messages yet</Text>
             <Text style={styles.emptySubtext}>Tap the + button to send your first message</Text>
           </View>
@@ -1004,7 +1004,7 @@ const UnifiedMessagesScreen = ({ navigation }) => {
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Ionicons name="notifications-off-outline" size={64} color={Colors.lightGray} />
+            <Ionicons name="notifications-off-outline" size={64} color={Colors.textSecondary} />
             <Text style={styles.emptyText}>No pending alerts</Text>
             <Text style={styles.emptySubtext}>You're all caught up!</Text>
           </View>
@@ -1023,7 +1023,7 @@ const styles = StyleSheet.create({
   },
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.card,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
   },
@@ -1037,18 +1037,17 @@ const styles = StyleSheet.create({
   },
   activeTab: {
     borderBottomWidth: 2,
-    borderBottomColor: Colors.primary,
+    borderBottomColor: Colors.primary, // overridden by the org colour at render
   },
   tabText: {
-    fontSize: 14,
+    ...labelFor(14),
     color: Colors.textSecondary,
   },
   activeTabText: {
-    color: Colors.primary,
-    fontWeight: '600',
+    color: Colors.text,
   },
   badge: {
-    backgroundColor: Colors.error,
+    backgroundColor: Colors.palette.fireboxOrange,
     borderRadius: 10,
     minWidth: 20,
     height: 20,
@@ -1057,15 +1056,14 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   badgeText: {
-    color: Colors.white,
-    fontSize: 12,
-    fontWeight: 'bold',
+    color: Colors.onPrimary,
+    ...labelFor(12),
   },
   alertsList: {
     padding: 16,
   },
   alertCard: {
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.card,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
@@ -1087,16 +1085,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   alertTitle: {
-    fontSize: 16,
-    fontWeight: '600',
+    ...labelFor(16),
     color: Colors.text,
   },
   alertSubtitle: {
+    ...Typography.body,
     fontSize: 14,
     color: Colors.textSecondary,
     marginTop: 2,
   },
   alertMessage: {
+    ...Typography.body,
     fontSize: 14,
     color: Colors.text,
     marginBottom: 16,
@@ -1114,24 +1113,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   acceptButton: {
-    backgroundColor: Colors.success,
+    backgroundColor: Colors.primary, // overridden by the org colour at render
   },
   acceptButtonText: {
-    color: Colors.white,
-    fontWeight: '600',
-    fontSize: 14,
+    color: Colors.onPrimary,
+    ...labelFor(14),
   },
   declineButton: {
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   declineButtonText: {
-    color: Colors.textSecondary,
-    fontWeight: '600',
-    fontSize: 14,
+    color: Colors.text,
+    ...labelFor(14),
   },
   alertTime: {
+    ...Typography.body,
     fontSize: 12,
     color: Colors.textSecondary,
   },
@@ -1143,6 +1141,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 12,
+    ...Typography.body,
     fontSize: 16,
     color: Colors.textSecondary,
   },
@@ -1154,11 +1153,11 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   messageCard: {
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.card,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
-    shadowColor: '#000',
+    shadowColor: Colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -1166,7 +1165,20 @@ const styles = StyleSheet.create({
   },
   announcementCard: {
     borderLeftWidth: 4,
-    borderLeftColor: Colors.warning,
+    borderLeftColor: Colors.text,
+  },
+  // The player's own messages: Firebox Orange with Coal Black text (6.0:1)
+  ownCard: {
+    backgroundColor: Colors.palette.fireboxOrange,
+  },
+  ownText: {
+    color: Colors.onPrimary,
+  },
+  ownAvatar: {
+    backgroundColor: Colors.palette.coalBlack,
+  },
+  ownAvatarText: {
+    color: Colors.text,
   },
   messageHeader: {
     flexDirection: 'row',
@@ -1183,36 +1195,37 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.border,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
   },
   avatarText: {
-    color: Colors.white,
-    fontSize: 18,
-    fontWeight: 'bold',
+    color: Colors.text,
+    ...labelFor(18),
   },
   senderName: {
-    fontSize: 16,
-    fontWeight: '600',
+    ...labelFor(16),
     color: Colors.text,
   },
   messageTime: {
+    ...Typography.body,
     fontSize: 12,
     color: Colors.textSecondary,
     marginTop: 2,
   },
   contextBadge: {
+    backgroundColor: Colors.border,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 4,
   },
   contextBadgeText: {
-    fontSize: 11,
-    fontWeight: '600',
+    color: Colors.text,
+    ...labelFor(11),
   },
   messageContent: {
+    ...Typography.body,
     fontSize: 15,
     color: Colors.text,
     lineHeight: 22,
@@ -1224,10 +1237,12 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   readCount: {
+    ...Typography.body,
     fontSize: 12,
     color: Colors.textSecondary,
   },
   replyCount: {
+    ...Typography.body,
     fontSize: 12,
     color: Colors.textSecondary,
     marginLeft: 4,
@@ -1235,14 +1250,13 @@ const styles = StyleSheet.create({
   replyButton: {
     paddingVertical: 8,
     paddingHorizontal: 12,
-    backgroundColor: Colors.lightGray,
+    backgroundColor: Colors.border,
     borderRadius: 6,
     alignSelf: 'flex-start',
   },
   replyButtonText: {
-    fontSize: 14,
-    color: Colors.primary,
-    fontWeight: '600',
+    ...labelFor(14),
+    color: Colors.text,
   },
   repliesSection: {
     marginTop: 12,
@@ -1254,7 +1268,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   replyCard: {
-    backgroundColor: Colors.lightBackground,
+    backgroundColor: Colors.background,
     borderRadius: 8,
     padding: 12,
     marginBottom: 8,
@@ -1268,26 +1282,26 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.border,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 8,
   },
   avatarTextSmall: {
-    color: Colors.white,
-    fontSize: 14,
-    fontWeight: 'bold',
+    color: Colors.text,
+    ...labelFor(14),
   },
   replySenderName: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...labelFor(14),
     color: Colors.text,
   },
   replyTime: {
+    ...Typography.body,
     fontSize: 11,
     color: Colors.textSecondary,
   },
   replyContent: {
+    ...Typography.body,
     fontSize: 14,
     color: Colors.text,
     lineHeight: 20,
@@ -1303,11 +1317,12 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
     borderRadius: 8,
     padding: 10,
+    ...Typography.body,
     fontSize: 14,
     maxHeight: 80,
   },
   sendReplyButton: {
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.primary, // overridden by the org colour at render
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 8,
@@ -1316,9 +1331,8 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   sendReplyButtonText: {
-    color: Colors.white,
-    fontSize: 14,
-    fontWeight: '600',
+    color: Colors.onPrimary,
+    ...labelFor(14),
   },
   emptyContainer: {
     alignItems: 'center',
@@ -1326,12 +1340,13 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
   },
   emptyText: {
+    ...Typography.display,
     fontSize: 18,
-    fontWeight: '600',
     color: Colors.textSecondary,
     marginTop: 16,
   },
   emptySubtext: {
+    ...Typography.body,
     fontSize: 14,
     color: Colors.textSecondary,
     marginTop: 8,
@@ -1351,23 +1366,22 @@ const styles = StyleSheet.create({
     padding: 16,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.card,
   },
   closeButton: {
     padding: 8,
     marginLeft: -8,
   },
   modalTitle: {
+    ...Typography.display,
     fontSize: 18,
-    fontWeight: '600',
     color: Colors.text,
   },
   composeForm: {
     padding: 16,
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...labelFor(14),
     color: Colors.text,
     marginBottom: 8,
     marginTop: 12,
@@ -1375,7 +1389,7 @@ const styles = StyleSheet.create({
   selectorButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.border,
     borderRadius: 8,
@@ -1385,11 +1399,12 @@ const styles = StyleSheet.create({
   },
   selectorButtonText: {
     flex: 1,
+    ...Typography.body,
     fontSize: 16,
     color: Colors.text,
   },
   emptyPickerContainer: {
-    backgroundColor: '#f8f9fa',
+    backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.border,
     borderRadius: 8,
@@ -1397,17 +1412,19 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   emptyPickerHint: {
+    ...Typography.body,
     fontSize: 13,
     color: Colors.textSecondary,
     fontStyle: 'italic',
     textAlign: 'center',
   },
   recipientSearchInput: {
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.border,
     borderRadius: 8,
     padding: 12,
+    ...Typography.body,
     fontSize: 16,
     marginBottom: 12,
   },
@@ -1416,7 +1433,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     borderRadius: 8,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.card,
     marginBottom: 16,
   },
   recipientList: {
@@ -1425,20 +1442,20 @@ const styles = StyleSheet.create({
   recipientItem: {
     padding: 12,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.lightBackground,
+    borderBottomColor: Colors.background,
   },
   recipientItemSelected: {
-    backgroundColor: Colors.lightBackground,
+    backgroundColor: Colors.background,
     borderLeftWidth: 3,
-    borderLeftColor: Colors.primary,
+    borderLeftColor: Colors.palette.fireboxOrange,
   },
   recipientName: {
-    fontSize: 16,
-    fontWeight: '500',
+    ...labelFor(16),
     color: Colors.text,
     marginBottom: 4,
   },
   recipientEmail: {
+    ...Typography.body,
     fontSize: 13,
     color: Colors.textSecondary,
   },
@@ -1447,16 +1464,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyRecipientText: {
+    ...Typography.body,
     fontSize: 14,
     color: Colors.textSecondary,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'flex-end',
   },
   pickerModal: {
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.card,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     maxHeight: '70%',
@@ -1470,8 +1488,8 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   pickerTitle: {
+    ...Typography.display,
     fontSize: 18,
-    fontWeight: '600',
     color: Colors.text,
   },
   pickerScrollView: {
@@ -1482,10 +1500,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.lightBackground,
+    borderBottomColor: Colors.background,
     gap: 12,
   },
   pickerOptionText: {
+    ...Typography.body,
     fontSize: 16,
     color: Colors.text,
     flex: 1,
@@ -1494,6 +1513,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   recipientEmail: {
+    ...Typography.body,
     fontSize: 14,
     color: Colors.textSecondary,
     marginTop: 2,
@@ -1503,12 +1523,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyPickerText: {
-    fontSize: 16,
-    fontWeight: '600',
+    ...labelFor(16),
     color: Colors.text,
     marginBottom: 8,
   },
   emptyPickerSubtext: {
+    ...Typography.body,
     fontSize: 14,
     color: Colors.textSecondary,
     textAlign: 'center',
@@ -1520,13 +1540,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   emptyComposeTitle: {
+    ...Typography.display,
     fontSize: 18,
-    fontWeight: '600',
     color: Colors.text,
     marginTop: 16,
     marginBottom: 8,
   },
   emptyComposeText: {
+    ...Typography.body,
     fontSize: 14,
     color: Colors.textSecondary,
     textAlign: 'center',
@@ -1539,6 +1560,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   announcementLabel: {
+    ...Typography.body,
     fontSize: 15,
     color: Colors.text,
   },
@@ -1547,14 +1569,15 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
     borderRadius: 8,
     padding: 12,
+    ...Typography.body,
     fontSize: 16,
     minHeight: 120,
     textAlignVertical: 'top',
     marginBottom: 16,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.card,
   },
   messageInputDisabled: {
-    backgroundColor: Colors.lightBackground,
+    backgroundColor: Colors.background,
     color: Colors.textSecondary,
   },
   sendButton: {
@@ -1570,9 +1593,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sendButtonText: {
-    color: Colors.white,
-    fontSize: 16,
-    fontWeight: '600',
+    color: Colors.onPrimary,
+    ...labelFor(16),
   },
 });
 

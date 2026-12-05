@@ -15,6 +15,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import invitationApi from '../../services/api/invitationApi';
 import { useAuth } from '../../contexts/AuthContext';
 import Colors from '../../constants/Colors';
+import Typography, { labelFor } from '../../constants/Typography';
+import { useBrandColors } from '../../contexts/BrandThemeContext';
 import {
   normalizePendingRow,
   normalizeByEmailRow,
@@ -26,16 +28,10 @@ import {
   describeContext,
 } from '../../services/utils/invitationLifecycle';
 
-// Map a status badge "tone" (from the pure helper) to a concrete color.
-const TONE_COLORS = {
-  success: Colors.success,
-  error: Colors.error,
-  info: Colors.info,
-  neutral: Colors.textSecondary,
-};
-
 const InvitationsScreen = () => {
   const { user } = useAuth();
+  // The org colour goes on the Accept button only.
+  const { primary } = useBrandColors();
   const [invitations, setInvitations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -170,13 +166,12 @@ const InvitationsScreen = () => {
     const isProcessing = !!processing[item.token];
     const contextLines = describeContext(item);
     const icon = item.isCombo ? 'git-merge' : item.teamName ? 'people' : 'business';
-    const iconColor = item.teamName && !item.orgName ? Colors.primary : Colors.secondary;
 
     return (
       <View style={styles.invitationCard}>
         <View style={styles.invitationHeader}>
-          <View style={[styles.iconContainer, { backgroundColor: iconColor + '20' }]}>
-            <Ionicons name={icon} size={24} color={iconColor} />
+          <View style={styles.iconContainer}>
+            <Ionicons name={icon} size={24} color={Colors.palette.fireboxOrange} />
           </View>
           <View style={styles.invitationInfo}>
             <Text style={styles.entityName}>
@@ -190,8 +185,8 @@ const InvitationsScreen = () => {
                 : 'Organization Invitation'}
             </Text>
           </View>
-          <View style={[styles.badge, { backgroundColor: TONE_COLORS[statusMeta.tone] + '20' }]}>
-            <Text style={[styles.badgeText, { color: TONE_COLORS[statusMeta.tone] }]}>
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>
               {statusMeta.label}
             </Text>
           </View>
@@ -204,7 +199,7 @@ const InvitationsScreen = () => {
                 <Ionicons
                   name="chevron-forward"
                   size={14}
-                  color={Colors.textTertiary}
+                  color={Colors.textSecondary}
                 />
                 <Text style={styles.contextText}>{line}</Text>
               </View>
@@ -225,10 +220,10 @@ const InvitationsScreen = () => {
                 disabled={isProcessing}
               >
                 {isProcessing ? (
-                  <ActivityIndicator size="small" color={Colors.error} />
+                  <ActivityIndicator size="small" color={Colors.text} />
                 ) : (
                   <>
-                    <Ionicons name="close-circle" size={20} color={Colors.error} />
+                    <Ionicons name="close-circle" size={20} color={Colors.text} />
                     <Text style={styles.declineButtonText}>
                       {getActionLabel('decline', status)}
                     </Text>
@@ -239,15 +234,15 @@ const InvitationsScreen = () => {
 
             {actions.includes('accept') && (
               <TouchableOpacity
-                style={[styles.button, styles.acceptButton]}
+                style={[styles.button, styles.acceptButton, { backgroundColor: primary }]}
                 onPress={() => handleAccept(item, status)}
                 disabled={isProcessing}
               >
                 {isProcessing ? (
-                  <ActivityIndicator size="small" color={Colors.white} />
+                  <ActivityIndicator size="small" color={Colors.onPrimary} />
                 ) : (
                   <>
-                    <Ionicons name="checkmark-circle" size={20} color={Colors.white} />
+                    <Ionicons name="checkmark-circle" size={20} color={Colors.onPrimary} />
                     <Text style={styles.acceptButtonText}>
                       {getActionLabel('accept', status)}
                     </Text>
@@ -320,27 +315,31 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
   loadingText: {
     marginTop: 12,
+    ...Typography.body,
     fontSize: 16,
     color: Colors.textSecondary,
   },
   emptyContainer: {
     flex: 1,
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 32,
   },
   emptyText: {
+    ...Typography.display,
     fontSize: 18,
-    fontWeight: '600',
     color: Colors.text,
     marginTop: 16,
   },
   emptySubtext: {
+    ...Typography.body,
     fontSize: 14,
     color: Colors.textSecondary,
     marginTop: 8,
@@ -369,6 +368,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -377,12 +377,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   entityName: {
+    ...Typography.display,
     fontSize: 18,
-    fontWeight: 'bold',
     color: Colors.text,
     marginBottom: 4,
   },
   invitationType: {
+    ...Typography.body,
     fontSize: 14,
     color: Colors.textSecondary,
   },
@@ -391,10 +392,11 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 12,
     marginLeft: 8,
+    backgroundColor: Colors.border,
   },
   badgeText: {
-    fontSize: 12,
-    fontWeight: '700',
+    ...labelFor(12),
+    color: Colors.text,
   },
   contextBlock: {
     marginBottom: 12,
@@ -406,12 +408,14 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   contextText: {
+    ...Typography.body,
     fontSize: 14,
     color: Colors.text,
     marginLeft: 4,
     flex: 1,
   },
   invitedBy: {
+    ...Typography.body,
     fontSize: 12,
     color: Colors.textSecondary,
     fontStyle: 'italic',
@@ -432,31 +436,31 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   acceptButton: {
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.primary, // overridden by the org colour at render
   },
   acceptButtonText: {
-    color: Colors.white,
-    fontSize: 16,
-    fontWeight: '600',
+    color: Colors.onPrimary,
+    ...labelFor(16),
   },
   declineButton: {
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.card,
     borderWidth: 1,
-    borderColor: Colors.error,
+    borderColor: Colors.border,
   },
   declineButtonText: {
-    color: Colors.error,
-    fontSize: 16,
-    fontWeight: '600',
+    color: Colors.text,
+    ...labelFor(16),
   },
   terminalNote: {
+    ...Typography.body,
     fontSize: 13,
     color: Colors.textSecondary,
     fontStyle: 'italic',
   },
   reversibleHint: {
+    ...Typography.body,
     fontSize: 12,
-    color: Colors.textTertiary,
+    color: Colors.textSecondary,
     marginTop: 10,
   },
 });
