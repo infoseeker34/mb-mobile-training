@@ -275,6 +275,9 @@ describe('Training tab: nothing added or removed (AC-T12)', () => {
       out[tab] = countTexts();
     });
     // Progress was 41: the two lightning-emoji Text nodes (This Week, This Month) are now steam Glyphs (BR-S14).
-    expect(out).toEqual({ Browse: 22, History: 19, Progress: 39 });
+    // D-05d (BR P4.7): the emoji icons are removed with no glyph in their place. Browse loses the plan card's
+    // timer emoji (22 -> 21, one plan in the fixture); Progress loses the calendar and timer emoji in This Week
+    // and This Month (39 -> 35). History is unchanged. The labels and numbers beside them are untouched.
+    expect(out).toEqual({ Browse: 21, History: 19, Progress: 35 });
   });
 });

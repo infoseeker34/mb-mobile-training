@@ -155,7 +155,7 @@ describe('P4.3 next-training card speaks Full Steam', () => {
     expect(screen.getByText('Nothing scheduled yet')).toBeTruthy();
     expect(screen.getByText('Pick a plan in Training to schedule your next session.')).toBeTruthy();
     expect(screen.queryByText('No Upcoming Training')).toBeNull();
-    expect(texts(r)).toBe(3); // 📅, title, message
+    expect(texts(r)).toBe(2); // title, message (D-05d: the 📅 text node is gone, no glyph in its place)
   });
 
   it('AC-8: a future session shows UP NEXT, not UPCOMING; the same lines', async () => {

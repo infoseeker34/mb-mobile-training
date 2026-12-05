@@ -517,7 +517,6 @@ const TrainingScreen = ({ navigation }) => {
           
           <View style={styles.planMeta}>
             <View style={styles.metaItem}>
-              <Text style={styles.metaIcon}>⏱️</Text>
               <Text style={styles.metaText}>{plan.duration} min</Text>
             </View>
             <View style={styles.metaItem}>
@@ -723,7 +722,6 @@ const TrainingScreen = ({ navigation }) => {
         <Text style={styles.periodTitle}>This Week</Text>
         <View style={styles.periodStats}>
           <View style={styles.periodStat}>
-            <Text style={styles.periodStatIcon}>📅</Text>
             <View>
               <Text style={styles.periodStatValue} numberOfLines={1} adjustsFontSizeToFit>{thisWeek.sessions}</Text>
               <Text style={styles.periodStatLabel}>Sessions</Text>
@@ -737,7 +735,6 @@ const TrainingScreen = ({ navigation }) => {
             </View>
           </View>
           <View style={styles.periodStat}>
-            <Text style={styles.periodStatIcon}>⏱️</Text>
             <View>
               <Text style={styles.periodStatValue} numberOfLines={1} adjustsFontSizeToFit>{thisWeek.minutes}</Text>
               <Text style={styles.periodStatLabel}>Minutes</Text>
@@ -751,7 +748,6 @@ const TrainingScreen = ({ navigation }) => {
         <Text style={styles.periodTitle}>This Month</Text>
         <View style={styles.periodStats}>
           <View style={styles.periodStat}>
-            <Text style={styles.periodStatIcon}>📅</Text>
             <View>
               <Text style={styles.periodStatValue} numberOfLines={1} adjustsFontSizeToFit>{thisMonth.sessions}</Text>
               <Text style={styles.periodStatLabel}>Sessions</Text>
@@ -765,7 +761,6 @@ const TrainingScreen = ({ navigation }) => {
             </View>
           </View>
           <View style={styles.periodStat}>
-            <Text style={styles.periodStatIcon}>⏱️</Text>
             <View>
               <Text style={styles.periodStatValue} numberOfLines={1} adjustsFontSizeToFit>{thisMonth.minutes}</Text>
               <Text style={styles.periodStatLabel}>Minutes</Text>
@@ -1240,9 +1235,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Layout.spacing.sm,
-  },
-  periodStatIcon: {
-    fontSize: 24,
   },
   periodStatValue: {
     ...Typography.display,

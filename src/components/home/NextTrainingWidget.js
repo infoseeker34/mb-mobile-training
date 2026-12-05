@@ -148,7 +148,6 @@ const NextTrainingWidget = ({ userId, refreshKey = 0 }) => {
   if (!nextTraining) {
     return (
       <View style={styles.container}>
-        <Text style={styles.icon}>📅</Text>
         <View style={styles.content}>
           <Text style={styles.title}>Nothing scheduled yet</Text>
           <Text style={styles.message}>
@@ -192,7 +191,7 @@ const NextTrainingWidget = ({ userId, refreshKey = 0 }) => {
               Your training is scheduled for today! Tap to start your session.
             </Text>
             <View style={styles.detailsRow}>
-              <Text style={styles.detailText}>⏱️ {nextTraining.duration} min</Text>
+              <Text style={styles.detailText}>{nextTraining.duration} min</Text>
             </View>
           </>
         ) : (
@@ -202,7 +201,7 @@ const NextTrainingWidget = ({ userId, refreshKey = 0 }) => {
             </Text>
             <View style={styles.detailsRow}>
               <Text style={styles.detailText}>{formatDate(nextTraining.scheduledDate)}</Text>
-              <Text style={styles.detailText}>⏱️ {nextTraining.duration} min</Text>
+              <Text style={styles.detailText}>{nextTraining.duration} min</Text>
             </View>
           </>
         )}
@@ -230,11 +229,6 @@ const styles = StyleSheet.create({
   containerToday: {
     borderLeftColor: Colors.primary,
     backgroundColor: Colors.card,
-  },
-  icon: {
-    fontSize: 32,
-    marginRight: Layout.spacing.md,
-    marginTop: 4,
   },
   content: {
     flex: 1,
