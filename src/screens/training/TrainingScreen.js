@@ -16,6 +16,8 @@ import assignmentApi from '../../services/api/assignmentApi';
 import AssignmentModal from '../../components/AssignmentModal';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import Typography, { labelFor } from '../../constants/Typography';
+import { useBrandColors } from '../../contexts/BrandThemeContext';
 
 // Mock data
 const MOCK_PLANS = [
@@ -144,6 +146,8 @@ const MOCK_STATS = {
 };
 
 const TrainingScreen = ({ navigation }) => {
+  // Accents follow the active org's guarded brand primary (Firebox Orange when unbranded).
+  const { primary } = useBrandColors();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('browse');
   const [searchQuery, setSearchQuery] = useState('');
@@ -370,7 +374,7 @@ const TrainingScreen = ({ navigation }) => {
         <TextInput
           style={styles.searchInput}
           placeholder={activeTab === 'browse' ? 'Search plans...' : 'Search history...'}
-          placeholderTextColor={Colors.textTertiary}
+          placeholderTextColor={Colors.textSecondary}
           value={searchQuery}
           onChangeText={setSearchQuery}
           autoCapitalize="none"
@@ -388,7 +392,7 @@ const TrainingScreen = ({ navigation }) => {
   const renderTabBar = () => (
     <View style={styles.segmentedControl}>
       <TouchableOpacity
-        style={[styles.segment, activeTab === 'browse' && styles.activeSegment]}
+        style={[styles.segment, activeTab === 'browse' && [styles.activeSegment, { backgroundColor: primary }]]}
         onPress={() => {
           setActiveTab('browse');
           setSearchQuery('');
@@ -398,7 +402,7 @@ const TrainingScreen = ({ navigation }) => {
         <Ionicons 
           name="compass" 
           size={18} 
-          color={activeTab === 'browse' ? '#ffffff' : Colors.text} 
+          color={activeTab === 'browse' ? Colors.onPrimary : Colors.text} 
           style={styles.segmentIcon}
         />
         <Text style={[styles.segmentText, activeTab === 'browse' && styles.activeSegmentText]}>
@@ -406,7 +410,7 @@ const TrainingScreen = ({ navigation }) => {
         </Text>
       </TouchableOpacity>
       <TouchableOpacity
-        style={[styles.segment, activeTab === 'history' && styles.activeSegment]}
+        style={[styles.segment, activeTab === 'history' && [styles.activeSegment, { backgroundColor: primary }]]}
         onPress={() => {
           setActiveTab('history');
           setSearchQuery('');
@@ -416,7 +420,7 @@ const TrainingScreen = ({ navigation }) => {
         <Ionicons 
           name="time" 
           size={18} 
-          color={activeTab === 'history' ? '#ffffff' : Colors.text} 
+          color={activeTab === 'history' ? Colors.onPrimary : Colors.text} 
           style={styles.segmentIcon}
         />
         <Text style={[styles.segmentText, activeTab === 'history' && styles.activeSegmentText]}>
@@ -424,7 +428,7 @@ const TrainingScreen = ({ navigation }) => {
         </Text>
       </TouchableOpacity>
       <TouchableOpacity
-        style={[styles.segment, activeTab === 'progress' && styles.activeSegment]}
+        style={[styles.segment, activeTab === 'progress' && [styles.activeSegment, { backgroundColor: primary }]]}
         onPress={() => {
           setActiveTab('progress');
           setSearchQuery('');
@@ -434,7 +438,7 @@ const TrainingScreen = ({ navigation }) => {
         <Ionicons 
           name="stats-chart" 
           size={18} 
-          color={activeTab === 'progress' ? '#ffffff' : Colors.text} 
+          color={activeTab === 'progress' ? Colors.onPrimary : Colors.text} 
           style={styles.segmentIcon}
         />
         <Text style={[styles.segmentText, activeTab === 'progress' && styles.activeSegmentText]}>
@@ -451,8 +455,8 @@ const TrainingScreen = ({ navigation }) => {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={handleRefresh}
-          tintColor={Colors.primary}
-          colors={[Colors.primary]}
+          tintColor={primary}
+          colors={[primary]}
         />
       }
     >
@@ -465,14 +469,14 @@ const TrainingScreen = ({ navigation }) => {
 
       {plansLoading && !refreshing ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={Colors.primary} />
+          <ActivityIndicator size="large" color={primary} />
           <Text style={styles.loadingText}>Loading plans...</Text>
         </View>
       ) : plansError ? (
         <View style={styles.errorContainer}>
           <Ionicons name="alert-circle" size={48} color={Colors.error} />
           <Text style={styles.errorText}>{plansError}</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={() => fetchPlans()}>
+          <TouchableOpacity style={[styles.retryButton, { backgroundColor: primary }]} onPress={() => fetchPlans()}>
             <Text style={styles.retryButtonText}>Retry</Text>
           </TouchableOpacity>
         </View>
@@ -501,7 +505,7 @@ const TrainingScreen = ({ navigation }) => {
               <Text style={styles.planName}>{plan.name}</Text>
               {plan.difficulty ? (
                 <View style={[styles.difficultyBadge, styles[`difficulty${plan.difficulty}`]]}>
-                  <Text style={styles.difficultyText}>{plan.difficulty}</Text>
+                  <Text style={[styles.difficultyText, styles[`difficultyText${plan.difficulty}`]]}>{plan.difficulty}</Text>
                 </View>
               ) : null}
             </View>
@@ -530,14 +534,14 @@ const TrainingScreen = ({ navigation }) => {
           )}
           
           <TouchableOpacity
-            style={styles.assignButton}
+            style={[styles.assignButton, { borderColor: primary }]}
             onPress={(e) => {
               e.stopPropagation();
               setPlanToAssign(plan);
               setShowAssignmentModal(true);
             }}
           >
-            <Ionicons name="calendar-outline" size={16} color={Colors.primary} />
+            <Ionicons name="calendar-outline" size={16} color={primary} />
             <Text style={styles.assignButtonText}>Assign to Schedule</Text>
           </TouchableOpacity>
         </TouchableOpacity>
@@ -555,8 +559,8 @@ const TrainingScreen = ({ navigation }) => {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={handleRefresh}
-          tintColor={Colors.primary}
-          colors={[Colors.primary]}
+          tintColor={primary}
+          colors={[primary]}
         />
       }
     >
@@ -569,14 +573,14 @@ const TrainingScreen = ({ navigation }) => {
 
       {historyLoading && !refreshing ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={Colors.primary} />
+          <ActivityIndicator size="large" color={primary} />
           <Text style={styles.loadingText}>Loading history...</Text>
         </View>
       ) : historyError ? (
         <View style={styles.errorContainer}>
           <Ionicons name="alert-circle" size={48} color={Colors.error} />
           <Text style={styles.errorText}>{historyError}</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={() => fetchHistory()}>
+          <TouchableOpacity style={[styles.retryButton, { backgroundColor: primary }]} onPress={() => fetchHistory()}>
             <Text style={styles.retryButtonText}>Retry</Text>
           </TouchableOpacity>
         </View>
@@ -666,8 +670,8 @@ const TrainingScreen = ({ navigation }) => {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={handleRefresh}
-          tintColor={Colors.primary}
-          colors={[Colors.primary]}
+          tintColor={primary}
+          colors={[primary]}
         />
       }
     >
@@ -680,14 +684,14 @@ const TrainingScreen = ({ navigation }) => {
 
       {progressLoading && !refreshing ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={Colors.primary} />
+          <ActivityIndicator size="large" color={primary} />
           <Text style={styles.loadingText}>Loading progress...</Text>
         </View>
       ) : progressError ? (
         <View style={styles.errorContainer}>
           <Ionicons name="alert-circle" size={48} color={Colors.error} />
           <Text style={styles.errorText}>{progressError}</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={() => fetchProgress()}>
+          <TouchableOpacity style={[styles.retryButton, { backgroundColor: primary }]} onPress={() => fetchProgress()}>
             <Text style={styles.retryButtonText}>Retry</Text>
           </TouchableOpacity>
         </View>
@@ -696,19 +700,19 @@ const TrainingScreen = ({ navigation }) => {
       {/* Overall Stats */}
       <View style={styles.statsGrid}>
         <View style={styles.statCard}>
-          <Text style={styles.statValue}>{progressData?.totalSessionsCompleted || 0}</Text>
+          <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{progressData?.totalSessionsCompleted || 0}</Text>
           <Text style={styles.statLabel}>Total Sessions</Text>
         </View>
         <View style={styles.statCard}>
-          <Text style={styles.statValue}>{progressData?.totalXP || 0}</Text>
+          <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{progressData?.totalXP || 0}</Text>
           <Text style={styles.statLabel}>Total XP</Text>
         </View>
         <View style={styles.statCard}>
-          <Text style={styles.statValue}>{streakData?.currentStreak || 0}</Text>
+          <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{streakData?.currentStreak || 0}</Text>
           <Text style={styles.statLabel}>Current Streak</Text>
         </View>
         <View style={styles.statCard}>
-          <Text style={styles.statValue}>{averageDuration}</Text>
+          <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{averageDuration}</Text>
           <Text style={styles.statLabel}>Avg Minutes</Text>
         </View>
       </View>
@@ -720,21 +724,21 @@ const TrainingScreen = ({ navigation }) => {
           <View style={styles.periodStat}>
             <Text style={styles.periodStatIcon}>📅</Text>
             <View>
-              <Text style={styles.periodStatValue}>{thisWeek.sessions}</Text>
+              <Text style={styles.periodStatValue} numberOfLines={1} adjustsFontSizeToFit>{thisWeek.sessions}</Text>
               <Text style={styles.periodStatLabel}>Sessions</Text>
             </View>
           </View>
           <View style={styles.periodStat}>
             <Text style={styles.periodStatIcon}>⚡</Text>
             <View>
-              <Text style={styles.periodStatValue}>{thisWeek.xp}</Text>
+              <Text style={styles.periodStatValue} numberOfLines={1} adjustsFontSizeToFit>{thisWeek.xp}</Text>
               <Text style={styles.periodStatLabel}>XP Earned</Text>
             </View>
           </View>
           <View style={styles.periodStat}>
             <Text style={styles.periodStatIcon}>⏱️</Text>
             <View>
-              <Text style={styles.periodStatValue}>{thisWeek.minutes}</Text>
+              <Text style={styles.periodStatValue} numberOfLines={1} adjustsFontSizeToFit>{thisWeek.minutes}</Text>
               <Text style={styles.periodStatLabel}>Minutes</Text>
             </View>
           </View>
@@ -748,21 +752,21 @@ const TrainingScreen = ({ navigation }) => {
           <View style={styles.periodStat}>
             <Text style={styles.periodStatIcon}>📅</Text>
             <View>
-              <Text style={styles.periodStatValue}>{thisMonth.sessions}</Text>
+              <Text style={styles.periodStatValue} numberOfLines={1} adjustsFontSizeToFit>{thisMonth.sessions}</Text>
               <Text style={styles.periodStatLabel}>Sessions</Text>
             </View>
           </View>
           <View style={styles.periodStat}>
             <Text style={styles.periodStatIcon}>⚡</Text>
             <View>
-              <Text style={styles.periodStatValue}>{thisMonth.xp}</Text>
+              <Text style={styles.periodStatValue} numberOfLines={1} adjustsFontSizeToFit>{thisMonth.xp}</Text>
               <Text style={styles.periodStatLabel}>XP Earned</Text>
             </View>
           </View>
           <View style={styles.periodStat}>
             <Text style={styles.periodStatIcon}>⏱️</Text>
             <View>
-              <Text style={styles.periodStatValue}>{thisMonth.minutes}</Text>
+              <Text style={styles.periodStatValue} numberOfLines={1} adjustsFontSizeToFit>{thisMonth.minutes}</Text>
               <Text style={styles.periodStatLabel}>Minutes</Text>
             </View>
           </View>
@@ -777,7 +781,10 @@ const TrainingScreen = ({ navigation }) => {
           <Text style={styles.tierText}>{progressData?.tierName || 'Beginner'}</Text>
         </View>
         <View style={styles.completionBar}>
-          <View
+          <LinearGradient
+            colors={Colors.gradientStation}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
             style={[
               styles.completionFill,
               { width: `${progressData?.xpToNextLevel ? ((progressData.totalXP % 100) / progressData.xpToNextLevel * 100) : 0}%` }
@@ -798,16 +805,12 @@ const TrainingScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={[Colors.primary, Colors.primaryLight, Colors.background]}
-        locations={[0, 0.3, 1]}
-        style={styles.gradient}
-      >
+      <View style={styles.gradient}>
         <View style={styles.headerContainer}>
           <Text style={styles.headerTitle}>Training</Text>
         </View>
         {renderTabBar()}
-      </LinearGradient>
+      </View>
       
       <View style={styles.contentWrapper}>
         {renderSearchBar()}
@@ -861,9 +864,10 @@ const styles = StyleSheet.create({
     marginRight: Layout.spacing.sm,
   },
   searchInput: {
+    ...Typography.body,
+    fontSize: Layout.fontSize.md,
     flex: 1,
     paddingVertical: Layout.spacing.md,
-    fontSize: Layout.fontSize.md,
     color: Colors.text,
   },
   clearButton: {
@@ -877,6 +881,7 @@ const styles = StyleSheet.create({
     paddingVertical: Layout.spacing.xxxl,
   },
   loadingText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.textSecondary,
     marginTop: Layout.spacing.md,
@@ -890,11 +895,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: Layout.spacing.lg,
   },
   errorText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
-    color: Colors.error,
     textAlign: 'center',
     marginTop: Layout.spacing.md,
     marginBottom: Layout.spacing.lg,
+    color: Colors.text,
   },
   retryButton: {
     backgroundColor: Colors.primary,
@@ -903,9 +909,8 @@ const styles = StyleSheet.create({
     borderRadius: Layout.borderRadius.md,
   },
   retryButtonText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
-    color: Colors.white,
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.onPrimary,
   },
   
   // Empty State
@@ -917,37 +922,39 @@ const styles = StyleSheet.create({
   emptyStateIcon: {
     fontSize: 48,
     marginBottom: Layout.spacing.md,
+    color: Colors.textSecondary,
   },
   emptyStateText: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: '600',
-    color: Colors.textSecondary,
+    ...labelFor(Layout.fontSize.lg),
     marginBottom: Layout.spacing.xs,
+    color: Colors.textSecondary,
   },
   emptyStateSubtext: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
-    color: Colors.textTertiary,
+    color: Colors.textSecondary,
   },
   
   // Gradient Header
   gradient: {
     paddingTop: 60,
     paddingBottom: Layout.spacing.lg,
+    backgroundColor: Colors.background,
   },
   headerContainer: {
     paddingHorizontal: Layout.spacing.lg,
     marginBottom: Layout.spacing.md,
   },
   headerTitle: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xxxl,
-    fontWeight: 'bold',
-    color: Colors.white,
+    color: Colors.text,
   },
   
   // Segmented Control
   segmentedControl: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    backgroundColor: Colors.card,
     marginHorizontal: Layout.spacing.lg,
     borderRadius: 12,
     padding: 4,
@@ -973,12 +980,11 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   segmentText: {
-    fontSize: Layout.fontSize.sm,
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.text,
-    fontWeight: '600',
   },
   activeSegmentText: {
-    color: '#ffffff',
+    color: Colors.onPrimary,
   },
   
   // Content Wrapper
@@ -1000,12 +1006,12 @@ const styles = StyleSheet.create({
     paddingBottom: Layout.spacing.md,
   },
   sectionTitle: {
-    fontSize: Layout.fontSize.xl,
-    fontWeight: 'bold',
+    ...labelFor(Layout.fontSize.xl),
     color: Colors.text,
     marginBottom: Layout.spacing.xs,
   },
   sectionSubtitle: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
   },
@@ -1033,37 +1039,45 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.xs,
   },
   planName: {
+    ...labelFor(Layout.fontSize.lg),
     flex: 1,
-    fontSize: Layout.fontSize.lg,
-    fontWeight: 'bold',
     color: Colors.text,
     marginRight: Layout.spacing.sm,
   },
   planCategory: {
-    fontSize: Layout.fontSize.sm,
-    color: Colors.primary,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.sm),
+    color: Colors.textSecondary,
   },
   difficultyBadge: {
     paddingHorizontal: Layout.spacing.sm,
     paddingVertical: 4,
+    backgroundColor: Colors.background,
     borderRadius: Layout.borderRadius.sm,
   },
   difficultyBeginner: {
-    backgroundColor: '#E8F5E9',
+    backgroundColor: Colors.background,
   },
   difficultyIntermediate: {
-    backgroundColor: '#FFF3E0',
+    backgroundColor: Colors.background,
   },
   difficultyAdvanced: {
-    backgroundColor: '#FFEBEE',
+    backgroundColor: Colors.background,
+  },
+  difficultyTextBeginner: {
+    color: Colors.success,
+  },
+  difficultyTextIntermediate: {
+    color: Colors.station,
+  },
+  difficultyTextAdvanced: {
+    color: Colors.error,
   },
   difficultyText: {
-    fontSize: Layout.fontSize.xs,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.xs),
     color: Colors.text,
   },
   planDescription: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
     lineHeight: 20,
@@ -1083,13 +1097,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   metaText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.xs,
     color: Colors.textSecondary,
   },
   equipment: {
+    ...Typography.body,
     fontSize: Layout.fontSize.xs,
-    color: Colors.textTertiary,
     fontStyle: 'italic',
+    color: Colors.textSecondary,
   },
   assignButton: {
     flexDirection: 'row',
@@ -1105,9 +1121,8 @@ const styles = StyleSheet.create({
     gap: Layout.spacing.xs,
   },
   assignButtonText: {
-    fontSize: Layout.fontSize.sm,
-    color: Colors.primary,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.sm),
+    color: Colors.text,
   },
   
   // History Cards
@@ -1144,12 +1159,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   historyPlanName: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
     marginBottom: 2,
   },
   historyDate: {
+    ...Typography.body,
     fontSize: Layout.fontSize.xs,
     color: Colors.textSecondary,
   },
@@ -1164,13 +1179,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   historyStatLabel: {
-    fontSize: Layout.fontSize.xs,
+    ...labelFor(Layout.fontSize.xs),
     color: Colors.textSecondary,
     marginBottom: 2,
   },
   historyStatValue: {
+    ...Typography.display,
     fontSize: Layout.fontSize.md,
-    fontWeight: '600',
     color: Colors.text,
   },
   
@@ -1196,13 +1211,13 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   statValue: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xxxl,
-    fontWeight: 'bold',
     color: Colors.primary,
     marginBottom: Layout.spacing.xs,
   },
   statLabel: {
-    fontSize: Layout.fontSize.sm,
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.textSecondary,
     textAlign: 'center',
   },
@@ -1221,8 +1236,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   periodTitle: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: 'bold',
+    ...labelFor(Layout.fontSize.lg),
     color: Colors.text,
     marginBottom: Layout.spacing.md,
   },
@@ -1239,12 +1253,12 @@ const styles = StyleSheet.create({
     fontSize: 24,
   },
   periodStatValue: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xl,
-    fontWeight: 'bold',
     color: Colors.text,
   },
   periodStatLabel: {
-    fontSize: Layout.fontSize.xs,
+    ...labelFor(Layout.fontSize.xs),
     color: Colors.textSecondary,
   },
   
@@ -1262,23 +1276,22 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   completionTitle: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: 'bold',
+    ...labelFor(Layout.fontSize.lg),
     color: Colors.text,
     marginBottom: Layout.spacing.md,
   },
   completionBar: {
     height: 12,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.border,
     borderRadius: 6,
     overflow: 'hidden',
     marginBottom: Layout.spacing.sm,
   },
   completionFill: {
     height: '100%',
-    backgroundColor: Colors.primary,
   },
   completionText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
     textAlign: 'center',
@@ -1290,14 +1303,13 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.md,
   },
   levelText: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xl,
-    fontWeight: 'bold',
-    color: Colors.text,
+    color: Colors.station,
   },
   tierText: {
-    fontSize: Layout.fontSize.md,
-    color: Colors.primary,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.station,
   },
   
   // Bottom Padding
