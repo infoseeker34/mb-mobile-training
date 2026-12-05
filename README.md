@@ -37,6 +37,18 @@ Sources live in `mb-operating-system/requirements/initiatives/branding/source/as
 | `assets/adaptive-icon.png` | `app-icon.png` | 1024x1024 `#050505` canvas, icon scaled into the central 61% (Android safe zone), palette-optimised | interim (BR-S20 replaces) |
 | `assets/splash.png` | `mascot-full.png` | 1024x1024 `#050505` canvas, whole mascot inside the central circle (Android 12+ masks the splash to a circle), palette-optimised | interim (BR-S20 replaces) |
 
+## Fonts and licences
+
+The app bundles three typefaces (no network fetch), loaded with `expo-font` while the native splash is held:
+
+| Role | Family | Weight | Package |
+|---|---|---|---|
+| Display | Big Shoulders Display | Black (900) | `@expo-google-fonts/big-shoulders-display` |
+| Label | Barlow Condensed | SemiBold (600) | `@expo-google-fonts/barlow-condensed` |
+| Body | Barlow | Regular (400) | `@expo-google-fonts/barlow` |
+
+All three are licensed under the [SIL Open Font License 1.1](https://openfontlicense.org); each package carries its `LICENSE_FONT`. Roles live in `src/constants/Typography.js`.
+
 ## License
 
 Proprietary - Magic Board, Inc.
