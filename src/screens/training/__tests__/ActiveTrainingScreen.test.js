@@ -38,26 +38,37 @@ const mockPlayers = [];
 jest.mock('expo-video', () => {
   const { View } = require('react-native');
   return {
-    // Like the real hook, the same player survives re-renders.
+    // Like the real hook: the same player survives re-renders, it is released in the hook's own
+    // effect cleanup (which runs before the cleanups of effects declared after it), and any call
+    // on a released player throws, as the native shared object does.
     useVideoPlayer: (source, setup) => {
-      const ref = require('react').useRef(null);
-      if (ref.current) return ref.current;
-      const listeners = {};
-      const player = ref.current = {
-        source,
-        loop: false,
-        pause: jest.fn(),
-        play: jest.fn(),
-        release: jest.fn(),
-        addListener: (evt, fn) => {
-          listeners[evt] = fn;
-          return { remove: jest.fn() };
-        },
-        emit: (evt, payload) => listeners[evt] && listeners[evt](payload),
-      };
-      mockPlayers.push(player);
-      if (setup) setup(player);
-      return player;
+      const React = require('react');
+      const ref = React.useRef(null);
+      if (!ref.current) {
+        const listeners = {};
+        let released = false;
+        const guard = (fn) => (...args) => {
+          if (released) throw new Error('UsingReleasedSharedObjectException');
+          return fn(...args);
+        };
+        const player = {
+          source,
+          loop: false,
+          pause: jest.fn(guard(() => {})),
+          play: jest.fn(guard(() => {})),
+          release: jest.fn(() => { released = true; }),
+          addListener: guard((evt, fn) => {
+            listeners[evt] = fn;
+            return { remove: jest.fn() };
+          }),
+          emit: (evt, payload) => listeners[evt] && listeners[evt](payload),
+        };
+        ref.current = player;
+        mockPlayers.push(player);
+        if (setup) setup(player);
+      }
+      React.useEffect(() => () => ref.current.release(), []);
+      return ref.current;
     },
     VideoView: (props) => <View testID="direct-video" {...props} />,
   };
@@ -383,16 +394,22 @@ describe('ActiveTrainingScreen: direct MP4 video', () => {
     };
     render(<ActiveTrainingScreen route={{ params: { planData } }} navigation={{ goBack: jest.fn() }} />);
     const first = mockPlayers[mockPlayers.length - 1];
-    fireEvent.press(screen.getByText('Skip'));
-    expect(first.pause).toHaveBeenCalled();
+    expect(() => fireEvent.press(screen.getByText('Skip'))).not.toThrow();
+    expect(first.release).toHaveBeenCalled();
     expect(hasDirect()).toBe(false);
   });
 
   it('AC-6: leaving the session stops playback', () => {
     const { unmount } = renderSession(task({ primaryVideoUrl: MP4 }));
     const first = mockPlayers[mockPlayers.length - 1];
-    unmount();
-    expect(first.pause).toHaveBeenCalled();
+    expect(() => unmount()).not.toThrow();
+    expect(first.release).toHaveBeenCalled();
+  });
+
+  it('AC-6: unmounting the player component alone does not throw', () => {
+    const DirectVideoPlayer = require('../../../components/common/DirectVideoPlayer').default;
+    const { unmount } = render(<DirectVideoPlayer url={MP4} label="x" style={{}} onError={() => {}} />);
+    expect(() => unmount()).not.toThrow();
   });
 
   it('AC-7: the player is labelled "Task video: <task name>"', () => {
@@ -403,8 +420,7 @@ describe('ActiveTrainingScreen: direct MP4 video', () => {
   it('AC-8: the player container matches the YouTube one and uses only Colors', () => {
     const Colors = require('../../../constants/Colors').default;
     renderSession(task({ primaryVideoUrl: MP4 }));
-    const v = screen.getByTestId('direct-video');
-    const style = flatStyle(v);
+    const style = flatStyle(screen.getByLabelText('Task video: Form Shooting'));
     expect(style.height).toBe(Dimensions.get('window').width * 0.5);
     expect(style.width).toBe(Dimensions.get('window').width);
     expect(style.backgroundColor).toBe(Colors.background);
