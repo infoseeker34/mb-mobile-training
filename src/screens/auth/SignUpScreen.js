@@ -8,7 +8,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import AuthTextInput from './AuthTextInput';
+import DarkTextInput from '../../components/common/DarkTextInput';
 import Button from '../../components/common/Button';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
@@ -67,7 +67,7 @@ const SignUpScreen = ({ navigation }) => {
           <View style={styles.form}>
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Email *</Text>
-              <AuthTextInput
+              <DarkTextInput variant="form"
                 value={email}
                 onChangeText={setEmail}
                 placeholder="you@example.com"
@@ -79,7 +79,7 @@ const SignUpScreen = ({ navigation }) => {
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Password *</Text>
-              <AuthTextInput
+              <DarkTextInput variant="form"
                 value={password}
                 onChangeText={setPassword}
                 placeholder="Create a password"
@@ -92,7 +92,7 @@ const SignUpScreen = ({ navigation }) => {
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Confirm Password *</Text>
-              <AuthTextInput
+              <DarkTextInput variant="form"
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 placeholder="Re-enter your password"

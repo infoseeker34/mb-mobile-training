@@ -386,8 +386,8 @@ const HomeScreen = ({ navigation }) => {
               </View>
               <View style={styles.statDivider} />
               <View style={styles.statItem}>
-                <View style={[styles.statIconContainer, { backgroundColor: Colors.streakFire + '26' }]}>
-                  <Ionicons name="flame" size={28} color={Colors.streakFire} />
+                <View style={[styles.statIconContainer, { backgroundColor: Colors.primary + '26' }]}>
+                  <Ionicons name="flame" size={28} color={Colors.primary} />
                 </View>
                 <View style={styles.statContent}>
                   <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{streak.toString()}</Text>

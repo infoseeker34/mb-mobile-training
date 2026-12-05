@@ -585,7 +585,7 @@ const MessagesScreen = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={[Colors.primary, Colors.primaryLight, Colors.background]}
+        colors={[Colors.primary, Colors.surface, Colors.background]}
         locations={[0, 0.3, 1]}
         style={styles.gradient}
       >
@@ -599,28 +599,28 @@ const MessagesScreen = ({ navigation }) => {
             style={[styles.tabButton, activeTab === 'teams' && styles.tabButtonActive]}
             onPress={() => setActiveTab('teams')}
           >
-            <Ionicons name="people" size={20} color={activeTab === 'teams' ? Colors.white : 'rgba(255,255,255,0.8)'} />
+            <Ionicons name="people" size={20} color={activeTab === 'teams' ? Colors.text : 'rgba(255,255,255,0.8)'} />
             <Text style={[styles.tabButtonText, activeTab === 'teams' && styles.tabButtonTextActive]}>Teams</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.tabButton, activeTab === 'organizations' && styles.tabButtonActive]}
             onPress={() => setActiveTab('organizations')}
           >
-            <Ionicons name="business" size={20} color={activeTab === 'organizations' ? Colors.white : 'rgba(255,255,255,0.8)'} />
+            <Ionicons name="business" size={20} color={activeTab === 'organizations' ? Colors.text : 'rgba(255,255,255,0.8)'} />
             <Text style={[styles.tabButtonText, activeTab === 'organizations' && styles.tabButtonTextActive]}>Orgs</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.tabButton, activeTab === 'direct' && styles.tabButtonActive]}
             onPress={() => setActiveTab('direct')}
           >
-            <Ionicons name="mail" size={20} color={activeTab === 'direct' ? Colors.white : 'rgba(255,255,255,0.8)'} />
+            <Ionicons name="mail" size={20} color={activeTab === 'direct' ? Colors.text : 'rgba(255,255,255,0.8)'} />
             <Text style={[styles.tabButtonText, activeTab === 'direct' && styles.tabButtonTextActive]}>Direct</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.tabButton, activeTab === 'notifications' && styles.tabButtonActive]}
             onPress={() => setActiveTab('notifications')}
           >
-            <Ionicons name="notifications" size={20} color={activeTab === 'notifications' ? Colors.white : 'rgba(255,255,255,0.8)'} />
+            <Ionicons name="notifications" size={20} color={activeTab === 'notifications' ? Colors.text : 'rgba(255,255,255,0.8)'} />
             <Text style={[styles.tabButtonText, activeTab === 'notifications' && styles.tabButtonTextActive]}>Alerts</Text>
             {unreadCount > 0 && (
               <View style={styles.badge}>
@@ -744,7 +744,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: Layout.fontSize.xxxl,
     fontWeight: 'bold',
-    color: Colors.white,
+    color: Colors.text,
   },
   
   // Tab Header
@@ -760,7 +760,7 @@ const styles = StyleSheet.create({
   tabHeaderTitle: {
     fontSize: Layout.fontSize.xl,
     fontWeight: 'bold',
-    color: Colors.white,
+    color: Colors.text,
     marginLeft: Layout.spacing.sm,
   },
   tabHeaderSubtitle: {
@@ -815,7 +815,7 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 10,
     fontWeight: 'bold',
-    color: Colors.white,
+    color: Colors.text,
   },
   
   // Content
@@ -1032,7 +1032,7 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   filterButtonTextActive: {
-    color: Colors.white,
+    color: Colors.text,
   },
   markAllButton: {
     flexDirection: 'row',
@@ -1085,7 +1085,7 @@ const styles = StyleSheet.create({
   retryButtonText: {
     fontSize: Layout.fontSize.md,
     fontWeight: '600',
-    color: Colors.white,
+    color: Colors.text,
   },
   
   // Empty State
@@ -1146,7 +1146,7 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.7)',
   },
   tabButtonTextActive: {
-    color: Colors.white,
+    color: Colors.text,
   },
   
   // Team Cards
@@ -1167,7 +1167,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: Layout.borderRadius.md,
-    backgroundColor: Colors.primaryLight,
+    backgroundColor: Colors.surface,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: Layout.spacing.md,

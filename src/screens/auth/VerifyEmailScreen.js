@@ -9,7 +9,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import AuthTextInput from './AuthTextInput';
+import DarkTextInput from '../../components/common/DarkTextInput';
 import Button from '../../components/common/Button';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
@@ -86,7 +86,7 @@ const VerifyEmailScreen = ({ route, navigation }) => {
           <View style={styles.form}>
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Verification Code *</Text>
-              <AuthTextInput
+              <DarkTextInput variant="form"
                 value={code}
                 onChangeText={setCode}
                 placeholder="123456"

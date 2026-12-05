@@ -9,7 +9,7 @@ import { View, Text, StyleSheet, Alert, KeyboardAvoidingView, Platform, ScrollVi
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
 import userApi from '../../services/api/userApi';
-import AuthTextInput from './AuthTextInput';
+import DarkTextInput from '../../components/common/DarkTextInput';
 import Button from '../../components/common/Button';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
@@ -125,7 +125,7 @@ const ProfileSetupScreen = ({ accountType, termsAccepted, policyVersion }) => {
             {/* Display Name */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Display Name *</Text>
-              <AuthTextInput
+              <DarkTextInput variant="form"
                 value={displayName}
                 onChangeText={setDisplayName}
                 placeholder="How you want to be known"
@@ -137,7 +137,7 @@ const ProfileSetupScreen = ({ accountType, termsAccepted, policyVersion }) => {
             {/* First Name */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>First Name *</Text>
-              <AuthTextInput
+              <DarkTextInput variant="form"
                 value={firstName}
                 onChangeText={setFirstName}
                 placeholder="John"
@@ -148,7 +148,7 @@ const ProfileSetupScreen = ({ accountType, termsAccepted, policyVersion }) => {
             {/* Last Name */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Last Name *</Text>
-              <AuthTextInput
+              <DarkTextInput variant="form"
                 value={lastName}
                 onChangeText={setLastName}
                 placeholder="Doe"
@@ -159,7 +159,7 @@ const ProfileSetupScreen = ({ accountType, termsAccepted, policyVersion }) => {
             {/* Date of Birth */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Date of Birth *</Text>
-              <AuthTextInput
+              <DarkTextInput variant="form"
                 value={dateOfBirth}
                 onChangeText={handleDateChange}
                 placeholder="MM/DD/YYYY"
@@ -195,7 +195,7 @@ const ProfileSetupScreen = ({ accountType, termsAccepted, policyVersion }) => {
             {/* Phone Number */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Phone Number *</Text>
-              <AuthTextInput
+              <DarkTextInput variant="form"
                 value={phoneNumber}
                 onChangeText={(text) => {
                   // Format phone number as user types

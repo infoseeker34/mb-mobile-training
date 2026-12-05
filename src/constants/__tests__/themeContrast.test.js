@@ -15,9 +15,11 @@ describe('Full Steam colour roles', () => {
   });
 
   it('AC-1: legacy keys are remapped, not deleted, and no Steamers blue / old accents remain', () => {
-    const legacy = ['primaryLight', 'secondary', 'accent', 'buttonPrimary', 'buttonPrimaryPressed',
-      'buttonSecondary', 'buttonDisabled', 'lightBackground', 'lightGray', 'textInverse', 'textTertiary',
-      'streakFire', 'achievementGold', 'gradientXP', 'gradientPrimary', 'xpGradientStart', 'xpGradientEnd', 'info'];
+    // Keys P3.6 deleted (primaryLight, lightBackground, streakFire, xpGradient*, gradientXP) are
+    // checked in src/__tests__/themeLiterals.test.js.
+    const legacy = ['secondary', 'accent', 'buttonPrimary', 'buttonPrimaryPressed',
+      'buttonSecondary', 'buttonDisabled', 'lightGray', 'textInverse', 'textTertiary',
+      'achievementGold', 'gradientPrimary', 'info'];
     legacy.forEach((k) => expect(Colors).toHaveProperty(k));
     const forbidden = ['#0b3d91', '#08306f', '#145da0', '#10b981', '#059669', '#34d399', '#f59e0b', '#d97706',
       '#fbbf24', '#3b82f6', '#ef4444', '#f97316'];

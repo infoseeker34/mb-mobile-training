@@ -15,9 +15,10 @@
  */
 
 import { contrastRatio } from './contrast';
+import Colors from '../../constants/Colors';
 
 // Org colours are used only if they reach this contrast against Coal Black (the app background).
-const COAL_BLACK = '#050505';
+const COAL_BLACK = Colors.palette.coalBlack;
 const MIN_ORG_COLOR_CONTRAST = 3;
 
 // Exactly `#` followed by 3 or 6 hex digits.

@@ -126,12 +126,25 @@ describe('PlanDetailsScreen theme', () => {
     expect(xp.props.ellipsizeMode).not.toBe('tail');
   });
 
+  it('AC-1 (D-05b): the difficulty badge is neutral on Coal Black for every level; the label tells them apart', async () => {
+    for (const level of ['beginner', 'medium', 'hard', 'elite', 'other']) {
+      planApi.getProgramDetails.mockResolvedValue({ ...plan, difficulty: level });
+      assignmentApi.checkProgramAssignment.mockResolvedValue(unassigned);
+      const { unmount } = render(<PlanDetailsScreen route={{ params: { programId: 'plan-1' } }} navigation={{ goBack: jest.fn(), navigate: jest.fn() }} />);
+      await screen.findByText('Form Shooting');
+      const badge = screen.getByText(level);
+      expect(flat(badge).color).toBe(Colors.textSecondary);
+      expect(up(badge, 'backgroundColor')).toBe(Colors.background);
+      unmount();
+    }
+  });
+
   it('AC-6: small orange or red text sits on Coal Black, never on Iron, and every pair meets AA', async () => {
     await mount();
     const pairs = [
       ['Start Training', Colors.onPrimary, Colors.primary],
       ['Add', Colors.text, Colors.card],
-      ['hard', Colors.error, Colors.background],
+      ['hard', Colors.textSecondary, Colors.background],
       ['basketball', Colors.primary, Colors.background],
       ['Watch Demo', Colors.text, Colors.background],
       ['🎮 Play on Magic Board: Target Practice', Colors.primary, Colors.background],

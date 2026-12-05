@@ -219,7 +219,7 @@ const TeamStatusWidget = ({ teamId, teamName, userId }) => {
         {/* Team Streak */}
         <View style={styles.statItem}>
           <View style={styles.statIconContainer}>
-            <Ionicons name="flame" size={20} color={Colors.streakFire} />
+            <Ionicons name="flame" size={20} color={Colors.primary} />
           </View>
           <View style={styles.statContent}>
             <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{teamStreak}</Text>
