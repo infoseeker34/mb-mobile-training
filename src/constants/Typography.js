@@ -15,10 +15,18 @@ import { Platform } from 'react-native';
 const WEB_FALLBACK = ', system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 const family = (name) => (Platform.OS === 'web' ? name + WEB_FALLBACK : name);
 
+// Bare names: the keys fonts are registered under (expo-font `useFonts`).
+export const FONT_NAME = {
+  display: 'BigShouldersDisplay-Black',
+  label: 'BarlowCondensed-SemiBold',
+  body: 'Barlow-Regular',
+};
+
+// Style values: the bare name, plus the fallback list on web.
 export const FONT_FAMILY = {
-  display: family('BigShouldersDisplay-Black'),
-  label: family('BarlowCondensed-SemiBold'),
-  body: family('Barlow-Regular'),
+  display: family(FONT_NAME.display),
+  label: family(FONT_NAME.label),
+  body: family(FONT_NAME.body),
 };
 
 const LABEL_TRACKING_EM = 0.06;

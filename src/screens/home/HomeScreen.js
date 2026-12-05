@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
     width: 1,
     height: 48,
     backgroundColor: Colors.border,
-    marginHorizontal: Layout.spacing.md,
+    marginHorizontal: Layout.spacing.sm,
   },
   statIconContainer: {
     width: 48,
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: Layout.spacing.md,
+    marginRight: Layout.spacing.sm,
   },
   statContent: {
     flex: 1,

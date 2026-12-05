@@ -5,6 +5,7 @@ import HomeScreen from '../HomeScreen';
 import teamActivityApi from '../../../services/api/teamActivityApi';
 import progressApi from '../../../services/api/progressApi';
 import teamApi from '../../../services/api/teamApi';
+import Layout from '../../../constants/Layout';
 import Colors from '../../../constants/Colors';
 import { FONT_FAMILY } from '../../../constants/Typography';
 
@@ -107,5 +108,30 @@ describe('HomeScreen theme', () => {
     expect(style('Welcome back,').fontFamily).toBe(FONT_FAMILY.body);
     expect(style('Hasn\'t completed today\'s plan').fontFamily).toBe(FONT_FAMILY.body);
     expect(style('Welcome back,')).not.toHaveProperty('fontWeight');
+  });
+});
+
+describe('AC-14: 4-digit stat numbers fit on a 320 pt screen without relying on font shrinking', () => {
+  beforeEach(() => {
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('the stat column is at least as wide as 4 Display digits (react-native-web ignores adjustsFontSizeToFit)', async () => {
+    await mount({ level: 9999, streak: 1000 });
+    const hosts = screen.UNSAFE_root.findAll((n) => typeof n.type === 'string');
+    const find = (pred) => hosts.find((n) => pred(flat(n)));
+    const card = find((s) => s.flexDirection === 'row' && s.borderRadius === 16 && s.padding === 16);
+    const icon = find((s) => s.width === 48 && s.height === 48 && s.borderRadius === 12);
+    const divider = find((s) => s.width === 1 && s.height === 48);
+    const num = flat(screen.getByText('9999'));
+    const inner = 320 - 2 * Layout.spacing.lg - 2 * flat(card).padding;
+    const d = flat(divider);
+    const perItem = (inner - d.width - 2 * (d.marginHorizontal || 0)) / 2;
+    const i = flat(icon);
+    const column = perItem - i.width - (i.marginRight || 0);
+    // Big Shoulders Display Black digits are about 0.5 em wide.
+    expect(column).toBeGreaterThanOrEqual(4 * 0.5 * num.fontSize);
   });
 });
