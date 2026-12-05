@@ -23,7 +23,7 @@ import userApi from '../services/api/userApi';
 import { resolveActiveBrandColors } from '../services/utils/orgBranding';
 import { useAuth } from './AuthContext';
 
-const DEFAULT_BRAND = { primary: Colors.primary, accent: Colors.accent };
+const DEFAULT_BRAND = { primary: Colors.primary, accent: Colors.primary };
 
 const BrandThemeContext = createContext({ ...DEFAULT_BRAND, refreshBrand: async () => {} });
 

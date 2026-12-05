@@ -1,33 +1,25 @@
 /**
- * Color Palette for Magic Board Training App
+ * Colour roles for the Full Steam athlete app (always dark).
  * 
- * Easy to modify - just update the values in the palette object.
+ * Update the values in the palette object; screens reference the role keys below.
  * All components reference these constants for consistency.
  */
 
 const palette = {
-  // Primary Brand Colors
-  primary: '#0b3d91',      // Steamers blue - main brand color
-  primaryDark: '#08306f',  // Darker blue for pressed states
-  primaryLight: '#145da0', // Lighter blue for backgrounds
-  
-  // Secondary Colors
-  secondary: '#10b981',    // Green - success, achievements
-  secondaryDark: '#059669',
-  secondaryLight: '#34d399',
-  
-  // Accent Colors
-  accent: '#f59e0b',       // Amber - highlights, streaks
-  accentDark: '#d97706',
-  accentLight: '#fbbf24',
-  
-  // Semantic Colors
-  success: '#10b981',      // Green
-  warning: '#f59e0b',      // Amber
-  error: '#ef4444',        // Red
-  info: '#3b82f6',         // Blue
-  
-  // Neutral Colors
+  // Full Steam brand roles
+  coalBlack: '#050505',     // background; text on orange
+  iron: '#272826',          // cards, panels, tab bar
+  smoke: '#53514D',         // borders, dividers
+  smokeboxGrey: '#76746F',  // disabled
+  steamGrey: '#9F968E',     // secondary text
+  steamWhite: '#E4DCD5',    // primary text
+  fireboxOrange: '#E46617', // the accent
+  burntOrange: '#C14B12',   // pressed accent
+  brass: '#D9A441',         // stations, badges only
+  signalGreen: '#2FB36E',   // done / saved only
+  redline: '#E63B2E',       // errors / warnings only
+
+  // Neutral Colors (legacy screens still reference these until Phase 3)
   white: '#ffffff',
   black: '#000000',
   gray50: '#f9fafb',
@@ -40,14 +32,6 @@ const palette = {
   gray700: '#374151',
   gray800: '#1f2937',
   gray900: '#111827',
-  
-  // XP/Level Colors (gradient)
-  xpStart: '#0b3d91',      // Steamers blue
-  xpEnd: '#145da0',        // Lighter blue
-  
-  // Streak Fire Colors
-  streakOrange: '#f97316',
-  streakYellow: '#fbbf24',
 
   // Coach note banner background (light amber; dark text on it is well above 4.5:1)
   amberLight: '#fef3c7',
@@ -58,64 +42,69 @@ const palette = {
 // Export organized color groups
 export default {
   // Brand
-  primary: palette.primary,
-  primaryDark: palette.primaryDark,
-  primaryLight: palette.primaryLight,
-  secondary: palette.secondary,
-  accent: palette.accent,
+  primary: palette.fireboxOrange,
+  primaryDark: palette.burntOrange,
+  primaryLight: palette.coalBlack,  // transitional (legacy key); orange on it stays >= 4.5:1
+  onPrimary: palette.coalBlack,     // text on orange
+  secondary: palette.signalGreen,   // legacy key
+  accent: palette.fireboxOrange,    // legacy key
+  station: palette.brass,
+  badge: palette.brass,
 
   white: palette.white,
   black: palette.black,
-  
+
   // UI Elements
-  background: palette.white,
-  surface: palette.gray50,
-  card: palette.white,
-  border: palette.gray200,
-  divider: palette.gray200,
-  
+  background: palette.coalBlack,
+  surface: palette.iron,
+  card: palette.iron,
+  border: palette.smoke,
+  divider: palette.smoke,
+  disabled: palette.smokeboxGrey,
+
   // Text
-  text: palette.gray900,
-  textSecondary: palette.gray600,
-  textTertiary: palette.gray400,
-  textInverse: palette.white,
-  
+  text: palette.steamWhite,
+  textSecondary: palette.steamGrey,
+  textTertiary: palette.steamGrey,
+  textInverse: palette.coalBlack,   // legacy key: text on orange
+
   // Status
-  success: palette.success,
-  warning: palette.warning,
-  error: palette.error,
-  info: palette.info,
-  
+  success: palette.signalGreen,
+  warning: palette.redline,
+  error: palette.redline,
+  info: palette.steamGrey,
+
   coachNoteBackground: palette.amberLight,
   warningLight: palette.amberLight,
   warningText: palette.amberDark,
-  lightBackground: palette.gray100,
-  lightGray: palette.gray300,
+  lightBackground: palette.iron,
+  lightGray: palette.smoke,
 
   // Interactive States
-  buttonPrimary: palette.primary,
-  buttonPrimaryPressed: palette.primaryDark,
-  buttonSecondary: palette.gray100,
-  buttonSecondaryPressed: palette.gray200,
-  buttonDisabled: palette.gray300,
-  
+  buttonPrimary: palette.fireboxOrange,
+  buttonPrimaryPressed: palette.burntOrange,
+  buttonSecondary: palette.iron,
+  buttonSecondaryPressed: palette.smoke,
+  buttonDisabled: palette.smokeboxGrey,
+
   // Special Features
-  xpGradientStart: palette.xpStart,
-  xpGradientEnd: palette.xpEnd,
-  streakFire: palette.streakOrange,
-  achievementGold: palette.accent,
-  
+  xpGradientStart: palette.fireboxOrange,
+  xpGradientEnd: palette.brass,
+  streakFire: palette.fireboxOrange,
+  achievementGold: palette.brass,
+
   // Gradients (arrays for LinearGradient)
-  gradientPrimary: [palette.primary, palette.primaryDark],
-  gradientXP: [palette.xpStart, palette.xpEnd],
-  
+  gradientPrimary: [palette.fireboxOrange, palette.burntOrange],
+  gradientXP: [palette.fireboxOrange, palette.brass],
+  gradientStation: [palette.fireboxOrange, palette.brass],
+
   // Overlays
   overlay: 'rgba(0, 0, 0, 0.5)',
   overlayLight: 'rgba(0, 0, 0, 0.3)',
-  
-  // Shadows (iOS style)
-  shadow: palette.gray900,
-  
+
+  // Shadows
+  shadow: palette.coalBlack,
+
   // Raw palette for custom use
   palette,
 };

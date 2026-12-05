@@ -6,7 +6,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl, Image } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
 import NextTrainingWidget from '../../components/home/NextTrainingWidget';
@@ -16,14 +15,11 @@ import teamActivityApi from '../../services/api/teamActivityApi';
 import teamApi from '../../services/api/teamApi';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
-import { useBrandColors } from '../../contexts/BrandThemeContext';
+import Typography, { labelFor } from '../../constants/Typography';
 
 
 const HomeScreen = ({ navigation }) => {
   const { user } = useAuth();
-  // Active-org brand primary tints the home header gradient (defaults to
-  // Colors.primary when unbranded, keeping the original look).
-  const { primary } = useBrandColors();
   const [milestones, setMilestones] = useState([]);
   const [incomplete, setIncomplete] = useState([]);
   const [level, setLevel] = useState(1);
@@ -223,13 +219,13 @@ const HomeScreen = ({ navigation }) => {
   const getActivityColor = (activityType) => {
     switch (activityType) {
       case 'level_up':
-        return Colors.warning;
+        return Colors.station;
       case 'streak_milestone':
-        return Colors.error;
+        return Colors.primary;
       case 'sessions_milestone':
         return Colors.primary;
       case 'achievement_unlocked':
-        return Colors.success;
+        return Colors.badge;
       default:
         return Colors.primary;
     }
@@ -290,7 +286,7 @@ const HomeScreen = ({ navigation }) => {
     <View key={item.id} style={styles.feedCard}>
       <View style={styles.feedHeader}>
         <View style={[styles.feedIconContainer, styles.nudgeIconContainer]}>
-          <Ionicons name="alarm" size={24} color={Colors.error} />
+          <Ionicons name="alarm" size={24} color={Colors.textSecondary} />
         </View>
         <View style={styles.feedContent}>
           <Text style={styles.feedUserName}>{item.userName}</Text>
@@ -326,11 +322,7 @@ const HomeScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={[primary, Colors.primaryLight, Colors.background]}
-        locations={[0, 0.3, 1]}
-        style={styles.gradient}
-      >
+      <View style={styles.gradient}>
         {/* Header */}
         <View style={styles.headerContainer}>
           <View style={styles.header}>
@@ -351,12 +343,12 @@ const HomeScreen = ({ navigation }) => {
               onPress={() => navigation.navigate('Profile')}
             >
               <View style={styles.profileAvatar}>
-                <Ionicons name="person" size={20} color={Colors.white} />
+                <Ionicons name="person" size={20} color={Colors.text} />
               </View>
             </TouchableOpacity>
           </View>
         </View>
-      </LinearGradient>
+      </View>
       
       <ScrollView 
         style={styles.scrollView}
@@ -384,21 +376,21 @@ const HomeScreen = ({ navigation }) => {
           ) : (
             <View style={styles.combinedStatCard}>
               <View style={styles.statItem}>
-                <View style={[styles.statIconContainer, { backgroundColor: Colors.primary + '15' }]}>
-                  <Ionicons name="flash" size={28} color={Colors.primary} />
+                <View style={[styles.statIconContainer, { backgroundColor: Colors.station + '26' }]}>
+                  <Ionicons name="flash" size={28} color={Colors.station} />
                 </View>
                 <View style={styles.statContent}>
-                  <Text style={styles.statValue}>{level.toString()}</Text>
+                  <Text style={[styles.statValue, styles.statValueStation]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{level.toString()}</Text>
                   <Text style={styles.statLabel}>Current Level</Text>
                 </View>
               </View>
               <View style={styles.statDivider} />
               <View style={styles.statItem}>
-                <View style={[styles.statIconContainer, { backgroundColor: Colors.streakFire + '15' }]}>
+                <View style={[styles.statIconContainer, { backgroundColor: Colors.streakFire + '26' }]}>
                   <Ionicons name="flame" size={28} color={Colors.streakFire} />
                 </View>
                 <View style={styles.statContent}>
-                  <Text style={styles.statValue}>{streak.toString()}</Text>
+                  <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{streak.toString()}</Text>
                   <Text style={styles.statLabel}>Day Streak</Text>
                 </View>
               </View>
@@ -463,6 +455,7 @@ const styles = StyleSheet.create({
   gradient: {
     paddingTop: 60,
     paddingBottom: Layout.spacing.md,
+    backgroundColor: Colors.background,
   },
   headerContainer: {
     paddingHorizontal: Layout.spacing.lg,
@@ -500,14 +493,14 @@ const styles = StyleSheet.create({
     marginRight: Layout.spacing.md,
   },
   greeting: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
-    color: 'rgba(255, 255, 255, 0.9)',
-    fontWeight: '500',
+    color: Colors.textSecondary,
   },
   userName: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xxl,
-    fontWeight: 'bold',
-    color: Colors.white,
+    color: Colors.text,
     marginTop: 2,
   },
   profileButton: {
@@ -517,15 +510,15 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    backgroundColor: Colors.card,
     borderWidth: 2,
-    borderColor: 'rgba(255, 255, 255, 0.4)',
+    borderColor: Colors.border,
     justifyContent: 'center',
     alignItems: 'center',
   },
   profileAvatarText: {
     fontSize: 20,
-    color: Colors.white,
+    color: Colors.text,
   },
   
   // Stats
@@ -554,7 +547,7 @@ const styles = StyleSheet.create({
     width: 1,
     height: 48,
     backgroundColor: Colors.border,
-    marginHorizontal: Layout.spacing.md,
+    marginHorizontal: Layout.spacing.sm,
   },
   statIconContainer: {
     width: 48,
@@ -562,18 +555,21 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: Layout.spacing.md,
+    marginRight: Layout.spacing.sm,
   },
   statContent: {
     flex: 1,
   },
   statValue: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xxl,
-    fontWeight: 'bold',
-    color: Colors.text,
+    color: Colors.primary,
+  },
+  statValueStation: {
+    color: Colors.station,
   },
   statLabel: {
-    fontSize: Layout.fontSize.sm,
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.textSecondary,
   },
   statsLoadingContainer: {
@@ -583,11 +579,12 @@ const styles = StyleSheet.create({
   },
   statsErrorContainer: {
     padding: Layout.spacing.lg,
-    backgroundColor: Colors.card,
+    backgroundColor: Colors.background,
     borderRadius: 16,
     marginBottom: Layout.spacing.md,
   },
   statsErrorText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.error,
     textAlign: 'center',
@@ -598,12 +595,12 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.xxl,
   },
   sectionTitle: {
-    fontSize: Layout.fontSize.xl,
-    fontWeight: 'bold',
+    ...labelFor(Layout.fontSize.xl),
     color: Colors.text,
     marginBottom: Layout.spacing.xs,
   },
   sectionSubtitle: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.textSecondary,
     marginBottom: Layout.spacing.lg,
@@ -645,7 +642,7 @@ const styles = StyleSheet.create({
     marginRight: Layout.spacing.md,
   },
   nudgeIconContainer: {
-    backgroundColor: Colors.warning + '20',
+    backgroundColor: Colors.border,
   },
   feedIcon: {
     fontSize: 24,
@@ -654,41 +651,42 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   feedUserName: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: 'bold',
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
     marginBottom: 2,
   },
   feedAchievement: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
-    color: Colors.primary,
-    fontWeight: '600',
+    color: Colors.text,
     marginBottom: 4,
   },
   feedTimestamp: {
+    ...Typography.body,
     fontSize: Layout.fontSize.xs,
     color: Colors.textSecondary,
   },
   feedIncompleteText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
     marginBottom: 4,
   },
   feedPlanName: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.text,
-    fontWeight: '500',
     marginBottom: 2,
   },
   feedTeamName: {
+    ...Typography.body,
     fontSize: Layout.fontSize.xs,
     color: Colors.textSecondary,
     marginBottom: 2,
   },
   feedOverdue: {
-    fontSize: Layout.fontSize.xs,
-    color: Colors.error,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.xs),
+    color: Colors.textSecondary,
   },
   
   // Team sections
@@ -709,35 +707,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   celebrateButtonDisabled: {
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.disabled,
   },
   celebrateButtonText: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
-    color: Colors.textInverse,
+    ...labelFor(Layout.fontSize.sm),
+    color: Colors.onPrimary,
   },
   celebrateButtonTextDisabled: {
-    color: Colors.textSecondary,
+    color: Colors.onPrimary,
   },
   
   // Nudge Button
   nudgeButton: {
-    backgroundColor: Colors.warning,
+    backgroundColor: Colors.primary,
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 12,
     alignItems: 'center',
   },
   nudgeButtonDisabled: {
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.disabled,
   },
   nudgeButtonText: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
-    color: Colors.textInverse,
+    ...labelFor(Layout.fontSize.sm),
+    color: Colors.onPrimary,
   },
   nudgeButtonTextDisabled: {
-    color: Colors.textSecondary,
+    color: Colors.onPrimary,
   },
 });
 

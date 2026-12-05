@@ -12,6 +12,7 @@ import teamActivityApi from '../../services/api/teamActivityApi';
 import assignmentApi from '../../services/api/assignmentApi';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import Typography, { labelFor } from '../../constants/Typography';
 
 const TeamStatusWidget = ({ teamId, teamName, userId }) => {
   const [expanded, setExpanded] = useState(false);
@@ -221,7 +222,7 @@ const TeamStatusWidget = ({ teamId, teamName, userId }) => {
             <Ionicons name="flame" size={20} color={Colors.streakFire} />
           </View>
           <View style={styles.statContent}>
-            <Text style={styles.statValue}>{teamStreak}</Text>
+            <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{teamStreak}</Text>
             <Text style={styles.statLabel}>Team Streak</Text>
           </View>
         </View>
@@ -233,7 +234,7 @@ const TeamStatusWidget = ({ teamId, teamName, userId }) => {
             <Ionicons name="checkmark-circle" size={20} color={Colors.success} />
           </View>
           <View style={styles.statContent}>
-            <Text style={styles.statValue}>
+            <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
               {completionStats.completed}/{completionStats.total}
             </Text>
             <Text style={styles.statLabel}>
@@ -338,8 +339,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   teamName: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
   },
   statsRow: {
@@ -367,12 +367,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   statValue: {
+    ...Typography.display,
     fontSize: Layout.fontSize.lg,
-    fontWeight: '700',
-    color: Colors.text,
+    color: Colors.primary,
   },
   statLabel: {
-    fontSize: Layout.fontSize.xs,
+    ...labelFor(Layout.fontSize.xs),
     color: Colors.textSecondary,
     marginTop: 2,
   },
@@ -392,23 +392,21 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.md,
   },
   assignmentTitle: {
-    fontSize: Layout.fontSize.xs,
+    ...labelFor(Layout.fontSize.xs),
     color: Colors.textSecondary,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
     marginBottom: Layout.spacing.xs,
   },
   assignmentName: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
-    fontWeight: '600',
     color: Colors.text,
   },
   membersList: {
     gap: Layout.spacing.xs,
   },
   membersListTitle: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.text,
     marginBottom: Layout.spacing.sm,
   },
@@ -438,31 +436,31 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.success,
   },
   memberName: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.text,
-    fontWeight: '500',
   },
   youBadge: {
+    ...Typography.body,
     fontSize: Layout.fontSize.xs,
     color: Colors.textSecondary,
     marginLeft: Layout.spacing.xs,
   },
   nudgeButton: {
-    backgroundColor: Colors.primary + '15',
+    backgroundColor: Colors.primary,
     paddingHorizontal: Layout.spacing.md,
     paddingVertical: Layout.spacing.xs,
     borderRadius: Layout.borderRadius.sm,
   },
   nudgeButtonDisabled: {
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.disabled,
   },
   nudgeButtonText: {
-    fontSize: Layout.fontSize.xs,
-    fontWeight: '600',
-    color: Colors.primary,
+    ...labelFor(Layout.fontSize.xs),
+    color: Colors.onPrimary,
   },
   nudgeButtonTextDisabled: {
-    color: Colors.textTertiary,
+    color: Colors.onPrimary,
   },
   completedBadge: {
     flexDirection: 'row',
@@ -470,8 +468,7 @@ const styles = StyleSheet.create({
     gap: Layout.spacing.xs,
   },
   completedText: {
-    fontSize: Layout.fontSize.xs,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.xs),
     color: Colors.success,
   },
   noTrainingMessage: {
@@ -479,11 +476,13 @@ const styles = StyleSheet.create({
     paddingVertical: Layout.spacing.lg,
   },
   noTrainingText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
     textAlign: 'center',
   },
   errorText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.error,
     textAlign: 'center',
@@ -499,9 +498,8 @@ const styles = StyleSheet.create({
     marginTop: Layout.spacing.sm,
   },
   retryButtonText: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
-    color: '#FFFFFF',
+    ...labelFor(Layout.fontSize.sm),
+    color: Colors.onPrimary,
   },
 });
 

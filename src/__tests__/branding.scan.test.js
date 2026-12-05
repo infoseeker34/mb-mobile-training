@@ -16,9 +16,7 @@ const rel = (p) => path.relative(ROOT, p);
 describe('Branding leftovers', () => {
   it('AC-4: "Steamers" never appears in user-facing strings (src, app.json)', () => {
     const hits = files.filter((f) => /Steamers/.test(read(f))).map(rel);
-    // Colour-token comments in Colors.js are handled by the colour card (P2.2), not user-facing.
-    const userFacing = hits.filter((f) => !/constants\/Colors\.js$/.test(f));
-    expect(userFacing).toEqual([]);
+    expect(hits).toEqual([]);
     expect(read(path.join(ROOT, 'app.json'))).not.toMatch(/Steamers/);
   });
 

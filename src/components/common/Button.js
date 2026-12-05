@@ -4,7 +4,7 @@
  * Reusable button with different variants and sizes.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
@@ -25,10 +25,12 @@ const Button = ({
   // Colors.primary when unbranded). Only the brand-carrying pieces are
   // overridden; disabled/secondary keep their static neutral styling.
   const { primary } = useBrandColors();
+  const [pressed, setPressed] = useState(false);
 
+  // Primary shows Burnt Orange while pressed.
   const brandOverride =
     !disabled && variant === 'primary'
-      ? { backgroundColor: primary }
+      ? { backgroundColor: pressed ? Colors.buttonPrimaryPressed : primary }
       : !disabled && variant === 'outline'
       ? { borderColor: primary }
       : null;
@@ -59,10 +61,12 @@ const Button = ({
       style={buttonStyles}
       onPress={onPress}
       disabled={disabled || loading}
-      activeOpacity={0.7}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      activeOpacity={variant === 'primary' ? 1 : 0.7}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? Colors.textInverse : primary} />
+        <ActivityIndicator color={variant === 'primary' ? Colors.onPrimary : primary} />
       ) : (
         <Text style={textStyles}>{title}</Text>
       )}
@@ -114,7 +118,7 @@ const styles = StyleSheet.create({
   // Text
   text: {},
   text_primary: {
-    color: Colors.textInverse,
+    color: Colors.onPrimary,
   },
   text_secondary: {
     color: Colors.text,
@@ -123,7 +127,7 @@ const styles = StyleSheet.create({
     color: Colors.primary,
   },
   text_disabled: {
-    color: Colors.textTertiary,
+    color: Colors.onPrimary,
   },
   text_sm: {
     ...labelFor(Layout.fontSize.sm),

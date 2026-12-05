@@ -114,8 +114,9 @@ describe('Colors keys used in src/', () => {
   it('AC-7: the keys the screens rely on exist', () => {
     expect(Colors.warningLight).toBe(Colors.palette.amberLight);
     expect(Colors.warningText).toBe('#92400e');
-    expect(Colors.lightBackground).toBe(Colors.palette.gray100);
-    expect(Colors.lightGray).toBe(Colors.palette.gray300);
+    // Legacy keys stay (remapped to Full Steam roles); P3.6 deletes them.
+    expect(Colors.lightBackground).toBe(Colors.card);
+    expect(Colors.lightGray).toBe(Colors.border);
   });
 });
 
