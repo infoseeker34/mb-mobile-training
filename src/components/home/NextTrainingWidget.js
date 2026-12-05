@@ -10,6 +10,7 @@ import { useNavigation } from '@react-navigation/native';
 import assignmentApi from '../../services/api/assignmentApi';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import Typography, { labelFor } from '../../constants/Typography';
 import {
   localToday, daysBetween, formatDay, formatShortDay, occurrenceDays,
 } from '../../services/utils/assignmentDates';
@@ -183,7 +184,7 @@ const NextTrainingWidget = ({ userId, refreshKey = 0 }) => {
     >
       {trainingIsToday && <Text style={styles.icon}>⚡</Text>}
       <View style={styles.content}>
-        <Text style={styles.badge}>{trainingIsToday ? 'TODAY' : 'UPCOMING'}</Text>
+        <Text style={[styles.badge, trainingIsToday && styles.badgeToday]}>{trainingIsToday ? 'TODAY' : 'UPCOMING'}</Text>
         <Text style={styles.title}>{nextTraining.planName || 'Training Session'}</Text>
         
         {trainingIsToday ? (
@@ -229,7 +230,7 @@ const styles = StyleSheet.create({
   },
   containerToday: {
     borderLeftColor: Colors.primary,
-    backgroundColor: Colors.primaryLight || '#F0F7FF',
+    backgroundColor: Colors.card,
   },
   icon: {
     fontSize: 32,
@@ -240,19 +241,27 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   badge: {
-    fontSize: Layout.fontSize.xs,
-    fontWeight: '700',
-    color: Colors.primary,
-    letterSpacing: 1,
+    ...labelFor(Layout.fontSize.xs),
+    color: Colors.textSecondary,
+    alignSelf: 'flex-start',
     marginBottom: Layout.spacing.xs,
   },
+  // The TODAY highlight: orange pill, Coal Black text (6:1).
+  badgeToday: {
+    backgroundColor: Colors.primary,
+    color: Colors.onPrimary,
+    paddingHorizontal: Layout.spacing.sm,
+    paddingVertical: 2,
+    borderRadius: Layout.borderRadius.sm,
+    overflow: 'hidden',
+  },
   title: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: 'bold',
+    ...labelFor(Layout.fontSize.lg),
     color: Colors.text,
     marginBottom: Layout.spacing.xs,
   },
   message: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
     lineHeight: 20,
@@ -263,10 +272,12 @@ const styles = StyleSheet.create({
     gap: Layout.spacing.md,
   },
   detailText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.xs,
-    color: Colors.textTertiary,
+    color: Colors.textSecondary,
   },
   errorText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.error,
   },

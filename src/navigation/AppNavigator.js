@@ -19,6 +19,7 @@ import ProfileScreen from '../screens/profile/ProfileScreen';
 import MainNavigator from './MainNavigator';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import Colors from '../constants/Colors';
+import { navigationTheme } from './navigationTheme';
 
 const Stack = createNativeStackNavigator();
 
@@ -60,7 +61,7 @@ const AppNavigator = () => {
     !athleteOnboardingSkipped;
 
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={navigationTheme}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {!isAuthenticated ? (
           // Auth Flow - Login/SignUp/VerifyEmail are siblings (unlike the

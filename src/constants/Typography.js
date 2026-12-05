@@ -9,10 +9,16 @@
  * combined with a weight can fall back to the system font.
  */
 
+import { Platform } from 'react-native';
+
+// On web a font-load failure would otherwise fall back to the browser default (serif).
+const WEB_FALLBACK = ', system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+const family = (name) => (Platform.OS === 'web' ? name + WEB_FALLBACK : name);
+
 export const FONT_FAMILY = {
-  display: 'BigShouldersDisplay-Black',
-  label: 'BarlowCondensed-SemiBold',
-  body: 'Barlow-Regular',
+  display: family('BigShouldersDisplay-Black'),
+  label: family('BarlowCondensed-SemiBold'),
+  body: family('Barlow-Regular'),
 };
 
 const LABEL_TRACKING_EM = 0.06;

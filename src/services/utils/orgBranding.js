@@ -14,6 +14,12 @@
  * malformed.
  */
 
+import { contrastRatio } from './contrast';
+
+// Org colours are used only if they reach this contrast against Coal Black (the app background).
+const COAL_BLACK = '#050505';
+const MIN_ORG_COLOR_CONTRAST = 3;
+
 // Exactly `#` followed by 3 or 6 hex digits.
 const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
@@ -100,6 +106,9 @@ export function getOrgBranding(org) {
  * or unbranded active org, malformed hex — falls back to `defaults`, so an
  * unbranded context looks identical to the static `Colors.js` palette.
  *
+ * An org colour is used only if it reaches 3:1 contrast against Coal Black;
+ * otherwise the default applies (PRD OQ-1).
+ *
  * @param {Array<object>} orgs - orgs from GET /api/users/me/organizations
  * @param {{ primary: string, accent: string }} defaults - fallback colors
  * @returns {{ primary: string, accent: string }}
@@ -107,8 +116,9 @@ export function getOrgBranding(org) {
 export function resolveActiveBrandColors(orgs, defaults) {
   const active = Array.isArray(orgs) ? orgs.find((org) => org && org.isActive) : null;
   const branding = getOrgBranding(active);
+  const usable = (color) => color && contrastRatio(color, COAL_BLACK) >= MIN_ORG_COLOR_CONTRAST;
   return {
-    primary: (branding && branding.primaryColor) || defaults.primary,
-    accent: (branding && branding.accentColor) || defaults.accent,
+    primary: usable(branding && branding.primaryColor) ? branding.primaryColor : defaults.primary,
+    accent: usable(branding && branding.accentColor) ? branding.accentColor : defaults.accent,
   };
 }

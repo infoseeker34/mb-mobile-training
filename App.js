@@ -30,7 +30,7 @@ export default function App() {
     <AuthProvider>
       {fontsSettled ? (
         <BrandThemeProvider>
-          <StatusBar style="auto" />
+          <StatusBar style="light" />
           <AppNavigator />
         </BrandThemeProvider>
       ) : null}

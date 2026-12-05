@@ -4,7 +4,8 @@
     "slug": "mb-mobile-training",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#050505",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,

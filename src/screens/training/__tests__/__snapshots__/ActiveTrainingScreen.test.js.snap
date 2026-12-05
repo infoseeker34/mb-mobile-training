@@ -12,7 +12,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
   }
   style={
     {
-      "backgroundColor": "#ffffff",
+      "backgroundColor": "#050505",
       "flex": 1,
     }
   }
@@ -28,7 +28,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
     <View
       style={
         {
-          "backgroundColor": "#f9fafb",
+          "backgroundColor": "#272826",
           "paddingBottom": 4,
           "paddingHorizontal": 16,
           "paddingTop": 8,
@@ -48,7 +48,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
         <Text
           style={
             {
-              "color": "#4b5563",
+              "color": "#9F968E",
               "fontSize": 14,
               "fontWeight": "600",
             }
@@ -62,7 +62,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
         <Text
           style={
             {
-              "color": "#111827",
+              "color": "#E4DCD5",
               "fontSize": 16,
               "fontWeight": "bold",
             }
@@ -74,7 +74,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
       <View
         style={
           {
-            "backgroundColor": "#e5e7eb",
+            "backgroundColor": "#53514D",
             "borderRadius": 2,
             "height": 4,
             "overflow": "hidden",
@@ -85,7 +85,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
           style={
             [
               {
-                "backgroundColor": "#0b3d91",
+                "backgroundColor": "#E46617",
                 "height": "100%",
               },
               {
@@ -99,7 +99,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
         numberOfLines={2}
         style={
           {
-            "color": "#4b5563",
+            "color": "#9F968E",
             "fontSize": 14,
             "lineHeight": 18,
             "marginTop": 4,
@@ -136,7 +136,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
         style={
           {
             "alignItems": "center",
-            "backgroundColor": "#f9fafb",
+            "backgroundColor": "#272826",
             "borderRadius": 8,
             "flexDirection": "row",
             "gap": 8,
@@ -178,7 +178,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
           style={
             {
               "alignItems": "center",
-              "backgroundColor": "#145da0",
+              "backgroundColor": "#050505",
               "borderRadius": 22,
               "height": 44,
               "justifyContent": "center",
@@ -202,7 +202,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
           <Text
             style={
               {
-                "color": "#4b5563",
+                "color": "#9F968E",
                 "fontSize": 12,
               }
             }
@@ -212,7 +212,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
           <Text
             style={
               {
-                "color": "#0b3d91",
+                "color": "#E46617",
                 "fontSize": 28,
                 "fontWeight": "bold",
               }
@@ -224,7 +224,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
             accessibilityRole="text"
             style={
               {
-                "color": "#4b5563",
+                "color": "#9F968E",
                 "fontSize": 14,
                 "marginTop": 4,
               }
@@ -273,8 +273,8 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
           style={
             {
               "alignItems": "center",
-              "backgroundColor": "#f9fafb",
-              "borderColor": "#e5e7eb",
+              "backgroundColor": "#272826",
+              "borderColor": "#53514D",
               "borderRadius": 8,
               "borderWidth": 1,
               "flex": 1,
@@ -292,7 +292,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
           <Text
             style={
               {
-                "color": "#4b5563",
+                "color": "#9F968E",
                 "fontSize": 16,
                 "fontWeight": "600",
               }
@@ -332,7 +332,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
           style={
             {
               "alignItems": "center",
-              "backgroundColor": "#10b981",
+              "backgroundColor": "#2FB36E",
               "borderRadius": 8,
               "flex": 1,
               "flexDirection": "row",
@@ -349,7 +349,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
           <Text
             style={
               {
-                "color": "#ffffff",
+                "color": "#050505",
                 "fontSize": 16,
                 "fontWeight": "600",
               }

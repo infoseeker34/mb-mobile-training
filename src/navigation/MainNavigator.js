@@ -28,15 +28,13 @@ import { useBrandColors } from '../contexts/BrandThemeContext';
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
-// Shared header chrome for stack screens. Background follows the active org's
-// brand primary (defaults to Colors.primary when unbranded); tint stays neutral.
+// Shared header chrome for stack screens: Coal Black with Steam White title.
 const useBrandedHeaderOptions = () => {
-  const { primary } = useBrandColors();
   return {
     headerStyle: {
-      backgroundColor: primary,
+      backgroundColor: Colors.background,
     },
-    headerTintColor: Colors.textInverse,
+    headerTintColor: Colors.text,
     headerTitleStyle: {
       ...Typography.display,
     },
@@ -142,8 +140,8 @@ const MessagesStack = () => {
 
 const MainNavigator = () => {
   const [unreadMessageCount, setUnreadMessageCount] = useState(0);
-  // Active-org brand primary drives the tab bar header + active-tab tint,
-  // defaulting to Colors.primary so unbranded contexts are unchanged.
+  // Active-org brand primary (guarded for contrast against Coal Black) drives
+  // the active-tab tint, defaulting to Firebox Orange when unbranded.
   const { primary } = useBrandColors();
 
   useEffect(() => {
@@ -174,9 +172,9 @@ const MainNavigator = () => {
       screenOptions={{
         headerShown: true,
         headerStyle: {
-          backgroundColor: primary,
+          backgroundColor: Colors.background,
         },
-        headerTintColor: Colors.textInverse,
+        headerTintColor: Colors.text,
         headerTitleStyle: {
           ...Typography.display,
         },
@@ -184,6 +182,8 @@ const MainNavigator = () => {
         tabBarActiveTintColor: primary,
         tabBarInactiveTintColor: Colors.textSecondary,
         tabBarStyle: {
+          backgroundColor: Colors.card,
+          borderTopColor: Colors.border,
           height: Layout.tabBarHeight,
           paddingBottom: 8,
           paddingTop: 8,
@@ -293,7 +293,7 @@ const tabBadgeStyles = StyleSheet.create({
     position: 'absolute',
     top: -4,
     right: -4,
-    backgroundColor: Colors.error,
+    backgroundColor: Colors.primary,
     borderRadius: 10,
     minWidth: 20,
     height: 20,
@@ -302,7 +302,7 @@ const tabBadgeStyles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   badgeText: {
-    color: 'white',
+    color: Colors.onPrimary,
     ...labelFor(12),
   },
 });
