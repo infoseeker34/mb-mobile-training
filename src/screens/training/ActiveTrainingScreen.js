@@ -22,6 +22,8 @@ import apiClient from '../../services/api/apiClient';
 import planApi from '../../services/api/planApi';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import Typography, { labelFor } from '../../constants/Typography';
+import { useBrandColors } from '../../contexts/BrandThemeContext';
 import { estimateSessionXP, itemKey, serverTotalXP } from './sessionXp';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -52,6 +54,7 @@ const START_FAILURE_COPY = {
 
 const ActiveTrainingScreen = ({ route, navigation }) => {
   const { planData: initialPlanData, assignmentId, planId, programId } = route.params || {};
+  const { primary: brandPrimary } = useBrandColors();
   
   const [planData, setPlanData] = useState(initialPlanData);
   const [loadingPlan, setLoadingPlan] = useState(!initialPlanData);
@@ -527,7 +530,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
           <Ionicons name="alert-circle" size={64} color={Colors.error} />
           <Text style={styles.errorText}>{planError || 'Failed to load training plan'}</Text>
           <TouchableOpacity 
-            style={styles.retryButton}
+            style={[styles.retryButton, { backgroundColor: brandPrimary }]}
             onPress={() => {
               if (planId || programId) {
                 fetchPlanData();
@@ -559,7 +562,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
           </View>
           {canRetry && (
             <TouchableOpacity
-              style={styles.retryButton}
+              style={[styles.retryButton, { backgroundColor: brandPrimary }]}
               onPress={retryStart}
               accessibilityRole="button"
               accessibilityLabel="Try again"
@@ -568,7 +571,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
             </TouchableOpacity>
           )}
           <TouchableOpacity
-            style={canRetry ? styles.backButton : styles.retryButton}
+            style={canRetry ? styles.backButton : [styles.retryButton, { backgroundColor: brandPrimary }]}
             onPress={() => navigation.goBack()}
             accessibilityRole="button"
             accessibilityLabel="Back"
@@ -595,12 +598,12 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
 
           <View style={styles.statsContainer}>
             <View style={styles.statCard}>
-              <Text style={styles.statValue}>{stats.completed}</Text>
+              <Text style={[styles.statValue, { color: Colors.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{stats.completed}</Text>
               <Text style={styles.statLabel}>Tasks Completed</Text>
             </View>
             
             <View style={styles.statCard}>
-              <Text style={styles.statValue}>{stats.totalXp}</Text>
+              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{stats.totalXp}</Text>
               <Text style={styles.statLabel}>XP Earned</Text>
             </View>
           </View>
@@ -614,7 +617,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
           )}
 
           <TouchableOpacity 
-            style={styles.doneButton}
+            style={[styles.doneButton, { backgroundColor: brandPrimary }]}
             onPress={() => navigation.goBack()}
           >
             <Text style={styles.doneButtonText}>Done</Text>
@@ -736,10 +739,10 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
             </TouchableOpacity>
 
             <TouchableOpacity 
-              style={[styles.actionButton, styles.finishButton]}
+              style={[styles.actionButton, styles.finishButton, { backgroundColor: brandPrimary }]}
               onPress={handleTaskComplete}
             >
-              <Ionicons name="checkmark-circle" size={20} color={Colors.textInverse} />
+              <Ionicons name="checkmark-circle" size={20} color={Colors.onPrimary} />
               <Text style={styles.finishButtonText}>Finish</Text>
             </TouchableOpacity>
           </View>
@@ -762,7 +765,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Layout.spacing.md,
     paddingTop: Layout.spacing.sm,
     paddingBottom: Layout.spacing.xs,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.background,
   },
   progressHeader: {
     flexDirection: 'row',
@@ -771,11 +774,11 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.xs,
   },
   progressText: {
-    fontSize: Layout.fontSize.sm,
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.textSecondary,
-    fontWeight: '600',
   },
   taskDescription: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
     marginTop: Layout.spacing.xs,
@@ -792,26 +795,27 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary,
   },
   taskName: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: 'bold',
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
   },
   videoContainer: {
     width: SCREEN_WIDTH,
-    backgroundColor: Colors.black,
+    backgroundColor: Colors.background,
   },
   noteBanner: {
     marginTop: Layout.spacing.xs,
     padding: Layout.spacing.xs,
     borderRadius: Layout.borderRadius.md,
-    backgroundColor: Colors.coachNoteBackground,
+    backgroundColor: Colors.card,
   },
   noteText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.text,
     lineHeight: 18,
   },
   repsText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
     textAlign: 'center',
@@ -828,8 +832,7 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.xs,
   },
   gameBadgeText: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.primary,
   },
   instructionsCard: {
@@ -843,8 +846,7 @@ const styles = StyleSheet.create({
     padding: Layout.spacing.md,
   },
   instructionsTitle: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: 'bold',
+    ...labelFor(Layout.fontSize.lg),
     color: Colors.text,
     marginBottom: Layout.spacing.xs,
   },
@@ -852,12 +854,12 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.sm,
   },
   instructionsHeading: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '700',
-    color: Colors.primary,
+    ...labelFor(Layout.fontSize.sm),
+    color: Colors.text,
     marginBottom: 2,
   },
   instructionsText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.text,
     lineHeight: 22,
@@ -879,7 +881,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: Colors.primaryLight,
+    backgroundColor: Colors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -888,12 +890,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   timerLabel: {
-    fontSize: Layout.fontSize.xs,
+    ...labelFor(Layout.fontSize.xs),
     color: Colors.textSecondary,
   },
   timerDisplay: {
+    ...Typography.display,
     fontSize: 28,
-    fontWeight: 'bold',
     color: Colors.primary,
   },
   actionButtons: {
@@ -910,22 +912,20 @@ const styles = StyleSheet.create({
     gap: Layout.spacing.xs,
   },
   skipButton: {
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   skipButtonText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
-    color: Colors.textSecondary,
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.text,
   },
   finishButton: {
-    backgroundColor: Colors.success,
+    backgroundColor: Colors.primary,
   },
   finishButtonText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
-    color: Colors.textInverse,
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.onPrimary,
   },
   // Summary Screen Styles
   summaryContainer: {
@@ -937,13 +937,14 @@ const styles = StyleSheet.create({
     paddingTop: Layout.spacing.xxl,
   },
   summaryTitle: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xxl,
-    fontWeight: 'bold',
     color: Colors.text,
     marginTop: Layout.spacing.lg,
     marginBottom: Layout.spacing.sm,
   },
   planName: {
+    ...Typography.body,
     fontSize: Layout.fontSize.lg,
     color: Colors.textSecondary,
   },
@@ -956,22 +957,24 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1,
     backgroundColor: Colors.surface,
-    padding: Layout.spacing.xl,
+    paddingVertical: Layout.spacing.xl,
+    paddingHorizontal: Layout.spacing.lg,
     borderRadius: Layout.borderRadius.lg,
     alignItems: 'center',
   },
   statValue: {
+    ...Typography.display,
     fontSize: 36,
-    fontWeight: 'bold',
     color: Colors.primary,
     marginBottom: Layout.spacing.xs,
   },
   statLabel: {
-    fontSize: Layout.fontSize.sm,
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.textSecondary,
     textAlign: 'center',
   },
   timerHint: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
     marginTop: Layout.spacing.xs,
@@ -979,13 +982,14 @@ const styles = StyleSheet.create({
   skippedInfo: {
     marginHorizontal: Layout.spacing.lg,
     padding: Layout.spacing.md,
-    backgroundColor: Colors.warningLight,
+    backgroundColor: Colors.card,
     borderRadius: Layout.borderRadius.md,
     marginBottom: Layout.spacing.lg,
   },
   skippedText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
-    color: Colors.warningText,
+    color: Colors.text,
     textAlign: 'center',
   },
   doneButton: {
@@ -997,9 +1001,8 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.xl,
   },
   doneButtonText: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: 'bold',
-    color: Colors.textInverse,
+    ...labelFor(Layout.fontSize.lg),
+    color: Colors.onPrimary,
   },
   loadingContainer: {
     flex: 1,
@@ -1008,6 +1011,7 @@ const styles = StyleSheet.create({
     padding: Layout.spacing.xl,
   },
   loadingText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.textSecondary,
     marginTop: Layout.spacing.md,
@@ -1019,8 +1023,9 @@ const styles = StyleSheet.create({
     padding: Layout.spacing.xl,
   },
   errorText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
-    color: Colors.error,
+    color: Colors.text,
     textAlign: 'center',
     marginTop: Layout.spacing.md,
     marginBottom: Layout.spacing.lg,
@@ -1029,8 +1034,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   errorTitle: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: '700',
+    ...labelFor(Layout.fontSize.lg),
     color: Colors.text,
     textAlign: 'center',
     marginTop: Layout.spacing.md,
@@ -1041,9 +1045,8 @@ const styles = StyleSheet.create({
     paddingVertical: Layout.spacing.md,
   },
   backButtonText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
-    color: Colors.primary,
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.text,
   },
   retryButton: {
     backgroundColor: Colors.primary,
@@ -1052,9 +1055,8 @@ const styles = StyleSheet.create({
     borderRadius: Layout.borderRadius.md,
   },
   retryButtonText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
-    color: Colors.textInverse,
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.onPrimary,
   },
 });
 

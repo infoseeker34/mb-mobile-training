@@ -26,6 +26,8 @@ import assignmentApi from '../../services/api/assignmentApi';
 import AssignmentModal from '../../components/AssignmentModal';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import Typography, { labelFor } from '../../constants/Typography';
+import { useBrandColors } from '../../contexts/BrandThemeContext';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const VIDEO_HEIGHT = SCREEN_WIDTH * 0.5625; // 16:9 aspect ratio
@@ -52,6 +54,7 @@ const taskXp = (task) => task.xp ?? task.timeTarget * task.xpPerMinute;
 const PlanDetailsScreen = ({ route, navigation }) => {
   const { assignmentId, programId, programName = 'Training Plan' } = route.params || {};
   const { user } = useAuth();
+  const { primary: brandPrimary } = useBrandColors();
   
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -273,7 +276,7 @@ const PlanDetailsScreen = ({ route, navigation }) => {
             <Text style={styles.taskMetaText}>{task.timeTarget} min</Text>
           </View>
           <View style={styles.taskMetaItem}>
-            <Ionicons name="trophy-outline" size={16} color={Colors.warning} />
+            <Ionicons name="trophy-outline" size={16} color={Colors.primary} />
             <Text style={styles.taskMetaText}>{totalXp} XP</Text>
           </View>
           {!!task.reps && (
@@ -325,7 +328,7 @@ const PlanDetailsScreen = ({ route, navigation }) => {
         <View style={styles.errorContainer}>
           <Ionicons name="alert-circle" size={64} color={Colors.error} />
           <Text style={styles.errorText}>{error}</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={fetchPlanDetails}>
+          <TouchableOpacity style={[styles.retryButton, { backgroundColor: brandPrimary }]} onPress={fetchPlanDetails}>
             <Text style={styles.retryButtonText}>Retry</Text>
           </TouchableOpacity>
         </View>
@@ -371,7 +374,7 @@ const PlanDetailsScreen = ({ route, navigation }) => {
           <View style={styles.planHeader}>
             <Text style={styles.planName}>{planData.name}</Text>
             <View style={styles.planBadges}>
-              <View style={[styles.difficultyBadge, { backgroundColor: getDifficultyColor(planData.difficulty) + '20' }]}>
+              <View style={styles.difficultyBadge}>
                 <Text style={[styles.difficultyText, { color: getDifficultyColor(planData.difficulty) }]}>
                   {planData.difficulty}
                 </Text>
@@ -389,19 +392,19 @@ const PlanDetailsScreen = ({ route, navigation }) => {
           <View style={styles.planStats}>
             <View style={styles.statItem}>
               <Ionicons name="time-outline" size={20} color={Colors.primary} />
-              <Text style={styles.statValue}>{planData.estimatedDuration ?? 0}</Text>
+              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{planData.estimatedDuration ?? 0}</Text>
               <Text style={styles.statLabel}>minutes</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
               <Ionicons name="list-outline" size={20} color={Colors.primary} />
-              <Text style={styles.statValue}>{planData.tasks?.length || 0}</Text>
+              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{planData.tasks?.length || 0}</Text>
               <Text style={styles.statLabel}>tasks</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
-              <Ionicons name="trophy-outline" size={20} color={Colors.warning} />
-              <Text style={styles.statValue}>{planTotalXp}</Text>
+              <Ionicons name="trophy-outline" size={20} color={Colors.primary} />
+              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{planTotalXp}</Text>
               <Text style={styles.statLabel}>XP</Text>
             </View>
           </View>
@@ -432,13 +435,13 @@ const PlanDetailsScreen = ({ route, navigation }) => {
           // Team assignment: Only Start Training button
           <View style={styles.footerButtons}>
             <TouchableOpacity 
-              style={[styles.actionButton, styles.primaryButton]}
+              style={[styles.actionButton, styles.primaryButton, { backgroundColor: brandPrimary }]}
               onPress={() => navigation.navigate('ActiveTraining', { 
                 planData: sessionPlanData, 
                 assignmentId: currentAssignment?.assignmentId 
               })}
             >
-              <Ionicons name="play" size={20} color={Colors.white} style={{ marginRight: 8 }} />
+              <Ionicons name="play" size={20} color={Colors.onPrimary} style={{ marginRight: 8 }} />
               <Text style={styles.actionButtonText}>Start Training</Text>
             </TouchableOpacity>
           </View>
@@ -450,18 +453,18 @@ const PlanDetailsScreen = ({ route, navigation }) => {
                 style={[styles.actionButton, styles.secondaryButton]}
                 onPress={() => setShowAssignmentModal(true)}
               >
-                <Ionicons name="create-outline" size={20} color={Colors.primary} />
+                <Ionicons name="create-outline" size={20} color={Colors.text} />
                 <Text style={styles.secondaryButtonText}>Update</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity 
-              style={[styles.actionButton, styles.primaryButton, canEditPersonalAssignment ? { flex: 2 } : { flex: 1 }]}
+              style={[styles.actionButton, styles.primaryButton, canEditPersonalAssignment ? { flex: 2 } : { flex: 1 }, { backgroundColor: brandPrimary }]}
               onPress={() => navigation.navigate('ActiveTraining', { 
                 planData: sessionPlanData, 
                 assignmentId: currentAssignment?.assignmentId 
               })}
             >
-              <Ionicons name="play" size={20} color={Colors.white} style={{ marginRight: 8 }} />
+              <Ionicons name="play" size={20} color={Colors.onPrimary} style={{ marginRight: 8 }} />
               <Text style={styles.actionButtonText}>Start Training</Text>
             </TouchableOpacity>
           </View>
@@ -472,14 +475,14 @@ const PlanDetailsScreen = ({ route, navigation }) => {
               style={[styles.actionButton, styles.secondaryButton]}
               onPress={() => setShowAssignmentModal(true)}
             >
-              <Ionicons name="calendar-outline" size={20} color={Colors.primary} />
+              <Ionicons name="calendar-outline" size={20} color={Colors.text} />
               <Text style={styles.secondaryButtonText}>Add</Text>
             </TouchableOpacity>
             <TouchableOpacity 
-              style={[styles.actionButton, styles.primaryButton, { flex: 2 }]}
+              style={[styles.actionButton, styles.primaryButton, { flex: 2 }, { backgroundColor: brandPrimary }]}
               onPress={() => navigation.navigate('ActiveTraining', { planData: sessionPlanData, assignmentId: null })}
             >
-              <Ionicons name="play" size={20} color={Colors.white} style={{ marginRight: 8 }} />
+              <Ionicons name="play" size={20} color={Colors.onPrimary} style={{ marginRight: 8 }} />
               <Text style={styles.actionButtonText}>Start Training</Text>
             </TouchableOpacity>
           </View>
@@ -523,7 +526,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: Layout.spacing.md,
     paddingVertical: Layout.spacing.sm,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.background,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
   },
@@ -538,8 +541,8 @@ const styles = StyleSheet.create({
     marginHorizontal: Layout.spacing.md,
   },
   headerTitle: {
+    ...Typography.display,
     fontSize: Layout.fontSize.lg,
-    fontWeight: '600',
     color: Colors.text,
     textAlign: 'center',
   },
@@ -550,9 +553,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   scheduledBadgeText: {
-    fontSize: Layout.fontSize.xs,
+    ...labelFor(Layout.fontSize.xs),
     color: Colors.primary,
-    fontWeight: '600',
   },
   headerRight: {
     width: 40,
@@ -569,8 +571,7 @@ const styles = StyleSheet.create({
     paddingVertical: Layout.spacing.md,
   },
   videoTitle: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: 'bold',
+    ...labelFor(Layout.fontSize.lg),
     color: Colors.text,
     paddingHorizontal: Layout.spacing.lg,
     marginBottom: Layout.spacing.sm,
@@ -578,7 +579,7 @@ const styles = StyleSheet.create({
   video: {
     width: SCREEN_WIDTH,
     height: VIDEO_HEIGHT,
-    backgroundColor: Colors.black,
+    backgroundColor: Colors.background,
   },
   
   // Plan Info
@@ -592,8 +593,8 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.md,
   },
   planName: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xxl,
-    fontWeight: 'bold',
     color: Colors.text,
     marginBottom: Layout.spacing.sm,
   },
@@ -602,28 +603,28 @@ const styles = StyleSheet.create({
     gap: Layout.spacing.sm,
   },
   difficultyBadge: {
+    backgroundColor: Colors.background,
     paddingHorizontal: Layout.spacing.md,
     paddingVertical: Layout.spacing.xs,
     borderRadius: Layout.borderRadius.md,
   },
   difficultyText: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.sm),
     textTransform: 'capitalize',
   },
   categoryBadge: {
     paddingHorizontal: Layout.spacing.md,
     paddingVertical: Layout.spacing.xs,
     borderRadius: Layout.borderRadius.md,
-    backgroundColor: Colors.primary + '20',
+    backgroundColor: Colors.background,
   },
   categoryText: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.primary,
     textTransform: 'capitalize',
   },
   planDescription: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.textSecondary,
     lineHeight: 22,
@@ -641,17 +642,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statValue: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xl,
-    fontWeight: 'bold',
     color: Colors.text,
     marginTop: Layout.spacing.xs,
   },
   statLabel: {
-    fontSize: Layout.fontSize.xs,
+    ...labelFor(Layout.fontSize.xs),
     color: Colors.textSecondary,
     marginTop: 2,
   },
   xpLimitNote: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
     textAlign: 'center',
@@ -668,28 +670,25 @@ const styles = StyleSheet.create({
     padding: Layout.spacing.lg,
   },
   phaseHeader: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: '700',
+    ...labelFor(Layout.fontSize.lg),
     color: Colors.primary,
     marginTop: Layout.spacing.sm,
     marginBottom: Layout.spacing.sm,
   },
   gameBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: Colors.primary + '20',
+    backgroundColor: Colors.background,
     paddingHorizontal: Layout.spacing.md,
     paddingVertical: Layout.spacing.xs,
     borderRadius: Layout.borderRadius.md,
     marginBottom: Layout.spacing.sm,
   },
   gameBadgeText: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.primary,
   },
   sectionTitle: {
-    fontSize: Layout.fontSize.xl,
-    fontWeight: 'bold',
+    ...labelFor(Layout.fontSize.xl),
     color: Colors.text,
     marginBottom: Layout.spacing.md,
   },
@@ -718,20 +717,20 @@ const styles = StyleSheet.create({
     marginRight: Layout.spacing.sm,
   },
   taskNumber: {
+    ...Typography.display,
     fontSize: Layout.fontSize.md,
-    fontWeight: 'bold',
-    color: Colors.white,
+    color: Colors.onPrimary,
   },
   taskHeaderContent: {
     flex: 1,
   },
   taskName: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.lg),
     color: Colors.text,
     marginBottom: 4,
   },
   taskDescription: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
     lineHeight: 18,
@@ -747,24 +746,22 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   taskMetaText: {
-    fontSize: Layout.fontSize.sm,
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.textSecondary,
-    fontWeight: '500',
   },
   taskVideoButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.primary + '10',
+    backgroundColor: Colors.background,
     paddingVertical: Layout.spacing.sm,
     paddingHorizontal: Layout.spacing.md,
     borderRadius: Layout.borderRadius.md,
     marginBottom: Layout.spacing.sm,
   },
   taskVideoButtonText: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
-    color: Colors.primary,
+    ...labelFor(Layout.fontSize.sm),
+    color: Colors.text,
     marginLeft: 6,
   },
   
@@ -787,8 +784,7 @@ const styles = StyleSheet.create({
     gap: Layout.spacing.xs,
   },
   collapsibleTitle: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.text,
   },
   collapsibleContent: {
@@ -796,6 +792,7 @@ const styles = StyleSheet.create({
     paddingLeft: Layout.spacing.md,
   },
   collapsibleText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
     lineHeight: 20,
@@ -804,7 +801,7 @@ const styles = StyleSheet.create({
   // Footer
   footer: {
     padding: Layout.spacing.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.background,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
   },
@@ -831,19 +828,17 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
   },
   secondaryButton: {
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.card,
     borderWidth: 1.5,
-    borderColor: Colors.primary,
+    borderColor: Colors.border,
   },
   actionButtonText: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: 'bold',
-    color: Colors.white,
+    ...labelFor(Layout.fontSize.lg),
+    color: Colors.onPrimary,
   },
   secondaryButtonText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
-    color: Colors.primary,
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.text,
     marginLeft: 6,
   },
   assignmentInfo: {
@@ -857,6 +852,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   assignmentInfoText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.xs,
     color: Colors.textSecondary,
   },
@@ -868,6 +864,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.textSecondary,
     marginTop: Layout.spacing.md,
@@ -879,8 +876,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Layout.spacing.lg,
   },
   errorText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
-    color: Colors.error,
+    color: Colors.text,
     textAlign: 'center',
     marginTop: Layout.spacing.md,
     marginBottom: Layout.spacing.lg,
@@ -892,9 +890,8 @@ const styles = StyleSheet.create({
     borderRadius: Layout.borderRadius.md,
   },
   retryButtonText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
-    color: Colors.white,
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.onPrimary,
   },
   
   bottomPadding: {

@@ -28,7 +28,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
     <View
       style={
         {
-          "backgroundColor": "#272826",
+          "backgroundColor": "#050505",
           "paddingBottom": 4,
           "paddingHorizontal": 16,
           "paddingTop": 8,
@@ -49,8 +49,9 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
           style={
             {
               "color": "#9F968E",
+              "fontFamily": "BarlowCondensed-SemiBold",
               "fontSize": 14,
-              "fontWeight": "600",
+              "letterSpacing": 0.84,
             }
           }
         >
@@ -63,8 +64,9 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
           style={
             {
               "color": "#E4DCD5",
+              "fontFamily": "BarlowCondensed-SemiBold",
               "fontSize": 16,
-              "fontWeight": "bold",
+              "letterSpacing": 0.96,
             }
           }
         >
@@ -100,6 +102,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
         style={
           {
             "color": "#9F968E",
+            "fontFamily": "Barlow-Regular",
             "fontSize": 14,
             "lineHeight": 18,
             "marginTop": 4,
@@ -112,7 +115,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
     <View
       style={
         {
-          "backgroundColor": "#000000",
+          "backgroundColor": "#050505",
           "width": 750,
         }
       }
@@ -203,7 +206,9 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
             style={
               {
                 "color": "#9F968E",
+                "fontFamily": "BarlowCondensed-SemiBold",
                 "fontSize": 12,
+                "letterSpacing": 0.72,
               }
             }
           >
@@ -213,8 +218,9 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
             style={
               {
                 "color": "#E46617",
+                "fontFamily": "BigShouldersDisplay-Black",
                 "fontSize": 28,
-                "fontWeight": "bold",
+                "textTransform": "uppercase",
               }
             }
           >
@@ -225,6 +231,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
             style={
               {
                 "color": "#9F968E",
+                "fontFamily": "Barlow-Regular",
                 "fontSize": 14,
                 "marginTop": 4,
               }
@@ -292,9 +299,10 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
           <Text
             style={
               {
-                "color": "#9F968E",
+                "color": "#E4DCD5",
+                "fontFamily": "BarlowCondensed-SemiBold",
                 "fontSize": 16,
-                "fontWeight": "600",
+                "letterSpacing": 0.96,
               }
             }
           >
@@ -332,7 +340,7 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
           style={
             {
               "alignItems": "center",
-              "backgroundColor": "#2FB36E",
+              "backgroundColor": "#E46617",
               "borderRadius": 8,
               "flex": 1,
               "flexDirection": "row",
@@ -350,8 +358,9 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
             style={
               {
                 "color": "#050505",
+                "fontFamily": "BarlowCondensed-SemiBold",
                 "fontSize": 16,
-                "fontWeight": "600",
+                "letterSpacing": 0.96,
               }
             }
           >

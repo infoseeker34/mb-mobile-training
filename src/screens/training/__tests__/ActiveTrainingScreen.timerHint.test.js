@@ -6,6 +6,7 @@ import TrainingScreen from '../TrainingScreen';
 import apiClient from '../../../services/api/apiClient';
 import planApi from '../../../services/api/planApi';
 
+jest.mock('../../../contexts/BrandThemeContext', () => ({ useBrandColors: () => ({ primary: '#E46617' }) }));
 jest.mock('../../../services/api/apiClient', () => ({
   __esModule: true,
   default: { post: jest.fn() },
@@ -162,14 +163,14 @@ describe('timer button accessibility', () => {
 });
 
 describe('summary skipped box', () => {
-  it('AC-6: has amber background and dark amber text', async () => {
+  it('AC-6: has a readable Iron background and Steam White text (was light amber before the Full Steam reskin)', async () => {
     await mount(makePlan([item()]));
     press('Skip');
     await flush();
     const text = screen.getByText('1 task skipped');
-    expect(StyleSheet.flatten(text.props.style).color).toBe('#92400e');
+    expect(StyleSheet.flatten(text.props.style).color).toBe('#E4DCD5');
     let box = text.parent;
     while (!StyleSheet.flatten(box.props.style)?.backgroundColor) box = box.parent;
-    expect(StyleSheet.flatten(box.props.style).backgroundColor).toBe('#fef3c7');
+    expect(StyleSheet.flatten(box.props.style).backgroundColor).toBe('#272826');
   });
 });
