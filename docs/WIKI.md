@@ -1,6 +1,6 @@
 # mb-mobile-training — Wiki
 
-Current-state reference for the **Steamers Crew Training** mobile app, grounded in the
+Current-state reference for the **Full Steam** (formerly Steamers Crew Training) mobile app, grounded in the
 code as of 2026-07-26. This is one of three sibling repos under `training-apps/` — see
 the root `CLAUDE.md` there for cross-repo context. If something here conflicts with a
 code comment, the code wins; file paths are cited throughout so claims can be re-checked.

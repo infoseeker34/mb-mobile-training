@@ -335,13 +335,12 @@ const HomeScreen = ({ navigation }) => {
         <View style={styles.headerContainer}>
           <View style={styles.header}>
             <View style={styles.headerLeft}>
-              <View style={styles.headerLogoWrapper}>
-                <Image
-                  source={{ uri: 'https://lirp.cdn-website.com/9b281fe3/dms3rep/multi/opt/Image+%2811%29-1920w.png' }}
-                  style={styles.headerLogo}
-                  resizeMode="contain"
-                />
-              </View>
+              <Image
+                source={require('../../../assets/brand/mark.png')}
+                style={styles.headerLogo}
+                resizeMode="contain"
+                accessibilityLabel="Full Steam"
+              />
               <View style={styles.headerGreetingBlock}>
                 <Text style={styles.greeting}>Welcome back,</Text>
                 <Text style={styles.userName}>{user?.displayName || 'Athlete'}! 👋</Text>
@@ -494,23 +493,11 @@ const styles = StyleSheet.create({
   headerGreetingBlock: {
     flex: 1,
   },
-  headerLogoWrapper: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: '#ffffff',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: Layout.spacing.md,
-    shadowColor: Colors.shadow,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.10,
-    shadowRadius: 10,
-    elevation: 3,
-  },
   headerLogo: {
-    width: 44,
-    height: 44,
+    width: 48,
+    height: 48,
+    borderRadius: 10,
+    marginRight: Layout.spacing.md,
   },
   greeting: {
     fontSize: Layout.fontSize.md,
