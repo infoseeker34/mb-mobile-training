@@ -1,5 +1,14 @@
 // Shared mocks for native modules that cannot run under Jest. Phase 3c tests build on these.
 jest.mock('react-native-youtube-iframe', () => 'YoutubePlayer');
+jest.mock('expo-video', () => ({
+  useVideoPlayer: jest.fn(() => ({
+    pause: jest.fn(),
+    play: jest.fn(),
+    release: jest.fn(),
+    addListener: jest.fn(() => ({ remove: jest.fn() })),
+  })),
+  VideoView: 'VideoView',
+}));
 jest.mock('expo-audio', () => ({
   useAudioPlayer: jest.fn(() => ({
     play: jest.fn(),

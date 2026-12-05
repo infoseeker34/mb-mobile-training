@@ -29,7 +29,8 @@
           "imageWidth": 200,
           "resizeMode": "contain"
         }
-      ]
+      ],
+      "expo-video"
     ],
     "icon": "./assets/icon.png",
     "web": {
