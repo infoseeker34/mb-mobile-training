@@ -181,17 +181,13 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
             >
               <Text
                 style={
-                  [
-                    {
-                      "fontFamily": "BarlowCondensed-SemiBold",
-                      "fontSize": 14,
-                      "letterSpacing": 0.84,
-                      "textTransform": "capitalize",
-                    },
-                    {
-                      "color": "#E63B2E",
-                    },
-                  ]
+                  {
+                    "color": "#9F968E",
+                    "fontFamily": "BarlowCondensed-SemiBold",
+                    "fontSize": 14,
+                    "letterSpacing": 0.84,
+                    "textTransform": "capitalize",
+                  }
                 }
               >
                 medium

@@ -306,29 +306,4 @@ const tabBadgeStyles = StyleSheet.create({
   },
 });
 
-const headerTitleStyles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  logoWrapper: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#ffffff',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  logo: {
-    width: 22,
-    height: 22,
-  },
-  text: {
-    color: Colors.textInverse,
-    ...Typography.display,
-    fontSize: Layout.fontSize.md,
-  },
-});
-
 export default MainNavigator;

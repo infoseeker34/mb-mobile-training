@@ -22,7 +22,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
 import userApi from '../../services/api/userApi';
-import AuthTextInput from './AuthTextInput';
+import DarkTextInput from '../../components/common/DarkTextInput';
 import Button from '../../components/common/Button';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
@@ -143,7 +143,7 @@ const AddAthleteScreen = () => {
             <View style={styles.form}>
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>First Name *</Text>
-                <AuthTextInput
+                <DarkTextInput variant="form"
                   value={firstName}
                   onChangeText={setFirstName}
                   placeholder="Athlete's first name"
@@ -153,7 +153,7 @@ const AddAthleteScreen = () => {
 
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Last Name *</Text>
-                <AuthTextInput
+                <DarkTextInput variant="form"
                   value={lastName}
                   onChangeText={setLastName}
                   placeholder="Athlete's last name"
@@ -163,7 +163,7 @@ const AddAthleteScreen = () => {
 
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Date of Birth *</Text>
-                <AuthTextInput
+                <DarkTextInput variant="form"
                   value={dateOfBirth}
                   onChangeText={handleDateChange}
                   placeholder="MM/DD/YYYY"
@@ -174,7 +174,7 @@ const AddAthleteScreen = () => {
 
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Sport</Text>
-                <AuthTextInput
+                <DarkTextInput variant="form"
                   value={sport}
                   onChangeText={setSport}
                   placeholder="Soccer, basketball, etc. (optional)"

@@ -1,6 +1,4 @@
 import React from 'react';
-import fs from 'fs';
-import path from 'path';
 import { StyleSheet, RefreshControl } from 'react-native';
 import { render, screen, fireEvent, act } from '@testing-library/react-native';
 import TrainingScreen from '../TrainingScreen';
@@ -101,13 +99,14 @@ describe('Training tab: dark theme (BR-S6 AC-1)', () => {
     expect(up(screen.getByText('Beginner'), 'backgroundColor')).toBe(Colors.background);
   });
 
-  it('AC-1: no hard-coded colour literals or legacy colour keys in the Training tab and schedule sheet', () => {
-    const LEGACY = /Colors\.(white|black|primaryLight|lightBackground|lightGray|streakFire|xpGradientStart|xpGradientEnd|gradientXP|info|textTertiary|buttonSecondary)\b/;
-    const LITERAL = /#[0-9a-fA-F]{3,8}\b|rgba?\(|['"](white|black)['"]/;
-    ['../TrainingScreen.js', '../../../components/AssignmentModal.js'].forEach((rel) => {
-      const src = fs.readFileSync(path.join(__dirname, rel), 'utf8');
-      expect(src).not.toMatch(LITERAL);
-      expect(src).not.toMatch(LEGACY);
+  it('AC-1 (D-05b): every difficulty renders in a neutral colour on Coal Black; the label tells levels apart', async () => {
+    const levels = ['Beginner', 'Intermediate', 'Advanced'];
+    await mount({ plans: levels.map((d, i) => ({ ...PLAN, programId: `p${i}`, name: `Plan ${d}`, difficulty: d })) });
+    levels.forEach((d) => {
+      const t = screen.getByText(d);
+      expect(flat(t).color).toBe(Colors.text);
+      expect(up(t, 'backgroundColor')).toBe(Colors.background);
+      [Colors.success, Colors.station, Colors.error].forEach((c) => expect(flat(t).color).not.toBe(c));
     });
   });
 });

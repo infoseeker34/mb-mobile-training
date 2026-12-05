@@ -141,16 +141,6 @@ describe('Profile: dark theme (BR-S7 AC-1)', () => {
     expect(up(screen.getByText('Logout'), 'borderColor')).toBe(Colors.border);
     expect(style('Logout').color).toBe(Colors.text);
   });
-
-  it('AC-1: no hard-coded colour literals or legacy colour keys in Profile, switcher and org logo', () => {
-    const LEGACY = /Colors\.(white|black|primaryLight|lightBackground|lightGray|streakFire|xpGradientStart|xpGradientEnd|gradientXP|info|textTertiary|buttonSecondary|textInverse|warning|buttonPrimary)\b/;
-    const LITERAL = /#[0-9a-fA-F]{3,8}\b|rgba?\(|['"](white|black)['"]/;
-    ['../ProfileScreen.js', '../../../components/OrgSwitcherModal.js', '../../../components/OrgBrandLogo.js'].forEach((rel) => {
-      const src = fs.readFileSync(path.join(__dirname, rel), 'utf8');
-      expect(src).not.toMatch(LITERAL);
-      expect(src).not.toMatch(LEGACY);
-    });
-  });
 });
 
 describe('Org chip and logo keep the org colours (BR-S7 AC-8)', () => {

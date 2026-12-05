@@ -505,7 +505,7 @@ const TrainingScreen = ({ navigation }) => {
               <Text style={styles.planName}>{plan.name}</Text>
               {plan.difficulty ? (
                 <View style={[styles.difficultyBadge, styles[`difficulty${plan.difficulty}`]]}>
-                  <Text style={[styles.difficultyText, styles[`difficultyText${plan.difficulty}`]]}>{plan.difficulty}</Text>
+                  <Text style={styles.difficultyText}>{plan.difficulty}</Text>
                 </View>
               ) : null}
             </View>
@@ -1062,15 +1062,6 @@ const styles = StyleSheet.create({
   },
   difficultyAdvanced: {
     backgroundColor: Colors.background,
-  },
-  difficultyTextBeginner: {
-    color: Colors.success,
-  },
-  difficultyTextIntermediate: {
-    color: Colors.station,
-  },
-  difficultyTextAdvanced: {
-    color: Colors.error,
   },
   difficultyText: {
     ...labelFor(Layout.fontSize.xs),

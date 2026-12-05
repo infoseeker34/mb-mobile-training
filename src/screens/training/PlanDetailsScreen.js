@@ -179,16 +179,6 @@ const PlanDetailsScreen = ({ route, navigation }) => {
     }
   };
 
-  const getDifficultyColor = (difficulty) => {
-    switch (difficulty) {
-      case 'beginner': return Colors.success;
-      case 'medium': return Colors.warning;
-      case 'hard': return Colors.error;
-      case 'elite': return Colors.primary;
-      default: return Colors.textSecondary;
-    }
-  };
-
   const renderIntroVideo = () => {
     if (!planData.introVideoUrl) {
       console.log('No introVideoUrl found');
@@ -375,7 +365,7 @@ const PlanDetailsScreen = ({ route, navigation }) => {
             <Text style={styles.planName}>{planData.name}</Text>
             <View style={styles.planBadges}>
               <View style={styles.difficultyBadge}>
-                <Text style={[styles.difficultyText, { color: getDifficultyColor(planData.difficulty) }]}>
+                <Text style={styles.difficultyText}>
                   {planData.difficulty}
                 </Text>
               </View>
@@ -610,6 +600,7 @@ const styles = StyleSheet.create({
   },
   difficultyText: {
     ...labelFor(Layout.fontSize.sm),
+    color: Colors.textSecondary,
     textTransform: 'capitalize',
   },
   categoryBadge: {
