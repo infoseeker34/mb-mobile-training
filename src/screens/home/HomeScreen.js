@@ -7,6 +7,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Glyph from '../../components/common/Glyph';
 import { useAuth } from '../../contexts/AuthContext';
 import NextTrainingWidget from '../../components/home/NextTrainingWidget';
 import TeamStatusWidget from '../../components/home/TeamStatusWidget';
@@ -97,7 +98,7 @@ const HomeScreen = ({ navigation }) => {
       }
     } catch (error) {
       console.error('Error fetching user stats:', error);
-      setStatsError('Failed to load stats');
+      setStatsError('Couldn\'t load your stats.');
     } finally {
       setStatsLoading(false);
     }
@@ -115,7 +116,7 @@ const HomeScreen = ({ navigation }) => {
         userId: activity.userId,
         userName: activity.userName,
         achievement: getAchievementText(activity),
-        iconName: getActivityIcon(activity.activityType),
+        icon: getActivityIcon(activity.activityType),
         iconColor: getActivityColor(activity.activityType),
         timestamp: getRelativeTime(activity.createdAt),
         celebrated: activity.userCelebrated,
@@ -189,30 +190,31 @@ const HomeScreen = ({ navigation }) => {
   const getAchievementText = (activity) => {
     switch (activity.activityType) {
       case 'level_up':
-        return `Reached Level ${activity.activityData.new_level}`;
+        return `Reached Station ${activity.activityData.new_level}`;
       case 'streak_milestone':
-        return `${activity.activityData.streak_days}-Day Streak`;
+        return `${activity.activityData.streak_days} days on track`;
       case 'sessions_milestone':
-        return `Completed ${activity.activityData.total_sessions} Sessions`;
+        return `${activity.activityData.total_sessions} sessions done`;
       case 'achievement_unlocked':
-        return activity.activityData.achievement_name || 'Achievement Unlocked';
+        return activity.activityData.achievement_name || 'New badge';
       default:
         return 'Milestone Achieved';
     }
   };
 
+  // Brand glyphs where the design assigns one; the sessions ribbon and the default trophy stay Ionicons.
   const getActivityIcon = (activityType) => {
     switch (activityType) {
       case 'level_up':
-        return 'trophy';
+        return { glyph: 'next-stop' };
       case 'streak_milestone':
-        return 'flame';
+        return { glyph: 'on-track' };
       case 'sessions_milestone':
-        return 'ribbon';
+        return { ionicon: 'ribbon' };
       case 'achievement_unlocked':
-        return 'star';
+        return { glyph: 'brass-plate' };
       default:
-        return 'trophy';
+        return { ionicon: 'trophy' };
     }
   };
 
@@ -256,7 +258,11 @@ const HomeScreen = ({ navigation }) => {
     <View key={milestone.id} style={styles.feedCard}>
       <View style={styles.feedHeader}>
         <View style={[styles.feedIconContainer, { backgroundColor: milestone.iconColor + '20' }]}>
-          <Ionicons name={milestone.iconName} size={24} color={milestone.iconColor} />
+          {milestone.icon.glyph ? (
+            <Glyph name={milestone.icon.glyph} size={24} color={milestone.iconColor} />
+          ) : (
+            <Ionicons name={milestone.icon.ionicon} size={24} color={milestone.iconColor} />
+          )}
         </View>
         <View style={styles.feedContent}>
           <Text style={styles.feedUserName}>{milestone.userName}</Text>
@@ -271,12 +277,14 @@ const HomeScreen = ({ navigation }) => {
         ]}
         onPress={() => handleCelebrate(milestone.id)}
         disabled={milestone.celebrated}
+        accessibilityLabel={milestone.celebrated ? 'Whistled' : 'Whistle'}
       >
+        <Glyph name="whistle" size={20} color={Colors.onPrimary} />
         <Text style={[
           styles.celebrateButtonText,
           milestone.celebrated && styles.celebrateButtonTextDisabled
         ]}>
-          {milestone.celebrated ? '✓ Celebrated!' : '🎉 Celebrate'}
+          {milestone.celebrated ? 'Whistled' : 'Whistle'}
         </Text>
       </TouchableOpacity>
     </View>
@@ -291,13 +299,13 @@ const HomeScreen = ({ navigation }) => {
         <View style={styles.feedContent}>
           <Text style={styles.feedUserName}>{item.userName}</Text>
           <Text style={styles.feedIncompleteText}>
-            Hasn't completed today's plan
+            Not done yet today
           </Text>
           <Text style={styles.feedPlanName}>{item.planName}</Text>
           <Text style={styles.feedTeamName}>Team: {item.teamName}</Text>
           {item.daysOverdue > 0 && (
             <Text style={styles.feedOverdue}>
-              {item.daysOverdue} {item.daysOverdue === 1 ? 'day' : 'days'} overdue
+              Due {item.daysOverdue} {item.daysOverdue === 1 ? 'day' : 'days'} ago
             </Text>
           )}
         </View>
@@ -314,7 +322,7 @@ const HomeScreen = ({ navigation }) => {
           styles.nudgeButtonText,
           item.nudged && styles.nudgeButtonTextDisabled
         ]}>
-          {item.nudged ? '✓ Nudged!' : '👋 Send Nudge'}
+          {item.nudged ? 'Nudged' : 'Nudge'}
         </Text>
       </TouchableOpacity>
     </View>
@@ -335,7 +343,7 @@ const HomeScreen = ({ navigation }) => {
               />
               <View style={styles.headerGreetingBlock}>
                 <Text style={styles.greeting}>Welcome back,</Text>
-                <Text style={styles.userName}>{user?.displayName || 'Athlete'}! 👋</Text>
+                <Text style={styles.userName}>{user?.displayName || 'Athlete'}</Text>
               </View>
             </View>
             <TouchableOpacity 
@@ -375,23 +383,23 @@ const HomeScreen = ({ navigation }) => {
             </View>
           ) : (
             <View style={styles.combinedStatCard}>
-              <View style={styles.statItem}>
+              <View style={styles.statItem} accessible accessibilityLabel={`${level}, station, level`}>
                 <View style={[styles.statIconContainer, { backgroundColor: Colors.station + '26' }]}>
-                  <Ionicons name="flash" size={28} color={Colors.station} />
+                  <Glyph name="next-stop" size={28} color={Colors.station} />
                 </View>
                 <View style={styles.statContent}>
                   <Text style={[styles.statValue, styles.statValueStation]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{level.toString()}</Text>
-                  <Text style={styles.statLabel}>Current Level</Text>
+                  <Text style={styles.statLabel}>STATION · LEVEL</Text>
                 </View>
               </View>
               <View style={styles.statDivider} />
-              <View style={styles.statItem}>
+              <View style={styles.statItem} accessible accessibilityLabel={`${streak}, on track, day streak`}>
                 <View style={[styles.statIconContainer, { backgroundColor: Colors.primary + '26' }]}>
-                  <Ionicons name="flame" size={28} color={Colors.primary} />
+                  <Glyph name="on-track" size={28} color={Colors.primary} />
                 </View>
                 <View style={styles.statContent}>
                   <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{streak.toString()}</Text>
-                  <Text style={styles.statLabel}>Day Streak</Text>
+                  <Text style={styles.statLabel}>ON TRACK · DAY STREAK</Text>
                 </View>
               </View>
             </View>
@@ -408,7 +416,7 @@ const HomeScreen = ({ navigation }) => {
           </View>
         ) : teams.length > 0 ? (
           <View style={styles.teamsSection}>
-            <Text style={styles.sectionTitle}>⚽ My Teams</Text>
+            <Text style={styles.sectionTitle}>MY TEAMS</Text>
             {teams.map(team => (
               <TeamStatusWidget
                 key={team.id}
@@ -423,9 +431,9 @@ const HomeScreen = ({ navigation }) => {
         {/* Team Milestones */}
         {milestones.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>🏆 Team Milestones</Text>
+            <Text style={styles.sectionTitle}>TEAM MILESTONES</Text>
             <Text style={styles.sectionSubtitle}>
-              Celebrate your teammates' achievements
+              Give a teammate a whistle.
             </Text>
             {milestones.map(renderMilestone)}
           </View>
@@ -434,9 +442,9 @@ const HomeScreen = ({ navigation }) => {
         {/* Incomplete Team Plans */}
         {incomplete.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>💪 Motivate Your Team</Text>
+            <Text style={styles.sectionTitle}>NOT DONE YET TODAY</Text>
             <Text style={styles.sectionSubtitle}>
-              Send a friendly nudge to teammates
+              A quick nudge helps.
             </Text>
             {incomplete.map(renderIncomplete)}
           </View>
@@ -700,6 +708,9 @@ const styles = StyleSheet.create({
   
   // Celebrate Button
   celebrateButton: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: Layout.spacing.xs,
     backgroundColor: Colors.primary,
     paddingVertical: 10,
     paddingHorizontal: 20,

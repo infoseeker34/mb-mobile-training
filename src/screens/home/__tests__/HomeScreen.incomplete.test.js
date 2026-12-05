@@ -38,9 +38,9 @@ const F = [
 
 // The card containing the name + program text; walk up from the program label to the card.
 const card = (name, program) => {
-  const cards = screen.getAllByText('Hasn\'t completed today\'s plan').map(n => {
+  const cards = screen.getAllByText('Not done yet today').map(n => {
     let p = n;
-    while (p && !within(p).queryByText(/Send Nudge|Nudged/)) p = p.parent;
+    while (p && !within(p).queryByText(/^(Nudge|Nudged)$/)) p = p.parent;
     return p;
   });
   return cards.find(c => within(c).queryByText(name) && within(c).queryByText(program));
@@ -63,52 +63,52 @@ describe('HomeScreen incomplete-assignment cards', () => {
 
   const open = async () => {
     render(<HomeScreen navigation={{ navigate: jest.fn() }} />);
-    await screen.findByText('💪 Motivate Your Team');
+    await screen.findByText('NOT DONE YET TODAY');
   };
 
   it('AC-1: shows one card per teammate per assignment, with no duplicate-key warning', async () => {
     await open();
     const names = screen.getAllByText(/^(Uma|Ben)$/).map(n => n.props.children);
     expect(names).toEqual(['Uma', 'Ben', 'Uma']);
-    expect(screen.getAllByText('👋 Send Nudge')).toHaveLength(3);
+    expect(screen.getAllByText('Nudge')).toHaveLength(3);
     expect(card('Uma', 'Agility')).toBeTruthy();
-    expect(within(card('Uma', 'Agility')).getByText('2 days overdue')).toBeTruthy();
+    expect(within(card('Uma', 'Agility')).getByText('Due 2 days ago')).toBeTruthy();
     expect(errorSpy.mock.calls.some(c => String(c[0]).includes('same key'))).toBe(false);
   });
 
   it('AC-2: nudging Ben nudges u2 for A and marks only his card', async () => {
     await open();
-    fireEvent.press(within(card('Ben', 'Speed')).getByText('👋 Send Nudge'));
-    await waitFor(() => expect(within(card('Ben', 'Speed')).getByText('✓ Nudged!')).toBeTruthy());
+    fireEvent.press(within(card('Ben', 'Speed')).getByText('Nudge'));
+    await waitFor(() => expect(within(card('Ben', 'Speed')).getByText('Nudged')).toBeTruthy());
     expect(teamActivityApi.sendNudge).toHaveBeenCalledTimes(1);
     expect(teamActivityApi.sendNudge).toHaveBeenCalledWith('u2', 'A');
-    expect(within(card('Uma', 'Speed')).getByText('👋 Send Nudge')).toBeTruthy();
-    expect(within(card('Uma', 'Agility')).getByText('👋 Send Nudge')).toBeTruthy();
+    expect(within(card('Uma', 'Speed')).getByText('Nudge')).toBeTruthy();
+    expect(within(card('Uma', 'Agility')).getByText('Nudge')).toBeTruthy();
   });
 
   it('AC-3: a second nudge on Uma Speed sends u1/A and leaves Uma Agility', async () => {
     await open();
-    fireEvent.press(within(card('Ben', 'Speed')).getByText('👋 Send Nudge'));
-    await waitFor(() => expect(within(card('Ben', 'Speed')).getByText('✓ Nudged!')).toBeTruthy());
-    fireEvent.press(within(card('Uma', 'Speed')).getByText('👋 Send Nudge'));
+    fireEvent.press(within(card('Ben', 'Speed')).getByText('Nudge'));
+    await waitFor(() => expect(within(card('Ben', 'Speed')).getByText('Nudged')).toBeTruthy());
+    fireEvent.press(within(card('Uma', 'Speed')).getByText('Nudge'));
     await waitFor(() => expect(teamActivityApi.sendNudge).toHaveBeenCalledWith('u1', 'A'));
-    await waitFor(() => expect(within(card('Uma', 'Speed')).getByText('✓ Nudged!')).toBeTruthy());
-    expect(within(card('Uma', 'Agility')).getByText('👋 Send Nudge')).toBeTruthy();
+    await waitFor(() => expect(within(card('Uma', 'Speed')).getByText('Nudged')).toBeTruthy());
+    expect(within(card('Uma', 'Agility')).getByText('Nudge')).toBeTruthy();
   });
 
   it('AC-4: a rejected nudge alerts the server message and marks nothing', async () => {
     teamActivityApi.sendNudge.mockRejectedValue({ response: { data: { message: 'Already nudged today' } } });
     await open();
-    fireEvent.press(within(card('Ben', 'Speed')).getByText('👋 Send Nudge'));
+    fireEvent.press(within(card('Ben', 'Speed')).getByText('Nudge'));
     await waitFor(() => expect(global.alert).toHaveBeenCalledWith('Already nudged today'));
-    expect(screen.queryByText('✓ Nudged!')).toBeNull();
+    expect(screen.queryByText('Nudged')).toBeNull();
   });
 
-  it('AC-5: an empty feed hides the Motivate Your Team heading', async () => {
+  it('AC-5: an empty feed hides the NOT DONE YET TODAY heading', async () => {
     teamActivityApi.getUserTeamsIncompleteAssignments.mockResolvedValue([]);
     render(<HomeScreen navigation={{ navigate: jest.fn() }} />);
     await waitFor(() => expect(teamActivityApi.getUserTeamsIncompleteAssignments).toHaveBeenCalled());
     await waitFor(() => expect(teamActivityApi.getUserTeamsActivityFeed).toHaveBeenCalled());
-    expect(screen.queryByText('💪 Motivate Your Team')).toBeNull();
+    expect(screen.queryByText('NOT DONE YET TODAY')).toBeNull();
   });
 });
