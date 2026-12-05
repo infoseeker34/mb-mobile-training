@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, within } from '@testing-library/react-native';
+import { Dimensions } from 'react-native';
+import { render, screen, within, act, fireEvent } from '@testing-library/react-native';
 import ActiveTrainingScreen from '../ActiveTrainingScreen';
 import PlanDetailsScreen from '../PlanDetailsScreen';
 import planApi from '../../../services/api/planApi';
@@ -31,6 +32,38 @@ jest.mock('@expo/vector-icons', () => {
   return { Ionicons: ({ name }) => <Text>{`icon:${name}`}</Text> };
 });
 
+// expo-video: a controllable fake. Each useVideoPlayer call records its player so tests can fire
+// status events and check that playback stops.
+const mockPlayers = [];
+jest.mock('expo-video', () => {
+  const { View } = require('react-native');
+  return {
+    // Like the real hook, the same player survives re-renders.
+    useVideoPlayer: (source, setup) => {
+      const ref = require('react').useRef(null);
+      if (ref.current) return ref.current;
+      const listeners = {};
+      const player = ref.current = {
+        source,
+        loop: false,
+        pause: jest.fn(),
+        play: jest.fn(),
+        release: jest.fn(),
+        addListener: (evt, fn) => {
+          listeners[evt] = fn;
+          return { remove: jest.fn() };
+        },
+        emit: (evt, payload) => listeners[evt] && listeners[evt](payload),
+      };
+      mockPlayers.push(player);
+      if (setup) setup(player);
+      return player;
+    },
+    VideoView: (props) => <View testID="direct-video" {...props} />,
+  };
+});
+
+const MP4 = 'https://bucket.s3.amazonaws.com/toe-taps.mp4';
 const YT = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 const NOTE_140 = 'Keep your elbow tucked and follow through on every shot '.repeat(3).slice(0, 140);
 const REPS_100 = 'Three sets of ten shots each foot with a short rest between every set '.repeat(2).slice(0, 100);
@@ -56,6 +89,7 @@ const renderSession = (t) => {
   );
 };
 
+const hasDirect = () => screen.queryAllByTestId('direct-video').length > 0;
 const hasPlayer = () => screen.UNSAFE_queryAllByType('YoutubePlayer').length > 0;
 
 describe('ActiveTrainingScreen: coach note, reps, game badge', () => {
@@ -189,9 +223,17 @@ describe('ActiveTrainingScreen: media and the instructions card', () => {
     expect(screen.getByText(/1\. Square up/)).toBeTruthy();
   });
 
-  it('AC-9: a non-YouTube video URL (no playable video) also shows the card, not an empty frame', () => {
-    renderSession(task({ instructions: 'Do it', primaryVideoUrl: 'https://example.com/form.mp4' }));
+  it('AC-5: an http: link is treated as no media and shows the card', () => {
+    renderSession(task({ instructions: 'Do it', primaryVideoUrl: 'http://example.com/form.mp4' }));
     expect(hasPlayer()).toBe(false);
+    expect(hasDirect()).toBe(false);
+    expect(screen.getByText('Do it')).toBeTruthy();
+  });
+
+  it('AC-5: a Vimeo link is treated as no media and shows the card', () => {
+    renderSession(task({ instructions: 'Do it', primaryVideoUrl: 'https://vimeo.com/12345' }));
+    expect(hasPlayer()).toBe(false);
+    expect(hasDirect()).toBe(false);
     expect(screen.getByText('Do it')).toBeTruthy();
   });
 
@@ -285,5 +327,86 @@ describe('ActiveTrainingScreen: media and the instructions card', () => {
     // no media key (older API): primaryVideoUrl rule
     renderSession(task({ primaryVideoUrl: YT }));
     expect(hasPlayer()).toBe(true);
+  });
+});
+
+describe('ActiveTrainingScreen: direct MP4 video', () => {
+  beforeEach(() => { mockPlayers.length = 0; });
+
+  it('AC-1: a direct https video in media[0] shows a native-controls player, no autoplay, no card', () => {
+    renderSession(task({ instructions: 'Step one', media: [{ kind: 'video', url: MP4 }] }));
+    const v = screen.getByTestId('direct-video');
+    expect(v.props.nativeControls).toBe(true);
+    expect(v.props.player.source).toBe(MP4);
+    expect(v.props.player.play).not.toHaveBeenCalled();
+    expect(hasPlayer()).toBe(false);
+    expect(screen.queryByText('Step one')).toBeNull();
+  });
+
+  it('AC-2: an older response with only a direct primaryVideoUrl shows the same player', () => {
+    renderSession(task({ instructions: 'Step one', primaryVideoUrl: MP4 }));
+    expect(hasDirect()).toBe(true);
+    expect(screen.queryByText('Step one')).toBeNull();
+  });
+
+  it('AC-3: a YouTube link still renders YoutubePlayer and no direct player', () => {
+    renderSession(task({ media: [{ kind: 'video', url: YT }] }));
+    expect(hasPlayer()).toBe(true);
+    expect(hasDirect()).toBe(false);
+    expect(screen.UNSAFE_getByType('YoutubePlayer').props.play).toBe(false);
+  });
+
+  it('AC-4: a load error replaces the player with the instructions card', () => {
+    renderSession(task({ instructions: 'Step one', primaryVideoUrl: MP4 }));
+    expect(hasDirect()).toBe(true);
+    act(() => mockPlayers[mockPlayers.length - 1].emit('statusChange', { status: 'error', error: { message: '404' } }));
+    expect(hasDirect()).toBe(false);
+    expect(screen.getByText('Step one')).toBeTruthy();
+  });
+
+  it('AC-4: a non-error status keeps the player', () => {
+    renderSession(task({ instructions: 'Step one', primaryVideoUrl: MP4 }));
+    act(() => mockPlayers[mockPlayers.length - 1].emit('statusChange', { status: 'readyToPlay' }));
+    expect(hasDirect()).toBe(true);
+  });
+
+  it('AC-5: an unknown media kind with a direct primaryVideoUrl is still no media', () => {
+    renderSession(task({ instructions: 'Read', media: [{ kind: 'digital', url: null }], primaryVideoUrl: MP4 }));
+    expect(hasDirect()).toBe(false);
+    expect(screen.getByText('Read')).toBeTruthy();
+  });
+
+  it('AC-6: moving to the next task stops playback', () => {
+    const planData = {
+      programId: 'p', name: 'Plan', difficulty: 'medium',
+      tasks: [task({ primaryVideoUrl: MP4 }), task({ taskId: 't2', planTaskId: 'pt2', name: 'Two', primaryVideoUrl: null, instructions: 'Next' })],
+    };
+    render(<ActiveTrainingScreen route={{ params: { planData } }} navigation={{ goBack: jest.fn() }} />);
+    const first = mockPlayers[mockPlayers.length - 1];
+    fireEvent.press(screen.getByText('Skip'));
+    expect(first.pause).toHaveBeenCalled();
+    expect(hasDirect()).toBe(false);
+  });
+
+  it('AC-6: leaving the session stops playback', () => {
+    const { unmount } = renderSession(task({ primaryVideoUrl: MP4 }));
+    const first = mockPlayers[mockPlayers.length - 1];
+    unmount();
+    expect(first.pause).toHaveBeenCalled();
+  });
+
+  it('AC-7: the player is labelled "Task video: <task name>"', () => {
+    renderSession(task({ name: 'Toe Taps', primaryVideoUrl: MP4 }));
+    expect(screen.getByLabelText('Task video: Toe Taps')).toBeTruthy();
+  });
+
+  it('AC-8: the player container matches the YouTube one and uses only Colors', () => {
+    const Colors = require('../../../constants/Colors').default;
+    renderSession(task({ primaryVideoUrl: MP4 }));
+    const v = screen.getByTestId('direct-video');
+    const style = flatStyle(v);
+    expect(style.height).toBe(Dimensions.get('window').width * 0.5);
+    expect(style.width).toBe(Dimensions.get('window').width);
+    expect(style.backgroundColor).toBe(Colors.background);
   });
 });

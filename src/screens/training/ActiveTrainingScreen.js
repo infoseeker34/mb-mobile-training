@@ -17,6 +17,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import YoutubePlayer from 'react-native-youtube-iframe';
+import DirectVideoPlayer from '../../components/common/DirectVideoPlayer';
 import { useAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import apiClient from '../../services/api/apiClient';
 import planApi from '../../services/api/planApi';
@@ -67,6 +68,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   const [completedTasks, setCompletedTasks] = useState([]);
   const [skippedTasks, setSkippedTasks] = useState([]);
   const [videoKey, setVideoKey] = useState(0);
+  const [failedVideoKey, setFailedVideoKey] = useState(null);
   const [hasPlayed30sWarning, setHasPlayed30sWarning] = useState(false);
   const [lastBeepSecond, setLastBeepSecond] = useState(-1);
   const [sessionId, setSessionId] = useState(null);
@@ -228,14 +230,19 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     return (match && match[2].length === 11) ? match[2] : null;
   };
 
+  const isDirectVideoUrl = (url) => typeof url === 'string' && /^https:\/\/\S+$/i.test(url);
+
   // Media decision: media[0].kind when the server sends media, else primaryVideoUrl (older API).
-  // Only a playable YouTube video counts; any other or unknown kind is treated as no media.
-  const getPlayableVideoId = (task) => {
+  // Returns { kind: 'youtube', id } or { kind: 'direct', url }, or null (any other URL, http:,
+  // Vimeo or unknown kind counts as no media).
+  const getPlayableMedia = (task) => {
     const first = Array.isArray(task?.media) ? task.media[0] : null;
-    if (first) {
-      return first.kind === 'video' ? getYouTubeVideoId(first.url || task.primaryVideoUrl) : null;
-    }
-    return getYouTubeVideoId(task?.primaryVideoUrl);
+    if (first && first.kind !== 'video') return null;
+    const url = first ? (first.url || task.primaryVideoUrl) : task?.primaryVideoUrl;
+    const id = getYouTubeVideoId(url);
+    if (id) return { kind: 'youtube', id };
+    if (isDirectVideoUrl(url) && !/vimeo\.com/i.test(url)) return { kind: 'direct', url };
+    return null;
   };
 
   const asText = (value) => (Array.isArray(value) ? value.join(', ') : value);
@@ -629,7 +636,10 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   }
 
   // Active Task Screen
-  const videoId = getPlayableVideoId(currentTask);
+  const media = getPlayableMedia(currentTask);
+  const currentVideoKey = `video-${currentTaskIndex}-${videoKey}`;
+  const showDirect = media?.kind === 'direct' && failedVideoKey !== currentVideoKey;
+  const showYouTube = media?.kind === 'youtube';
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
@@ -669,13 +679,24 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
         </View>
 
         {/* Optimized Video Player, or the instructions card when there is nothing to play */}
-        {!videoId && renderInstructionsCard(currentTask)}
-        {videoId && (
+        {!showDirect && !showYouTube && renderInstructionsCard(currentTask)}
+        {showDirect && (
+          <View style={styles.videoContainer}>
+            <DirectVideoPlayer
+              key={currentVideoKey}
+              url={media.url}
+              label={`Task video: ${currentTask.name}`}
+              style={styles.directVideo}
+              onError={() => setFailedVideoKey(currentVideoKey)}
+            />
+          </View>
+        )}
+        {showYouTube && (
           <View style={styles.videoContainer}>
             <YoutubePlayer
-              key={`video-${currentTaskIndex}-${videoKey}`}
+              key={currentVideoKey}
               height={VIDEO_HEIGHT}
-              videoId={videoId}
+              videoId={media.id}
               play={false}
               onError={(error) => console.log('YouTube Player Error:', error)}
             />
@@ -801,6 +822,11 @@ const styles = StyleSheet.create({
   },
   videoContainer: {
     width: SCREEN_WIDTH,
+    backgroundColor: Colors.background,
+  },
+  directVideo: {
+    width: SCREEN_WIDTH,
+    height: VIDEO_HEIGHT,
     backgroundColor: Colors.background,
   },
   noteBanner: {
