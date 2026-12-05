@@ -645,7 +645,6 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
             <View 
               style={[
                 styles.progressFill, 
-                { backgroundColor: brandPrimary },
                 { width: `${((currentTaskIndex + 1) / tasks.length) * 100}%` }
               ]} 
             />

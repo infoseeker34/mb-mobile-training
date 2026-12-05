@@ -86,6 +86,15 @@ describe('ActiveTrainingScreen theme: task in progress', () => {
     expect(flat(track[0]).backgroundColor).toBe(Colors.border);
   });
 
+  it('AC-3/OQ-1: with an org colour the progress fill stays Firebox Orange (org colour is for buttons only)', async () => {
+    mockBrand = { primary: '#7B2FBE' };
+    await mount(planOf([task(), task({ planTaskId: 'pt2', taskId: 't2' })]));
+    const fills = screen.root.findAll((n) => typeof n.type === 'string' && flat(n).height === '100%');
+    expect(fills).toHaveLength(1);
+    expect(flat(fills[0]).backgroundColor).toBe(Colors.primary);
+    expect(up(screen.getByText('Finish'), 'backgroundColor')).toBe('#7B2FBE');
+  });
+
   it('AC-3: Skip is a secondary style; Finish is the only orange button, with Coal Black text and icon', async () => {
     await mount(planOf([task()]));
     expect(up(screen.getByText('Skip'), 'backgroundColor')).toBe(Colors.card);

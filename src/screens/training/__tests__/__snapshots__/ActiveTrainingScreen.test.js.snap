@@ -91,9 +91,6 @@ exports[`ActiveTrainingScreen: coach note, reps, game badge AC-4: with no note, 
                 "height": "100%",
               },
               {
-                "backgroundColor": "#E46617",
-              },
-              {
                 "width": "100%",
               },
             ]
