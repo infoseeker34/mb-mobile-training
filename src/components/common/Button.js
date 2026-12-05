@@ -8,6 +8,7 @@ import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import { labelFor } from '../../constants/Typography';
 import { useBrandColors } from '../../contexts/BrandThemeContext';
 
 const Button = ({
@@ -111,9 +112,7 @@ const styles = StyleSheet.create({
   },
   
   // Text
-  text: {
-    fontWeight: '600',
-  },
+  text: {},
   text_primary: {
     color: Colors.textInverse,
   },
@@ -127,13 +126,13 @@ const styles = StyleSheet.create({
     color: Colors.textTertiary,
   },
   text_sm: {
-    fontSize: Layout.fontSize.sm,
+    ...labelFor(Layout.fontSize.sm),
   },
   text_md: {
-    fontSize: Layout.fontSize.md,
+    ...labelFor(Layout.fontSize.md),
   },
   text_lg: {
-    fontSize: Layout.fontSize.lg,
+    ...labelFor(Layout.fontSize.lg),
   },
 });
 

@@ -22,6 +22,7 @@ import ComposeMessageScreen from '../screens/messages/ComposeMessageScreen';
 import InvitationsScreen from '../screens/messages/InvitationsScreen';
 import Colors from '../constants/Colors';
 import Layout from '../constants/Layout';
+import Typography, { labelFor } from '../constants/Typography';
 import { useBrandColors } from '../contexts/BrandThemeContext';
 
 const Tab = createBottomTabNavigator();
@@ -37,7 +38,7 @@ const useBrandedHeaderOptions = () => {
     },
     headerTintColor: Colors.textInverse,
     headerTitleStyle: {
-      fontWeight: 'bold',
+      ...Typography.display,
     },
   };
 };
@@ -177,7 +178,7 @@ const MainNavigator = () => {
         },
         headerTintColor: Colors.textInverse,
         headerTitleStyle: {
-          fontWeight: 'bold',
+          ...Typography.display,
         },
         headerTitleAlign: 'center',
         tabBarActiveTintColor: primary,
@@ -188,8 +189,7 @@ const MainNavigator = () => {
           paddingTop: 8,
         },
         tabBarLabelStyle: {
-          fontSize: Layout.fontSize.xs,
-          fontWeight: '600',
+          ...labelFor(Layout.fontSize.xs),
         },
       }}
     >
@@ -303,8 +303,7 @@ const tabBadgeStyles = StyleSheet.create({
   },
   badgeText: {
     color: 'white',
-    fontSize: 12,
-    fontWeight: 'bold',
+    ...labelFor(12),
   },
 });
 
@@ -328,7 +327,7 @@ const headerTitleStyles = StyleSheet.create({
   },
   text: {
     color: Colors.textInverse,
-    fontWeight: 'bold',
+    ...Typography.display,
     fontSize: Layout.fontSize.md,
   },
 });
