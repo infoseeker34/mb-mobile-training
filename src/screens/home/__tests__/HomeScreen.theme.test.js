@@ -61,9 +61,9 @@ describe('HomeScreen theme', () => {
     expect(level.color).toBe(Colors.station);
     expect(streak.color).toBe(Colors.primary);
     [level, streak].forEach((s) => expect(s.fontFamily).toBe(FONT_FAMILY.display));
-    expect(style('Current Level').fontFamily).toBe(FONT_FAMILY.label);
-    expect(style('Day Streak').fontFamily).toBe(FONT_FAMILY.label);
-    expect(up(screen.getByText('Current Level'), 'backgroundColor')).toBe(Colors.card);
+    expect(style('STATION · LEVEL').fontFamily).toBe(FONT_FAMILY.label);
+    expect(style('ON TRACK · DAY STREAK').fontFamily).toBe(FONT_FAMILY.label);
+    expect(up(screen.getByText('STATION · LEVEL'), 'backgroundColor')).toBe(Colors.card);
   });
 
   it('AC-14: a 4-digit stat number stays on one line and shrinks to fit rather than truncating', async () => {
@@ -83,16 +83,16 @@ describe('HomeScreen theme', () => {
 
   it('AC-7: the stats error shows only a colour change: Redline text on Coal Black, same words', async () => {
     await mount({ statsFail: true });
-    const s = style('Failed to load stats');
+    const s = style('Couldn\'t load your stats.');
     expect(s.color).toBe(Colors.error);
-    expect(up(screen.getByText('Failed to load stats').parent, 'backgroundColor')).toBe(Colors.background);
+    expect(up(screen.getByText('Couldn\'t load your stats.').parent, 'backgroundColor')).toBe(Colors.background);
   });
 
   it('AC-6: a teammate who has not trained: icon and overdue text are Steam Grey, all text still shows', async () => {
     const { UNSAFE_getAllByType } = await mount({
       incomplete: [{ assignmentId: 'A', userId: 'u1', userName: 'Uma', teamName: 'Hawks', programName: 'Speed', daysOverdue: 2 }],
     });
-    expect(style('2 days overdue').color).toBe(Colors.textSecondary);
+    expect(style('Due 2 days ago').color).toBe(Colors.textSecondary);
     expect(screen.getByText('Uma')).toBeTruthy();
     expect(screen.getByText('Speed')).toBeTruthy();
     const { Ionicons } = require('@expo/vector-icons');
@@ -104,9 +104,9 @@ describe('HomeScreen theme', () => {
     await mount({
       incomplete: [{ assignmentId: 'A', userId: 'u1', userName: 'Uma', teamName: 'Hawks', programName: 'Speed', daysOverdue: 0 }],
     });
-    expect(style('💪 Motivate Your Team').fontFamily).toBe(FONT_FAMILY.label);
+    expect(style('NOT DONE YET TODAY').fontFamily).toBe(FONT_FAMILY.label);
     expect(style('Welcome back,').fontFamily).toBe(FONT_FAMILY.body);
-    expect(style('Hasn\'t completed today\'s plan').fontFamily).toBe(FONT_FAMILY.body);
+    expect(style('Not done yet today').fontFamily).toBe(FONT_FAMILY.body);
     expect(style('Welcome back,')).not.toHaveProperty('fontWeight');
   });
 });
