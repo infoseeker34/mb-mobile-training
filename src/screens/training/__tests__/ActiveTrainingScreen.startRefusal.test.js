@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react-native';
 import ActiveTrainingScreen from '../ActiveTrainingScreen';
 import apiClient from '../../../services/api/apiClient';
 
+jest.mock('../../../contexts/BrandThemeContext', () => ({ useBrandColors: () => ({ primary: '#E46617' }) }));
 jest.mock('../../../services/api/apiClient', () => ({
   __esModule: true,
   default: { post: jest.fn() },

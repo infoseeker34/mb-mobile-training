@@ -21,7 +21,7 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
     style={
       {
         "alignItems": "center",
-        "backgroundColor": "#272826",
+        "backgroundColor": "#050505",
         "borderBottomColor": "#53514D",
         "borderBottomWidth": 1,
         "flexDirection": "row",
@@ -104,9 +104,10 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
         style={
           {
             "color": "#E4DCD5",
+            "fontFamily": "BigShouldersDisplay-Black",
             "fontSize": 18,
-            "fontWeight": "600",
             "textAlign": "center",
+            "textTransform": "uppercase",
           }
         }
       >
@@ -151,9 +152,10 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
             style={
               {
                 "color": "#E4DCD5",
+                "fontFamily": "BigShouldersDisplay-Black",
                 "fontSize": 24,
-                "fontWeight": "bold",
                 "marginBottom": 8,
+                "textTransform": "uppercase",
               }
             }
           >
@@ -169,24 +171,21 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
           >
             <View
               style={
-                [
-                  {
-                    "borderRadius": 8,
-                    "paddingHorizontal": 16,
-                    "paddingVertical": 4,
-                  },
-                  {
-                    "backgroundColor": "#E63B2E20",
-                  },
-                ]
+                {
+                  "backgroundColor": "#050505",
+                  "borderRadius": 8,
+                  "paddingHorizontal": 16,
+                  "paddingVertical": 4,
+                }
               }
             >
               <Text
                 style={
                   [
                     {
+                      "fontFamily": "BarlowCondensed-SemiBold",
                       "fontSize": 14,
-                      "fontWeight": "600",
+                      "letterSpacing": 0.84,
                       "textTransform": "capitalize",
                     },
                     {
@@ -201,7 +200,7 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
             <View
               style={
                 {
-                  "backgroundColor": "#E4661720",
+                  "backgroundColor": "#050505",
                   "borderRadius": 8,
                   "paddingHorizontal": 16,
                   "paddingVertical": 4,
@@ -212,8 +211,9 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
                 style={
                   {
                     "color": "#E46617",
+                    "fontFamily": "BarlowCondensed-SemiBold",
                     "fontSize": 14,
-                    "fontWeight": "600",
+                    "letterSpacing": 0.84,
                     "textTransform": "capitalize",
                   }
                 }
@@ -227,6 +227,7 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
           style={
             {
               "color": "#9F968E",
+              "fontFamily": "Barlow-Regular",
               "fontSize": 16,
               "lineHeight": 22,
               "marginBottom": 16,
@@ -276,12 +277,16 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
               
             </Text>
             <Text
+              adjustsFontSizeToFit={true}
+              minimumFontScale={0.5}
+              numberOfLines={1}
               style={
                 {
                   "color": "#E4DCD5",
+                  "fontFamily": "BigShouldersDisplay-Black",
                   "fontSize": 20,
-                  "fontWeight": "bold",
                   "marginTop": 4,
+                  "textTransform": "uppercase",
                 }
               }
             >
@@ -291,7 +296,9 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
               style={
                 {
                   "color": "#9F968E",
+                  "fontFamily": "BarlowCondensed-SemiBold",
                   "fontSize": 12,
+                  "letterSpacing": 0.72,
                   "marginTop": 2,
                 }
               }
@@ -337,12 +344,16 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
               
             </Text>
             <Text
+              adjustsFontSizeToFit={true}
+              minimumFontScale={0.5}
+              numberOfLines={1}
               style={
                 {
                   "color": "#E4DCD5",
+                  "fontFamily": "BigShouldersDisplay-Black",
                   "fontSize": 20,
-                  "fontWeight": "bold",
                   "marginTop": 4,
+                  "textTransform": "uppercase",
                 }
               }
             >
@@ -352,7 +363,9 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
               style={
                 {
                   "color": "#9F968E",
+                  "fontFamily": "BarlowCondensed-SemiBold",
                   "fontSize": 12,
+                  "letterSpacing": 0.72,
                   "marginTop": 2,
                 }
               }
@@ -382,7 +395,7 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
               style={
                 [
                   {
-                    "color": "#E63B2E",
+                    "color": "#E46617",
                     "fontSize": 20,
                   },
                   undefined,
@@ -398,12 +411,16 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
               
             </Text>
             <Text
+              adjustsFontSizeToFit={true}
+              minimumFontScale={0.5}
+              numberOfLines={1}
               style={
                 {
                   "color": "#E4DCD5",
+                  "fontFamily": "BigShouldersDisplay-Black",
                   "fontSize": 20,
-                  "fontWeight": "bold",
                   "marginTop": 4,
+                  "textTransform": "uppercase",
                 }
               }
             >
@@ -413,7 +430,9 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
               style={
                 {
                   "color": "#9F968E",
+                  "fontFamily": "BarlowCondensed-SemiBold",
                   "fontSize": 12,
+                  "letterSpacing": 0.72,
                   "marginTop": 2,
                 }
               }
@@ -434,8 +453,9 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
           style={
             {
               "color": "#E4DCD5",
+              "fontFamily": "BarlowCondensed-SemiBold",
               "fontSize": 20,
-              "fontWeight": "bold",
+              "letterSpacing": 1.2,
               "marginBottom": 16,
             }
           }
@@ -484,9 +504,10 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
               <Text
                 style={
                   {
-                    "color": "#ffffff",
+                    "color": "#050505",
+                    "fontFamily": "BigShouldersDisplay-Black",
                     "fontSize": 16,
-                    "fontWeight": "bold",
+                    "textTransform": "uppercase",
                   }
                 }
               >
@@ -504,8 +525,9 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
                 style={
                   {
                     "color": "#E4DCD5",
+                    "fontFamily": "BarlowCondensed-SemiBold",
                     "fontSize": 18,
-                    "fontWeight": "600",
+                    "letterSpacing": 1.08,
                     "marginBottom": 4,
                   }
                 }
@@ -516,6 +538,7 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
                 style={
                   {
                     "color": "#9F968E",
+                    "fontFamily": "Barlow-Regular",
                     "fontSize": 14,
                     "lineHeight": 18,
                   }
@@ -568,8 +591,9 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
                 style={
                   {
                     "color": "#9F968E",
+                    "fontFamily": "BarlowCondensed-SemiBold",
                     "fontSize": 14,
-                    "fontWeight": "500",
+                    "letterSpacing": 0.84,
                   }
                 }
               >
@@ -592,7 +616,7 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
                 style={
                   [
                     {
-                      "color": "#E63B2E",
+                      "color": "#E46617",
                       "fontSize": 16,
                     },
                     undefined,
@@ -611,8 +635,9 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
                 style={
                   {
                     "color": "#9F968E",
+                    "fontFamily": "BarlowCondensed-SemiBold",
                     "fontSize": 14,
-                    "fontWeight": "500",
+                    "letterSpacing": 0.84,
                   }
                 }
               >
@@ -652,7 +677,7 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
             style={
               {
                 "alignItems": "center",
-                "backgroundColor": "#E4661710",
+                "backgroundColor": "#050505",
                 "borderRadius": 8,
                 "flexDirection": "row",
                 "justifyContent": "center",
@@ -687,9 +712,10 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
             <Text
               style={
                 {
-                  "color": "#E46617",
+                  "color": "#E4DCD5",
+                  "fontFamily": "BarlowCondensed-SemiBold",
                   "fontSize": 14,
-                  "fontWeight": "600",
+                  "letterSpacing": 0.84,
                   "marginLeft": 6,
                 }
               }
@@ -779,8 +805,9 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
                   style={
                     {
                       "color": "#E4DCD5",
+                      "fontFamily": "BarlowCondensed-SemiBold",
                       "fontSize": 14,
-                      "fontWeight": "600",
+                      "letterSpacing": 0.84,
                     }
                   }
                 >
@@ -892,8 +919,9 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
                   style={
                     {
                       "color": "#E4DCD5",
+                      "fontFamily": "BarlowCondensed-SemiBold",
                       "fontSize": 14,
-                      "fontWeight": "600",
+                      "letterSpacing": 0.84,
                     }
                   }
                 >
@@ -966,9 +994,10 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
               <Text
                 style={
                   {
-                    "color": "#ffffff",
+                    "color": "#050505",
+                    "fontFamily": "BigShouldersDisplay-Black",
                     "fontSize": 16,
-                    "fontWeight": "bold",
+                    "textTransform": "uppercase",
                   }
                 }
               >
@@ -986,8 +1015,9 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
                 style={
                   {
                     "color": "#E4DCD5",
+                    "fontFamily": "BarlowCondensed-SemiBold",
                     "fontSize": 18,
-                    "fontWeight": "600",
+                    "letterSpacing": 1.08,
                     "marginBottom": 4,
                   }
                 }
@@ -1039,8 +1069,9 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
                 style={
                   {
                     "color": "#9F968E",
+                    "fontFamily": "BarlowCondensed-SemiBold",
                     "fontSize": 14,
-                    "fontWeight": "500",
+                    "letterSpacing": 0.84,
                   }
                 }
               >
@@ -1063,7 +1094,7 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
                 style={
                   [
                     {
-                      "color": "#E63B2E",
+                      "color": "#E46617",
                       "fontSize": 16,
                     },
                     undefined,
@@ -1082,8 +1113,9 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
                 style={
                   {
                     "color": "#9F968E",
+                    "fontFamily": "BarlowCondensed-SemiBold",
                     "fontSize": 14,
-                    "fontWeight": "500",
+                    "letterSpacing": 0.84,
                   }
                 }
               >
@@ -1106,7 +1138,7 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
   <View
     style={
       {
-        "backgroundColor": "#272826",
+        "backgroundColor": "#050505",
         "borderTopColor": "#53514D",
         "borderTopWidth": 1,
         "padding": 16,
@@ -1153,7 +1185,7 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
           {
             "alignItems": "center",
             "backgroundColor": "#272826",
-            "borderColor": "#E46617",
+            "borderColor": "#53514D",
             "borderRadius": 12,
             "borderWidth": 1.5,
             "elevation": 2,
@@ -1178,7 +1210,7 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
           style={
             [
               {
-                "color": "#E46617",
+                "color": "#E4DCD5",
                 "fontSize": 20,
               },
               undefined,
@@ -1196,9 +1228,10 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
         <Text
           style={
             {
-              "color": "#E46617",
+              "color": "#E4DCD5",
+              "fontFamily": "BarlowCondensed-SemiBold",
               "fontSize": 16,
-              "fontWeight": "600",
+              "letterSpacing": 0.96,
               "marginLeft": 6,
             }
           }
@@ -1261,7 +1294,7 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
           style={
             [
               {
-                "color": "#ffffff",
+                "color": "#050505",
                 "fontSize": 20,
               },
               {
@@ -1281,9 +1314,10 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
         <Text
           style={
             {
-              "color": "#ffffff",
+              "color": "#050505",
+              "fontFamily": "BarlowCondensed-SemiBold",
               "fontSize": 18,
-              "fontWeight": "bold",
+              "letterSpacing": 1.08,
             }
           }
         >
