@@ -67,3 +67,30 @@ describe('AC-P3-1: Colors.js has no legacy keys', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+// Role-key hygiene moved here from the scoped P3.1/P3.3/P3.5 scans: these keys still exist in Colors.js
+// (other screens may use them), but these screens must use the role keys instead.
+const FORBIDDEN_IN = [
+  { files: ['screens/training/TrainingScreen.js', 'components/AssignmentModal.js'], keys: ['lightGray', 'info', 'textTertiary', 'buttonSecondary'] },
+  { files: ['screens/calendar/CalendarScreen.js'], keys: ['lightGray', 'info', 'textTertiary', 'buttonSecondary', 'warning'] },
+  { files: ['screens/profile/ProfileScreen.js', 'components/OrgSwitcherModal.js', 'components/OrgBrandLogo.js'], keys: ['lightGray', 'info', 'textTertiary', 'buttonSecondary', 'textInverse', 'warning', 'buttonPrimary'] },
+  {
+    files: ['LoginScreen', 'SignUpScreen', 'VerifyEmailScreen', 'AccountTypeScreen', 'ConsentScreen', 'ProfileSetupScreen', 'AddAthleteScreen'].map((f) => `screens/auth/${f}.js`),
+    keys: ['info', 'textTertiary', 'textInverse', 'warning', 'buttonPrimary'],
+  },
+];
+const FILE_KEYS = FORBIDDEN_IN.flatMap(({ files, keys }) => files.map((f) => [f, keys]));
+
+describe('AC-P3-1: screens use role keys, not the old aliases', () => {
+  it.each(FILE_KEYS)('%s uses none of the aliases %j', (f, keys) => {
+    const src = stripComments(fs.readFileSync(path.join(SRC, f), 'utf8'));
+    expect(src).not.toMatch(new RegExp(`Colors\\.(${keys.join('|')})\\b`));
+  });
+
+  it.each(FORBIDDEN_IN.flatMap(({ files }) => files).filter((f) => f.startsWith('screens/auth/')))(
+    'AC-T8: %s has no alpha-suffixed colour (Colors.x + \'..\') and no fontWeight', (f) => {
+      const src = stripComments(fs.readFileSync(path.join(SRC, f), 'utf8'));
+      expect(src).not.toMatch(/Colors\.\w+ \+ '/);
+      expect(src).not.toMatch(/fontWeight/);
+    });
+});

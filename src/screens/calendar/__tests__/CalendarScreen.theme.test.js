@@ -1,6 +1,4 @@
 import React from 'react';
-import fs from 'fs';
-import path from 'path';
 import { StyleSheet } from 'react-native';
 import { render, screen, fireEvent, act } from '@testing-library/react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -154,14 +152,6 @@ describe('Calendar: dark theme (BR-S7 AC-1)', () => {
   it('AC-1: a done item keeps a Signal Green check', async () => {
     await mount();
     expect(iconNamed('checkmark-circle').props.color).toBe(Colors.success);
-  });
-
-  it('AC-1: no hard-coded colour literals or legacy colour keys in CalendarScreen', () => {
-    const LEGACY = /Colors\.(white|black|primaryLight|lightBackground|lightGray|streakFire|xpGradientStart|xpGradientEnd|gradientXP|info|textTertiary|buttonSecondary|warning)\b/;
-    const LITERAL = /#[0-9a-fA-F]{3,8}\b|rgba?\(|['"](white|black)['"]/;
-    const src = fs.readFileSync(path.join(__dirname, '../CalendarScreen.js'), 'utf8');
-    expect(src).not.toMatch(LITERAL);
-    expect(src).not.toMatch(LEGACY);
   });
 });
 

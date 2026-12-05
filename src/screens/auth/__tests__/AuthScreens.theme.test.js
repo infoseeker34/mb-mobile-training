@@ -1,6 +1,4 @@
 import React from 'react';
-import fs from 'fs';
-import path from 'path';
 import { StyleSheet, TouchableOpacity, TextInput, Alert } from 'react-native';
 import { render, screen, fireEvent, act } from '@testing-library/react-native';
 import Colors from '../../../constants/Colors';
@@ -275,17 +273,5 @@ describe('AC-1 / AC-4: consent, account type, onboarding', () => {
 describe('AC-6: system components', () => {
   it('AC-6: the app is always dark, so system alerts render in the dark style', () => {
     expect(require('../../../../app.json').expo.userInterfaceStyle).toBe('dark');
-  });
-});
-
-describe('AC-T8: no colour literals or legacy keys in the signed-out screens', () => {
-  const FILES = ['LoginScreen', 'SignUpScreen', 'VerifyEmailScreen', 'AccountTypeScreen', 'ConsentScreen', 'ProfileSetupScreen', 'AddAthleteScreen'];
-  const strip = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-  it.each(FILES)('AC-T8: %s has no colour literal, legacy key or alpha-suffixed colour', (f) => {
-    const src = strip(fs.readFileSync(path.join(__dirname, '..', f + '.js'), 'utf8'));
-    expect(src).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|['"](white|black)['"]/);
-    expect(src).not.toMatch(/Colors\.(white|black|primaryLight|lightBackground|streakFire|xpGradientStart|xpGradientEnd|gradientXP|info|textTertiary|textInverse|warning|buttonPrimary)\b/);
-    expect(src).not.toMatch(/Colors\.\w+ \+ '/);
-    expect(src).not.toMatch(/fontWeight/);
   });
 });
