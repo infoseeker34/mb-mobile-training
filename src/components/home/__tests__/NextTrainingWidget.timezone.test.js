@@ -51,7 +51,7 @@ describe('NextTrainingWidget on the coach\'s day (America/Chicago)', () => {
     await mount();
     expect(screen.getByText('TODAY')).toBeTruthy();
     expect(screen.getByText('Speed Ladder')).toBeTruthy();
-    expect(screen.queryByText('No Upcoming Training')).toBeNull();
+    expect(screen.queryByText('Nothing scheduled yet')).toBeNull();
   });
 
   it('AC-2: tapping the widget opens PlanDetails for a2 / p1', async () => {
@@ -64,25 +64,25 @@ describe('NextTrainingWidget on the coach\'s day (America/Chicago)', () => {
     });
   });
 
-  it('AC-3: two days ahead is UPCOMING "in 2 days" on Wednesday, Dec 2; one day ahead is tomorrow', async () => {
+  it('AC-3: two days ahead is UP NEXT "in 2 days" on Wednesday, Dec 2; one day ahead is tomorrow', async () => {
     assignmentApi.getUserAssignments.mockResolvedValue([{ ...A2, startDate: '2026-12-02T00:00:00.000Z' }]);
     await mount();
-    expect(screen.getByText('UPCOMING')).toBeTruthy();
+    expect(screen.getByText('UP NEXT')).toBeTruthy();
     expect(screen.getByText('Wednesday, Dec 2')).toBeTruthy();
     expect(screen.getByText('Your next training is in 2 days. Tap to view details.')).toBeTruthy();
   });
 
-  it('AC-3: one day ahead is UPCOMING and tomorrow', async () => {
+  it('AC-3: one day ahead is UP NEXT and tomorrow', async () => {
     assignmentApi.getUserAssignments.mockResolvedValue([{ ...A2, startDate: '2026-12-01T00:00:00.000Z' }]);
     await mount();
-    expect(screen.getByText('UPCOMING')).toBeTruthy();
+    expect(screen.getByText('UP NEXT')).toBeTruthy();
     expect(screen.queryByText('TODAY')).toBeNull();
     expect(screen.getByText('Your next training is tomorrow. Tap to view details.')).toBeTruthy();
   });
 
-  it('AC-4: a past day shows No Upcoming Training', async () => {
+  it('AC-4: a past day shows Nothing scheduled yet', async () => {
     assignmentApi.getUserAssignments.mockResolvedValue([{ ...A2, startDate: '2026-11-29T00:00:00.000Z' }]);
     await mount();
-    expect(screen.getByText('No Upcoming Training')).toBeTruthy();
+    expect(screen.getByText('Nothing scheduled yet')).toBeTruthy();
   });
 });

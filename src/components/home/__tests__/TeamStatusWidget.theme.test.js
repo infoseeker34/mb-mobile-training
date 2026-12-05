@@ -34,7 +34,7 @@ describe('TeamStatusWidget theme', () => {
     teamApi.getTeamMembers.mockRejectedValue(new Error('x'));
     render(<TeamStatusWidget teamId="t" teamName="Hawks" userId="me" />);
     await act(async () => {});
-    const err = flat(screen.getByText('Unable to load team data'));
+    const err = flat(screen.getByText("Couldn't load your team."));
     expect([Colors.text, Colors.error]).toContain(err.color);
     const retryText = flat(screen.getByText('Retry'));
     expect(up(screen.getByText('Retry'), 'backgroundColor')).toBe(Colors.primary);
@@ -69,7 +69,7 @@ describe('TeamStatusWidget theme', () => {
       expect(flat(n).fontFamily).toBe(FONT_FAMILY.display);
       expect(n.props.numberOfLines).toBe(1);
       expect(n.props.adjustsFontSizeToFit).toBe(true);
-      expect(flat(screen.getByText('Team Streak')).fontFamily).toBe(FONT_FAMILY.label);
+      expect(flat(screen.getByText('TEAM STEAM')).fontFamily).toBe(FONT_FAMILY.label);
     });
 
     it('AC-5: done marks are Signal Green; text pairs are readable', async () => {

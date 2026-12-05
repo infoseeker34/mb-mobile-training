@@ -64,7 +64,7 @@ describe('HomeScreen pull-to-refresh reloads the next-training widget', () => {
       .mockResolvedValueOnce([A1, A2]);
     render(<HomeScreen navigation={{ navigate: jest.fn() }} />);
     await act(async () => {});
-    expect(screen.getByText('No Upcoming Training')).toBeTruthy();
+    expect(screen.getByText('Nothing scheduled yet')).toBeTruthy();
     await act(async () => {
       await screen.UNSAFE_getByType(RefreshControl).props.onRefresh();
     });
