@@ -11,7 +11,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import Button from '../../components/common/Button';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
-import Typography, { labelFor } from '../../constants/Typography';
+import Typography from '../../constants/Typography';
 
 const LoginScreen = ({ navigation }) => {
   const { login, isLoading } = useAuth();

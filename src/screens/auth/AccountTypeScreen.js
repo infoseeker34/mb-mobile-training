@@ -16,7 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../../components/common/Button';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
-import Typography, { labelFor } from '../../constants/Typography';
+import Typography from '../../constants/Typography';
 
 const AccountTypeScreen = ({ onChoose }) => {
   const choose = (accountType) => {
