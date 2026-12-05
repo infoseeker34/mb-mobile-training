@@ -5,13 +5,15 @@
  */
 
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, Alert, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Alert, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
 import userApi from '../../services/api/userApi';
+import AuthTextInput from './AuthTextInput';
 import Button from '../../components/common/Button';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import Typography, { labelFor } from '../../constants/Typography';
 
 const ProfileSetupScreen = ({ accountType, termsAccepted, policyVersion }) => {
   const { user, checkAuthStatus } = useAuth();
@@ -123,12 +125,10 @@ const ProfileSetupScreen = ({ accountType, termsAccepted, policyVersion }) => {
             {/* Display Name */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Display Name *</Text>
-              <TextInput
-                style={styles.input}
+              <AuthTextInput
                 value={displayName}
                 onChangeText={setDisplayName}
                 placeholder="How you want to be known"
-                placeholderTextColor={Colors.textTertiary}
                 autoCapitalize="words"
               />
               <Text style={styles.hint}>This is how you'll appear to others</Text>
@@ -137,12 +137,10 @@ const ProfileSetupScreen = ({ accountType, termsAccepted, policyVersion }) => {
             {/* First Name */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>First Name *</Text>
-              <TextInput
-                style={styles.input}
+              <AuthTextInput
                 value={firstName}
                 onChangeText={setFirstName}
                 placeholder="John"
-                placeholderTextColor={Colors.textTertiary}
                 autoCapitalize="words"
               />
             </View>
@@ -150,12 +148,10 @@ const ProfileSetupScreen = ({ accountType, termsAccepted, policyVersion }) => {
             {/* Last Name */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Last Name *</Text>
-              <TextInput
-                style={styles.input}
+              <AuthTextInput
                 value={lastName}
                 onChangeText={setLastName}
                 placeholder="Doe"
-                placeholderTextColor={Colors.textTertiary}
                 autoCapitalize="words"
               />
             </View>
@@ -163,12 +159,10 @@ const ProfileSetupScreen = ({ accountType, termsAccepted, policyVersion }) => {
             {/* Date of Birth */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Date of Birth *</Text>
-              <TextInput
-                style={styles.input}
+              <AuthTextInput
                 value={dateOfBirth}
                 onChangeText={handleDateChange}
                 placeholder="MM/DD/YYYY"
-                placeholderTextColor={Colors.textTertiary}
                 keyboardType="number-pad"
                 maxLength={10}
               />
@@ -201,8 +195,7 @@ const ProfileSetupScreen = ({ accountType, termsAccepted, policyVersion }) => {
             {/* Phone Number */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Phone Number *</Text>
-              <TextInput
-                style={styles.input}
+              <AuthTextInput
                 value={phoneNumber}
                 onChangeText={(text) => {
                   // Format phone number as user types
@@ -212,7 +205,6 @@ const ProfileSetupScreen = ({ accountType, termsAccepted, policyVersion }) => {
                   }
                 }}
                 placeholder="5551234567"
-                placeholderTextColor={Colors.textTertiary}
                 keyboardType="phone-pad"
                 maxLength={10}
               />
@@ -253,12 +245,13 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.xl,
   },
   title: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xxxl,
-    fontWeight: 'bold',
     color: Colors.text,
     marginBottom: Layout.spacing.xs,
   },
   subtitle: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.textSecondary,
   },
@@ -269,26 +262,12 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.lg,
   },
   label: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.text,
     marginBottom: Layout.spacing.xs,
   },
-  input: {
-    height: Layout.buttonHeight.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Layout.borderRadius.md,
-    paddingHorizontal: Layout.spacing.md,
-    fontSize: Layout.fontSize.md,
-    color: Colors.text,
-    backgroundColor: Colors.background,
-  },
-  inputDisabled: {
-    backgroundColor: Colors.surface,
-    color: Colors.textSecondary,
-  },
   hint: {
+    ...Typography.body,
     fontSize: Layout.fontSize.xs,
     color: Colors.textSecondary,
     marginTop: Layout.spacing.xs,
@@ -317,20 +296,18 @@ const styles = StyleSheet.create({
     borderRadius: Layout.borderRadius.md,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.card,
   },
   genderButtonActive: {
     backgroundColor: Colors.primary,
     borderColor: Colors.primary,
   },
   genderButtonText: {
-    fontSize: Layout.fontSize.md,
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
-    fontWeight: '500',
   },
   genderButtonTextActive: {
-    color: '#FFFFFF',
-    fontWeight: '600',
+    color: Colors.onPrimary,
   },
 });
 

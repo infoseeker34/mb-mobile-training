@@ -11,7 +11,6 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  TextInput,
   StyleSheet,
   Alert,
   KeyboardAvoidingView,
@@ -23,9 +22,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
 import userApi from '../../services/api/userApi';
+import AuthTextInput from './AuthTextInput';
 import Button from '../../components/common/Button';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import Typography, { labelFor } from '../../constants/Typography';
 
 const AddAthleteScreen = () => {
   const { user, checkAuthStatus, skipAthleteOnboarding } = useAuth();
@@ -142,36 +143,30 @@ const AddAthleteScreen = () => {
             <View style={styles.form}>
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>First Name *</Text>
-                <TextInput
-                  style={styles.input}
+                <AuthTextInput
                   value={firstName}
                   onChangeText={setFirstName}
                   placeholder="Athlete's first name"
-                  placeholderTextColor={Colors.textTertiary}
                   autoCapitalize="words"
                 />
               </View>
 
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Last Name *</Text>
-                <TextInput
-                  style={styles.input}
+                <AuthTextInput
                   value={lastName}
                   onChangeText={setLastName}
                   placeholder="Athlete's last name"
-                  placeholderTextColor={Colors.textTertiary}
                   autoCapitalize="words"
                 />
               </View>
 
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Date of Birth *</Text>
-                <TextInput
-                  style={styles.input}
+                <AuthTextInput
                   value={dateOfBirth}
                   onChangeText={handleDateChange}
                   placeholder="MM/DD/YYYY"
-                  placeholderTextColor={Colors.textTertiary}
                   keyboardType="number-pad"
                   maxLength={10}
                 />
@@ -179,12 +174,10 @@ const AddAthleteScreen = () => {
 
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Sport</Text>
-                <TextInput
-                  style={styles.input}
+                <AuthTextInput
                   value={sport}
                   onChangeText={setSport}
                   placeholder="Soccer, basketball, etc. (optional)"
-                  placeholderTextColor={Colors.textTertiary}
                 />
               </View>
 
@@ -195,7 +188,7 @@ const AddAthleteScreen = () => {
               >
                 <View style={[styles.checkbox, coachingConsent && styles.checkboxChecked]}>
                   {coachingConsent && (
-                    <Ionicons name="checkmark" size={16} color={Colors.textInverse} />
+                    <Ionicons name="checkmark" size={16} color={Colors.onPrimary} />
                   )}
                 </View>
                 <Text style={styles.checkboxLabel}>
@@ -244,12 +237,13 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.lg,
   },
   title: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xxxl,
-    fontWeight: 'bold',
     color: Colors.text,
     marginBottom: Layout.spacing.xs,
   },
   subtitle: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.textSecondary,
   },
@@ -270,11 +264,11 @@ const styles = StyleSheet.create({
     marginLeft: Layout.spacing.sm,
   },
   athleteCardName: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
   },
   athleteCardSport: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
   },
@@ -285,20 +279,9 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.lg,
   },
   label: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.text,
     marginBottom: Layout.spacing.xs,
-  },
-  input: {
-    height: Layout.buttonHeight.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Layout.borderRadius.md,
-    paddingHorizontal: Layout.spacing.md,
-    fontSize: Layout.fontSize.md,
-    color: Colors.text,
-    backgroundColor: Colors.background,
   },
   checkboxRow: {
     flexDirection: 'row',
@@ -321,6 +304,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.primary,
   },
   checkboxLabel: {
+    ...Typography.body,
     flex: 1,
     fontSize: Layout.fontSize.sm,
     color: Colors.text,

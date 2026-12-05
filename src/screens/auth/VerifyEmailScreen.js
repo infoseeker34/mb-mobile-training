@@ -7,11 +7,13 @@
  */
 
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AuthTextInput from './AuthTextInput';
 import Button from '../../components/common/Button';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import Typography, { labelFor } from '../../constants/Typography';
 import { useAuth } from '../../contexts/AuthContext';
 import { confirmSignUp, resendConfirmationCode, describeCognitoError } from '../../services/auth/cognitoAuth';
 
@@ -84,12 +86,10 @@ const VerifyEmailScreen = ({ route, navigation }) => {
           <View style={styles.form}>
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Verification Code *</Text>
-              <TextInput
-                style={styles.input}
+              <AuthTextInput
                 value={code}
                 onChangeText={setCode}
                 placeholder="123456"
-                placeholderTextColor={Colors.textTertiary}
                 keyboardType="number-pad"
                 maxLength={6}
               />
@@ -130,32 +130,39 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.xl,
   },
   title: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xxxl,
-    fontWeight: 'bold',
     color: Colors.text,
     marginBottom: Layout.spacing.xs,
   },
   subtitle: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.textSecondary,
   },
   errorBox: {
-    backgroundColor: Colors.error + '15',
+    backgroundColor: Colors.card,
+    borderLeftWidth: 4,
+    borderLeftColor: Colors.error,
     borderRadius: Layout.borderRadius.md,
     padding: Layout.spacing.md,
     marginBottom: Layout.spacing.lg,
   },
   errorText: {
-    color: Colors.error,
+    ...Typography.body,
+    color: Colors.text,
     fontSize: Layout.fontSize.sm,
   },
   infoBox: {
-    backgroundColor: Colors.success + '15',
+    backgroundColor: Colors.card,
+    borderLeftWidth: 4,
+    borderLeftColor: Colors.success,
     borderRadius: Layout.borderRadius.md,
     padding: Layout.spacing.md,
     marginBottom: Layout.spacing.lg,
   },
   infoText: {
+    ...Typography.body,
     color: Colors.success,
     fontSize: Layout.fontSize.sm,
   },
@@ -166,20 +173,9 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.lg,
   },
   label: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.text,
     marginBottom: Layout.spacing.xs,
-  },
-  input: {
-    height: Layout.buttonHeight.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Layout.borderRadius.md,
-    paddingHorizontal: Layout.spacing.md,
-    fontSize: Layout.fontSize.md,
-    color: Colors.text,
-    backgroundColor: Colors.background,
   },
   buttonContainer: {
     paddingTop: Layout.spacing.lg,

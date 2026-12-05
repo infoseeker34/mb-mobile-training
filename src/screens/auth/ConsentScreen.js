@@ -19,6 +19,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Button from '../../components/common/Button';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import Typography, { labelFor } from '../../constants/Typography';
 import { POLICY_VERSION } from '../../constants/Config';
 
 const ConsentScreen = ({ onAccept }) => {
@@ -59,7 +60,7 @@ const ConsentScreen = ({ onAccept }) => {
           activeOpacity={0.7}
         >
           <View style={[styles.checkbox, agreed && styles.checkboxChecked]}>
-            {agreed && <Ionicons name="checkmark" size={16} color={Colors.textInverse} />}
+            {agreed && <Ionicons name="checkmark" size={16} color={Colors.onPrimary} />}
           </View>
           <Text style={styles.checkboxLabel}>
             I have read and agree to the Terms of Service and Privacy Policy
@@ -87,8 +88,8 @@ const styles = StyleSheet.create({
     padding: Layout.spacing.xl,
   },
   title: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xxxl,
-    fontWeight: 'bold',
     color: Colors.text,
     marginBottom: Layout.spacing.lg,
   },
@@ -99,13 +100,13 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.lg,
   },
   policyHeading: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
     marginTop: Layout.spacing.sm,
     marginBottom: Layout.spacing.xs,
   },
   policyText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
     lineHeight: 20,
@@ -131,6 +132,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.primary,
   },
   checkboxLabel: {
+    ...Typography.body,
     flex: 1,
     fontSize: Layout.fontSize.sm,
     color: Colors.text,
