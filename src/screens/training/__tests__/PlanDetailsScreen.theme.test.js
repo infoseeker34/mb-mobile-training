@@ -27,8 +27,8 @@ const plan = {
   tasks: [{ taskId: 't1', name: 'Form Shooting', description: 'Close-range', timeTarget: 10, xpPerMinute: 8,
     primaryVideoUrl: 'https://example.com/a.mp4', instructions: 'Keep your elbow in.', game: { name: 'Target Practice' } }],
 };
-// 33 before P4.5; the 3 Ionicon mocks that render as Text (task and plan trophy, start play) became SVG glyphs.
-const BASELINE_TEXTS = 30;
+// 33 before P4.5; the 2 Ionicon mocks that render as Text (plan-stat trophy, start play) became SVG glyphs.
+const BASELINE_TEXTS = 31;
 const BASELINE_BUTTONS = 5;
 const unassigned = { isAssigned: false, assignment: null, assignmentType: null };
 

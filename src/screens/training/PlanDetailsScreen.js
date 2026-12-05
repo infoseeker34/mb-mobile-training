@@ -267,7 +267,7 @@ const PlanDetailsScreen = ({ route, navigation }) => {
             <Text style={styles.taskMetaText}>{task.timeTarget} min</Text>
           </View>
           <View style={styles.taskMetaItem}>
-            <Glyph name="steam" size={16} color={Colors.primary} />
+            <Ionicons name="trophy-outline" size={16} color={Colors.primary} />
             <Text style={styles.taskMetaText}>{totalXp} steam</Text>
           </View>
           {!!task.reps && (

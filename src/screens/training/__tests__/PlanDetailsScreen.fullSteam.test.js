@@ -141,7 +141,7 @@ describe('Plan details: HomeWork (BR-S11)', () => {
   it('AC-20: the label keeps its existing icon and no glyph was added next to it', async () => {
     await mount(plan(), team('Tigers'));
     await screen.findByText('HomeWork · Tigers');
-    expect(glyphs().map((g) => g.name).sort()).toEqual(['full-ahead', 'steam', 'steam']);
+    expect(glyphs().map((g) => g.name).sort()).toEqual(['full-ahead', 'steam']);
   });
 });
 
@@ -210,10 +210,9 @@ describe('Plan details: FULL STEAM AHEAD (BR-S13)', () => {
 });
 
 describe('Plan details: glyphs (BR-S14)', () => {
-  it('AC-19: the plan stat, each task and the start button use the steam and full-ahead glyphs', async () => {
+  it('AC-19: the plan stat and the start button use the steam and full-ahead glyphs; the per-task icon is untouched (not in the table)', async () => {
     await mount();
-    expect(glyphs().map((g) => g.name).sort()).toEqual(['full-ahead', 'steam', 'steam']);
-    expect(screen.queryByTestId('icon-trophy-outline')).toBeNull();
+    expect(glyphs().map((g) => g.name).sort()).toEqual(['full-ahead', 'steam']);
   });
 
   it('AC-19: steam glyphs are Firebox Orange; the start glyph is Coal Black (the button text colour)', async () => {
@@ -237,7 +236,7 @@ describe('Plan details: glyphs (BR-S14)', () => {
   it('AC-19: contrast, each glyph against its real background is at least 3:1', async () => {
     await mount();
     const stat = screen.UNSAFE_getAllByType(Glyph).filter((g) => g.props.name === 'steam');
-    // real backgrounds: nearest ancestor with a backgroundColor
+    expect(stat).toHaveLength(1);
     stat.forEach((g) => {
       const bg = up(g, 'backgroundColor');
       expect(bg).toBe(Colors.card); // Iron

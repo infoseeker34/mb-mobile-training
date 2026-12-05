@@ -668,89 +668,27 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
                 }
               }
             >
-              <RNSVGSvgView
-                accessibilityElementsHidden={true}
-                align="xMidYMid"
-                bbHeight={16}
-                bbWidth={16}
-                fill="none"
-                focusable={false}
-                height={16}
-                importantForAccessibility="no-hide-descendants"
-                meetOrSlice={0}
-                minX={0}
-                minY={0}
-                stroke="#E46617"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={3.5}
+              <Text
+                allowFontScaling={false}
+                selectable={false}
                 style={
                   [
                     {
-                      "backgroundColor": "transparent",
-                      "borderWidth": 0,
+                      "color": "#E46617",
+                      "fontSize": 16,
                     },
+                    undefined,
                     {
-                      "flex": 0,
-                      "height": 16,
-                      "width": 16,
+                      "fontFamily": "ionicons",
+                      "fontStyle": "normal",
+                      "fontWeight": "normal",
                     },
+                    {},
                   ]
                 }
-                vbHeight={48}
-                vbWidth={48}
-                width={16}
               >
-                <RNSVGGroup
-                  fill={null}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                      "strokeLinecap",
-                      "strokeLinejoin",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4293158423,
-                      "type": 0,
-                    }
-                  }
-                  strokeLinecap={1}
-                  strokeLinejoin={1}
-                  strokeWidth={3.5}
-                >
-                  <RNSVGPath
-                    d="M12 36 a7 7 0 0 1 2 -13.5 a9 9 0 0 1 17 -3 a7 7 0 0 1 5 13.5 a6 6 0 0 1 -6 3 Z"
-                    fill={
-                      {
-                        "payload": 4278190080,
-                        "type": 0,
-                      }
-                    }
-                  />
-                  <RNSVGPath
-                    d="M8 43 H22"
-                    fill={
-                      {
-                        "payload": 4278190080,
-                        "type": 0,
-                      }
-                    }
-                  />
-                  <RNSVGPath
-                    d="M28 43 H40"
-                    fill={
-                      {
-                        "payload": 4278190080,
-                        "type": 0,
-                      }
-                    }
-                  />
-                </RNSVGGroup>
-              </RNSVGSvgView>
+                
+              </Text>
               <Text
                 style={
                   {
@@ -1208,89 +1146,27 @@ exports[`AC-3: a plan with no phases renders exactly as before (legacy snapshot)
                 }
               }
             >
-              <RNSVGSvgView
-                accessibilityElementsHidden={true}
-                align="xMidYMid"
-                bbHeight={16}
-                bbWidth={16}
-                fill="none"
-                focusable={false}
-                height={16}
-                importantForAccessibility="no-hide-descendants"
-                meetOrSlice={0}
-                minX={0}
-                minY={0}
-                stroke="#E46617"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={3.5}
+              <Text
+                allowFontScaling={false}
+                selectable={false}
                 style={
                   [
                     {
-                      "backgroundColor": "transparent",
-                      "borderWidth": 0,
+                      "color": "#E46617",
+                      "fontSize": 16,
                     },
+                    undefined,
                     {
-                      "flex": 0,
-                      "height": 16,
-                      "width": 16,
+                      "fontFamily": "ionicons",
+                      "fontStyle": "normal",
+                      "fontWeight": "normal",
                     },
+                    {},
                   ]
                 }
-                vbHeight={48}
-                vbWidth={48}
-                width={16}
               >
-                <RNSVGGroup
-                  fill={null}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                      "strokeLinecap",
-                      "strokeLinejoin",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4293158423,
-                      "type": 0,
-                    }
-                  }
-                  strokeLinecap={1}
-                  strokeLinejoin={1}
-                  strokeWidth={3.5}
-                >
-                  <RNSVGPath
-                    d="M12 36 a7 7 0 0 1 2 -13.5 a9 9 0 0 1 17 -3 a7 7 0 0 1 5 13.5 a6 6 0 0 1 -6 3 Z"
-                    fill={
-                      {
-                        "payload": 4278190080,
-                        "type": 0,
-                      }
-                    }
-                  />
-                  <RNSVGPath
-                    d="M8 43 H22"
-                    fill={
-                      {
-                        "payload": 4278190080,
-                        "type": 0,
-                      }
-                    }
-                  />
-                  <RNSVGPath
-                    d="M28 43 H40"
-                    fill={
-                      {
-                        "payload": 4278190080,
-                        "type": 0,
-                      }
-                    }
-                  />
-                </RNSVGGroup>
-              </RNSVGSvgView>
+                
+              </Text>
               <Text
                 style={
                   {
