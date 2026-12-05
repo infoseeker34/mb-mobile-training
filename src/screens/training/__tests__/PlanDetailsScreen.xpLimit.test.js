@@ -16,7 +16,7 @@ jest.mock('../../../contexts/AuthContext', () => ({
   useAuth: () => ({ user: null }),
 }));
 
-const LINE = 'XP counts for the first 60 minutes of each session.';
+const LINE = 'Steam counts for the first 60 minutes of each session.';
 const basePlan = {
   programId: 'plan-1',
   name: 'Plan',
@@ -54,9 +54,9 @@ describe('PlanDetailsScreen 60-minute XP limit line', () => {
 
   it('AC-11: a capped plan shows the server XP on items and plan, and the line', async () => {
     await renderPlan(cappedPlan, 'Endurance Block');
-    expect(screen.getByText('240 XP')).toBeOnTheScreen();
-    expect(screen.getByText('200 XP')).toBeOnTheScreen();
-    expect(screen.getByText('40 XP')).toBeOnTheScreen();
+    expect(screen.getByText('240 steam')).toBeOnTheScreen();
+    expect(screen.getByText('200 steam')).toBeOnTheScreen();
+    expect(screen.getByText('40 steam')).toBeOnTheScreen();
     expect(screen.getByText('480')).toBeOnTheScreen();
     expect(screen.getByText(LINE)).toBeOnTheScreen();
   });

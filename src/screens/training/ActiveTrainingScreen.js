@@ -20,6 +20,7 @@ import YoutubePlayer from 'react-native-youtube-iframe';
 import { useAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import apiClient from '../../services/api/apiClient';
 import planApi from '../../services/api/planApi';
+import Glyph from '../../components/common/Glyph';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
 import Typography, { labelFor } from '../../constants/Typography';
@@ -32,11 +33,11 @@ const VIDEO_HEIGHT = SCREEN_WIDTH * 0.5; // Optimized for space usage
 const START_FAILURE_COPY = {
   assignment: {
     title: 'This assignment is no longer available',
-    message: "Your coach may have cancelled it. Training now won't earn XP.",
+    message: "Your coach may have cancelled it. Training now won't earn steam.",
   },
   plan: {
     title: 'This plan is no longer available',
-    message: "Training now won't earn XP.",
+    message: "Training now won't earn steam.",
   },
   rateLimited: {
     title: null,
@@ -591,8 +592,8 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
       <SafeAreaView style={styles.container} edges={['bottom']}>
         <ScrollView style={styles.summaryContainer}>
           <View style={styles.summaryHeader}>
-            <Ionicons name="trophy" size={80} color={Colors.primary} />
-            <Text style={styles.summaryTitle}>Workout Complete! 🎉</Text>
+            <Glyph name="steam" size={80} color={Colors.primary} />
+            <Text style={styles.summaryTitle}>Session done.</Text>
             <Text style={styles.planName}>{planData?.name || 'Training Session'}</Text>
           </View>
 
@@ -603,8 +604,8 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
             </View>
             
             <View style={styles.statCard}>
-              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{stats.totalXp}</Text>
-              <Text style={styles.statLabel}>XP Earned</Text>
+              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>+{stats.totalXp}</Text>
+              <Text style={styles.statLabel}>STEAM EARNED</Text>
             </View>
           </View>
 
@@ -706,7 +707,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
               </Text>
               {!timerActive && (
                 <Text style={styles.timerHint} accessibilityRole="text">
-                  Start the timer to earn XP for this task.
+                  Start the timer to earn steam for this task.
                 </Text>
               )}
             </View>
@@ -958,7 +959,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.surface,
     paddingVertical: Layout.spacing.xl,
-    paddingHorizontal: Layout.spacing.lg,
+    // md, not lg: "+9999" (91.2 px at 36 px) must fit at 320 pt
+    paddingHorizontal: Layout.spacing.md,
     borderRadius: Layout.borderRadius.lg,
     alignItems: 'center',
   },

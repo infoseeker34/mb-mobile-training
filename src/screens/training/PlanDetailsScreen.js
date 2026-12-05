@@ -19,6 +19,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import Glyph from '../../components/common/Glyph';
 import YoutubePlayer from 'react-native-youtube-iframe';
 import { useAuth } from '../../contexts/AuthContext';
 import planApi from '../../services/api/planApi';
@@ -267,7 +268,7 @@ const PlanDetailsScreen = ({ route, navigation }) => {
           </View>
           <View style={styles.taskMetaItem}>
             <Ionicons name="trophy-outline" size={16} color={Colors.primary} />
-            <Text style={styles.taskMetaText}>{totalXp} XP</Text>
+            <Text style={styles.taskMetaText}>{totalXp} steam</Text>
           </View>
           {!!task.reps && (
             <View style={styles.taskMetaItem}>
@@ -393,13 +394,13 @@ const PlanDetailsScreen = ({ route, navigation }) => {
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
-              <Ionicons name="trophy-outline" size={20} color={Colors.primary} />
+              <Glyph name="steam" size={20} color={Colors.primary} />
               <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{planTotalXp}</Text>
-              <Text style={styles.statLabel}>XP</Text>
+              <Text style={styles.statLabel}>STEAM</Text>
             </View>
           </View>
           {planData.estimatedDuration > 60 && (
-            <Text style={styles.xpLimitNote}>XP counts for the first 60 minutes of each session.</Text>
+            <Text style={styles.xpLimitNote}>Steam counts for the first 60 minutes of each session.</Text>
           )}
         </View>
 
@@ -425,14 +426,16 @@ const PlanDetailsScreen = ({ route, navigation }) => {
           // Team assignment: Only Start Training button
           <View style={styles.footerButtons}>
             <TouchableOpacity 
+              accessibilityRole="button"
+              accessibilityLabel="Full steam ahead"
               style={[styles.actionButton, styles.primaryButton, { backgroundColor: brandPrimary }]}
               onPress={() => navigation.navigate('ActiveTraining', { 
                 planData: sessionPlanData, 
                 assignmentId: currentAssignment?.assignmentId 
               })}
             >
-              <Ionicons name="play" size={20} color={Colors.onPrimary} style={{ marginRight: 8 }} />
-              <Text style={styles.actionButtonText}>Start Training</Text>
+              <Glyph name="full-ahead" size={20} color={Colors.onPrimary} />
+              <Text style={styles.actionButtonText}>FULL STEAM AHEAD</Text>
             </TouchableOpacity>
           </View>
         ) : assignmentType === 'personal' ? (
@@ -448,14 +451,16 @@ const PlanDetailsScreen = ({ route, navigation }) => {
               </TouchableOpacity>
             )}
             <TouchableOpacity 
+              accessibilityRole="button"
+              accessibilityLabel="Full steam ahead"
               style={[styles.actionButton, styles.primaryButton, canEditPersonalAssignment ? { flex: 2 } : { flex: 1 }, { backgroundColor: brandPrimary }]}
               onPress={() => navigation.navigate('ActiveTraining', { 
                 planData: sessionPlanData, 
                 assignmentId: currentAssignment?.assignmentId 
               })}
             >
-              <Ionicons name="play" size={20} color={Colors.onPrimary} style={{ marginRight: 8 }} />
-              <Text style={styles.actionButtonText}>Start Training</Text>
+              <Glyph name="full-ahead" size={20} color={Colors.onPrimary} />
+              <Text style={styles.actionButtonText}>FULL STEAM AHEAD</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -469,11 +474,13 @@ const PlanDetailsScreen = ({ route, navigation }) => {
               <Text style={styles.secondaryButtonText}>Add</Text>
             </TouchableOpacity>
             <TouchableOpacity 
+              accessibilityRole="button"
+              accessibilityLabel="Full steam ahead"
               style={[styles.actionButton, styles.primaryButton, { flex: 2 }, { backgroundColor: brandPrimary }]}
               onPress={() => navigation.navigate('ActiveTraining', { planData: sessionPlanData, assignmentId: null })}
             >
-              <Ionicons name="play" size={20} color={Colors.onPrimary} style={{ marginRight: 8 }} />
-              <Text style={styles.actionButtonText}>Start Training</Text>
+              <Glyph name="full-ahead" size={20} color={Colors.onPrimary} />
+              <Text style={styles.actionButtonText}>FULL STEAM AHEAD</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -486,8 +493,8 @@ const PlanDetailsScreen = ({ route, navigation }) => {
               color={Colors.textSecondary} 
             />
             <Text style={styles.assignmentInfoText}>
-              {assignmentType === 'team' ? 'Team Assignment' : 'Personal Assignment'}
-              {currentAssignment?.teamName && ` • ${currentAssignment.teamName}`}
+              {assignmentType === 'team' ? 'HomeWork' : 'My plan'}
+              {currentAssignment?.teamName && `\u00A0· ${currentAssignment.teamName}`}
             </Text>
           </View>
         )}
@@ -824,8 +831,10 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   actionButtonText: {
-    ...labelFor(Layout.fontSize.lg),
+    ...Typography.display,
+    fontSize: Layout.fontSize.lg,
     color: Colors.onPrimary,
+    marginLeft: 8,
   },
   secondaryButtonText: {
     ...labelFor(Layout.fontSize.md),

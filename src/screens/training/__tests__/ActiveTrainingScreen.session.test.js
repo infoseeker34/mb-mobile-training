@@ -231,7 +231,7 @@ describe('AC-T2: each plan item ends exactly once (auto-finish racing a tap)', (
     await flush();
     train(60, 'Finish');
     await flush();
-    expect(screen.getByText('33')).toBeTruthy(); // 22 + 11
+    expect(screen.getByText('+33')).toBeTruthy(); // 22 + 11
     expect(screen.getByText('2')).toBeTruthy(); // Tasks Completed, not 3
   });
 });
@@ -245,12 +245,12 @@ describe('AC-1: the completion screen shows the server XP', () => {
     tick(120);
     await flush();
     // 2 min x 10 = 20, plus the 10% time bonus = 22
-    expect(screen.getByText('22')).toBeTruthy();
+    expect(screen.getByText('+22')).toBeTruthy();
     await act(async () => {
       pending.resolve({ data: { status: 'success', data: { session: { sessionId: 's1', totalXP: 999 }, xpCalculation: { totalXP: 999 } } } });
     });
-    expect(screen.getByText('999')).toBeTruthy();
-    expect(screen.queryByText('22')).toBeNull();
+    expect(screen.getByText('+999')).toBeTruthy();
+    expect(screen.queryByText('+22')).toBeNull();
   });
 
   it('AC-1: the server value 0 is shown as 0, not replaced by the estimate', async () => {
@@ -259,8 +259,8 @@ describe('AC-1: the completion screen shows the server XP', () => {
     play();
     tick(120);
     await flush();
-    expect(screen.queryByText('22')).toBeNull();
-    expect(screen.getAllByText('0').length).toBeGreaterThan(0);
+    expect(screen.queryByText('+22')).toBeNull();
+    expect(screen.getAllByText('+0').length).toBeGreaterThan(0);
   });
 
   it('AC-T3: a response without totalXP (API before P3b) keeps the local estimate', async () => {
@@ -269,7 +269,7 @@ describe('AC-1: the completion screen shows the server XP', () => {
     play();
     tick(120);
     await flush();
-    expect(screen.getByText('22')).toBeTruthy();
+    expect(screen.getByText('+22')).toBeTruthy();
   });
 
   it('AC-T3: a failed complete call keeps the estimate and does not crash', async () => {
@@ -278,8 +278,8 @@ describe('AC-1: the completion screen shows the server XP', () => {
     play();
     tick(120);
     await flush();
-    expect(screen.getByText('Workout Complete! 🎉')).toBeTruthy();
-    expect(screen.getByText('22')).toBeTruthy();
+    expect(screen.getByText('Session done.')).toBeTruthy();
+    expect(screen.getByText('+22')).toBeTruthy();
   });
 });
 
@@ -320,10 +320,10 @@ describe('AC-2: XP shown equals XP awarded (contract with the capped server resp
     tick(30 * 60);
     await flush();
     expect(completeBody().performanceData.map((p) => p.timeSpent)).toEqual([45, 30]);
-    const shown = screen.getByText('528');
+    const shown = screen.getByText('+528');
     expect(shown).toBeTruthy();
     await act(async () => { pending.resolve({ data: cappedResponse }); });
-    expect(screen.getByText('528')).toBeTruthy();
+    expect(screen.getByText('+528')).toBeTruthy();
     expect(screen.queryByText('600')).toBeNull();
     expect(screen.queryByText('660')).toBeNull();
   }, 60000);
@@ -389,7 +389,7 @@ describe('AC-3..AC-8: the session keeps the content it loaded at start', () => {
     tick(120);
     await flush();
     expect(apiClient.post).toHaveBeenCalledWith('/api/gamification/sessions/s-old/complete', expect.anything());
-    expect(screen.getByText('77')).toBeTruthy();
+    expect(screen.getByText('+77')).toBeTruthy();
     expect(screen.queryByText('110')).toBeNull();
   });
 
@@ -398,7 +398,7 @@ describe('AC-3..AC-8: the session keeps the content it loaded at start', () => {
     await mount(makePlan([item({ timeTarget: 1 })]));
     train(30, 'Finish');
     await flush();
-    expect(screen.getByText('528')).toBeTruthy();
+    expect(screen.getByText('+528')).toBeTruthy();
     expect(console.error).not.toHaveBeenCalled();
   });
 
@@ -408,8 +408,8 @@ describe('AC-3..AC-8: the session keeps the content it loaded at start', () => {
     play();
     tick(120);
     await flush();
-    expect(screen.getByText('Workout Complete! 🎉')).toBeTruthy();
-    expect(screen.getByText('22')).toBeTruthy();
+    expect(screen.getByText('Session done.')).toBeTruthy();
+    expect(screen.getByText('+22')).toBeTruthy();
   });
 });
 

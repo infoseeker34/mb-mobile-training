@@ -5,6 +5,7 @@ import ActiveTrainingScreen from '../ActiveTrainingScreen';
 import apiClient from '../../../services/api/apiClient';
 import planApi from '../../../services/api/planApi';
 import Colors from '../../../constants/Colors';
+import Glyph from '../../../components/common/Glyph';
 import { FONT_FAMILY } from '../../../constants/Typography';
 import { contrastRatio } from '../../../services/utils/contrast';
 
@@ -155,28 +156,28 @@ describe('ActiveTrainingScreen theme: task in progress', () => {
 });
 
 describe('ActiveTrainingScreen theme: summary', () => {
-  it('AC-4: earned XP is Display Firebox Orange, tasks completed is Steam White, trophy is orange', async () => {
+  it('AC-4: earned XP is Display Firebox Orange, tasks completed is Steam White, steam glyph is orange', async () => {
     await mount(planOf([task()]));
     await toSummary();
-    const xp = statCard('XP Earned').getByText(/^\d+$/);
+    const xp = statCard('STEAM EARNED').getByText(/^\+\d+$/);
     expect(flat(xp).color).toBe(Colors.primary);
     expect(flat(xp).fontFamily).toBe(FONT_FAMILY.display);
     const done = statCard('Tasks Completed').getByText('1');
     expect(flat(done).color).toBe(Colors.text);
     expect(flat(done).fontFamily).toBe(FONT_FAMILY.display);
-    expect(iconColor('trophy')).toBe(Colors.primary);
+    expect(screen.UNSAFE_getByType(Glyph).props).toMatchObject({ name: 'steam', color: Colors.primary });
   });
 
   it('AC-8/AC-9: stat labels are Label, the title is Display, Done is the orange primary button', async () => {
     await mount(planOf([task()]));
     await toSummary();
     expect(style('Tasks Completed').fontFamily).toBe(FONT_FAMILY.label);
-    expect(style('XP Earned').fontFamily).toBe(FONT_FAMILY.label);
-    expect(style('Workout Complete! 🎉').fontFamily).toBe(FONT_FAMILY.display);
+    expect(style('STEAM EARNED').fontFamily).toBe(FONT_FAMILY.label);
+    expect(style('Session done.').fontFamily).toBe(FONT_FAMILY.display);
     expect(style('Plan').fontFamily).toBe(FONT_FAMILY.body);
     expect(up(screen.getByText('Done'), 'backgroundColor')).toBe(Colors.primary);
     expect(style('Done').color).toBe(Colors.onPrimary);
-    expect(up(statCard('XP Earned').getByText(/^\d+$/), 'backgroundColor')).toBe(Colors.card);
+    expect(up(statCard('STEAM EARNED').getByText(/^\+\d+$/), 'backgroundColor')).toBe(Colors.card);
   });
 
   it('AC-1/AC-6: the skipped notice is an Iron card with Steam White text, no light amber', async () => {
@@ -195,7 +196,7 @@ describe('ActiveTrainingScreen theme: summary', () => {
   it('AC-10: a 4-digit XP number stays on one line without a truncating ellipsis', async () => {
     await mount(planOf([task()]));
     await toSummary();
-    const xp = statCard('XP Earned').getByText(/^\d+$/);
+    const xp = statCard('STEAM EARNED').getByText(/^\+\d+$/);
     expect(xp.props.numberOfLines).toBe(1);
     expect(xp.props.adjustsFontSizeToFit).toBe(true);
     expect(xp.props.ellipsizeMode).not.toBe('tail');
@@ -204,11 +205,11 @@ describe('ActiveTrainingScreen theme: summary', () => {
 
 describe('ActiveTrainingScreen 320 pt width', () => {
   // Web ignores adjustsFontSizeToFit and numberOfLines truncates, so the number must fit as laid out.
-  // "9999" in Big Shoulders Display Black measures 71.9 px at 36 px (measured in a browser).
+  // "+9999" in Big Shoulders Display Black measures 91.2 px at 36 px (measured in a browser; "9999" was 71.9 px before the "+").
   it('AC-10: at 320 pt a 4-digit XP number at its font size fits inside its stat card', async () => {
     await mount(planOf([task()]));
     await toSummary();
-    const num = statCard('XP Earned').getByText(/^\d+$/);
+    const num = statCard('STEAM EARNED').getByText(/^\+\d+$/);
     let cardEl = num;
     while (cardEl && flat(cardEl).padding === undefined && flat(cardEl).paddingHorizontal === undefined) cardEl = cardEl.parent;
     const padX = flat(cardEl).paddingHorizontal ?? flat(cardEl).padding;
@@ -218,7 +219,7 @@ describe('ActiveTrainingScreen 320 pt width', () => {
     const rowPadX = flat(row).paddingHorizontal;
     const cardWidth = (320 - 2 * rowPadX - gap) / 2;
     const content = cardWidth - 2 * padX;
-    const needed = 71.9 * (flat(num).fontSize / 36);
+    const needed = 91.2 * (flat(num).fontSize / 36);
     expect(content).toBeGreaterThanOrEqual(needed);
   });
 });
@@ -251,4 +252,4 @@ describe('ActiveTrainingScreen structure (AC-T12)', () => {
       .toEqual(BASE.summary);
   });
 });
-const BASE = { active: { texts: 15, buttons: 3 }, summary: { texts: 8, buttons: 1 } };
+const BASE = { active: { texts: 15, buttons: 3 }, summary: { texts: 7, buttons: 1 } /* 8 before P4.5: the trophy Ionicon mock rendered as Text, now an SVG glyph */ };

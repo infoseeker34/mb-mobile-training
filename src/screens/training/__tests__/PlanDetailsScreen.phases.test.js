@@ -161,7 +161,7 @@ describe('phase grouping', () => {
     const nav = await renderPlan(
       plan([task('Foam roll', { phase: 'cool_down' }), task('Free throws'), task('Layups', { phase: 'technical' }), task('Stretch', { phase: 'warm_up' })])
     );
-    fireEvent.press(screen.getByText('Start Training'));
+    fireEvent.press(screen.getByText('FULL STEAM AHEAD'));
     const [screenName, params] = nav.navigate.mock.calls[0];
     expect(screenName).toBe('ActiveTraining');
     expect(params.planData.tasks.map((t) => t.name)).toEqual(['Free throws', 'Stretch', 'Layups', 'Foam roll']);
@@ -200,13 +200,13 @@ describe('phase grouping', () => {
 describe('XP from the server', () => {
   it('AC-10: per-task XP shows task.xp, not timeTarget x xpPerMinute', async () => {
     await renderPlan(plan([task('Stretch', { timeTarget: 10, xpPerMinute: 2, xp: 50 })], { totalXp: 50 }));
-    expect(screen.getByText('50 XP')).toBeOnTheScreen();
-    expect(screen.queryByText('20 XP')).toBeNull();
+    expect(screen.getByText('50 steam')).toBeOnTheScreen();
+    expect(screen.queryByText('20 steam')).toBeNull();
   });
 
   it('AC-10: a task XP of 0 is shown as 0, not replaced by the fallback', async () => {
     await renderPlan(plan([task('Rest', { timeTarget: 10, xpPerMinute: 2, xp: 0 })], { totalXp: 0 }));
-    expect(screen.getByText('0 XP')).toBeOnTheScreen();
+    expect(screen.getByText('0 steam')).toBeOnTheScreen();
   });
 
   it('AC-10: the total shows the plan totalXp from the server', async () => {
@@ -216,14 +216,14 @@ describe('XP from the server', () => {
 
   it('AC-10: falls back to timeTarget x xpPerMinute per task when xp is absent (older API)', async () => {
     await renderPlan(plan([task('Stretch', { timeTarget: 10, xpPerMinute: 2, xp: undefined })], { totalXp: 20 }));
-    expect(screen.getByText('20 XP')).toBeOnTheScreen();
+    expect(screen.getByText('20 steam')).toBeOnTheScreen();
   });
 
   it('AC-10: falls back to the sum of task XP for the total when totalXp is absent', async () => {
     await renderPlan(
       plan([task('A', { timeTarget: 10, xpPerMinute: 2, xp: undefined }), task('B', { timeTarget: 5, xpPerMinute: 4, xp: undefined })], { totalXp: undefined })
     );
-    expect(within(screen.getByText('XP', { exact: true }).parent.parent).getByText('40')).toBeOnTheScreen();
+    expect(within(screen.getByText('STEAM', { exact: true }).parent.parent).getByText('40')).toBeOnTheScreen();
   });
 });
 

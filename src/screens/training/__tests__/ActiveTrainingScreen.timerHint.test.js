@@ -98,7 +98,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-const HINT = 'Start the timer to earn XP for this task.';
+const HINT = 'Start the timer to earn steam for this task.';
 const two = () => makePlan([item({ timeTarget: 2 }), item({ taskId: 't2', planTaskId: 'pt2', name: 'Free Throws', timeTarget: 2 })]);
 
 describe('timer hint', () => {
@@ -145,7 +145,7 @@ describe('timer hint', () => {
     press('Finish');
     await flush();
     expect(completeBody().performanceData[0]).toMatchObject({ completed: true, skipped: false, timeSpent: 0 });
-    expect(screen.getByText('XP Earned')).toBeOnTheScreen();
+    expect(screen.getByText('STEAM EARNED')).toBeOnTheScreen();
   });
 });
 

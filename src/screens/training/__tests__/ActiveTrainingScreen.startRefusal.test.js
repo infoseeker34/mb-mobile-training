@@ -66,7 +66,7 @@ describe('AC-1: cancelled assignment', () => {
     apiClient.post.mockRejectedValue(notFoundAssignment());
     await mount();
     expect(screen.getByText('This assignment is no longer available')).toBeTruthy();
-    expect(screen.getByText("Your coach may have cancelled it. Training now won't earn XP.")).toBeTruthy();
+    expect(screen.getByText("Your coach may have cancelled it. Training now won't earn steam.")).toBeTruthy();
     expect(screen.getByText('Back')).toBeTruthy();
     expectNoTrainingControls();
   });
