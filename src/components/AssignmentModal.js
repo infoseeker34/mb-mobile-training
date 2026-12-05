@@ -15,6 +15,8 @@ import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Colors from '../constants/Colors';
 import Layout from '../constants/Layout';
+import Typography, { labelFor } from '../constants/Typography';
+import { useBrandColors } from '../contexts/BrandThemeContext';
 
 // yyyy-mm-dd in local time, as required by <input type="date">
 const toDateInputValue = (date) => {
@@ -30,6 +32,7 @@ const webDateInputStyle = {
   fontSize: Layout.fontSize.md,
   color: Colors.text,
   backgroundColor: Colors.background,
+  colorScheme: 'dark',
   width: '100%',
   boxSizing: 'border-box',
 };
@@ -46,6 +49,8 @@ const AssignmentModal = ({
   userRole = 'player',
   genericErrorMessage = 'Failed to save assignment',
 }) => {
+  // Accents follow the active org's guarded brand primary (Firebox Orange when unbranded).
+  const { primary } = useBrandColors();
   const [assignmentType, setAssignmentType] = useState('personal');
   const [selectedTeam, setSelectedTeam] = useState('');
   const [startDate, setStartDate] = useState(new Date());
@@ -184,7 +189,7 @@ const AssignmentModal = ({
                   <TouchableOpacity
                     style={[
                       styles.segmentButton,
-                      assignmentType === 'personal' && styles.segmentButtonActive,
+                      assignmentType === 'personal' && [styles.segmentButtonActive, { backgroundColor: primary }],
                     ]}
                     onPress={() => setAssignmentType('personal')}
                   >
@@ -200,7 +205,7 @@ const AssignmentModal = ({
                   <TouchableOpacity
                     style={[
                       styles.segmentButton,
-                      assignmentType === 'team' && styles.segmentButtonActive,
+                      assignmentType === 'team' && [styles.segmentButtonActive, { backgroundColor: primary }],
                     ]}
                     onPress={() => setAssignmentType('team')}
                   >
@@ -227,14 +232,14 @@ const AssignmentModal = ({
                       key={team.id}
                       style={[
                         styles.teamOption,
-                        selectedTeam === team.id && styles.teamOptionActive,
+                        selectedTeam === team.id && [styles.teamOptionActive, { borderColor: primary, backgroundColor: primary + '33' }],
                       ]}
                       onPress={() => setSelectedTeam(team.id)}
                     >
                       <Ionicons
                         name={selectedTeam === team.id ? 'checkmark-circle' : 'ellipse-outline'}
                         size={20}
-                        color={selectedTeam === team.id ? Colors.primary : Colors.textSecondary}
+                        color={selectedTeam === team.id ? primary : Colors.textSecondary}
                       />
                       <Text style={styles.teamOptionText}>{team.name}</Text>
                     </TouchableOpacity>
@@ -258,7 +263,7 @@ const AssignmentModal = ({
                   style={styles.dateButton}
                   onPress={() => setShowStartPicker(true)}
                 >
-                  <Ionicons name="calendar-outline" size={20} color={Colors.primary} />
+                  <Ionicons name="calendar-outline" size={20} color={primary} />
                   <Text style={styles.dateButtonText}>{formatDate(startDate)}</Text>
                 </TouchableOpacity>
               )}
@@ -269,7 +274,7 @@ const AssignmentModal = ({
               <View style={styles.toggleRow}>
                 <Text style={styles.sectionLabel}>Set End Date</Text>
                 <TouchableOpacity
-                  style={[styles.toggle, hasEndDate && styles.toggleActive]}
+                  style={[styles.toggle, hasEndDate && [styles.toggleActive, { backgroundColor: primary }]]}
                   onPress={() => {
                     setHasEndDate(!hasEndDate);
                     if (!hasEndDate) {
@@ -296,7 +301,7 @@ const AssignmentModal = ({
                     style={styles.dateButton}
                     onPress={() => setShowEndPicker(true)}
                   >
-                    <Ionicons name="calendar-outline" size={20} color={Colors.primary} />
+                    <Ionicons name="calendar-outline" size={20} color={primary} />
                     <Text style={styles.dateButtonText}>{formatDate(endDate)}</Text>
                   </TouchableOpacity>
                 )
@@ -313,7 +318,7 @@ const AssignmentModal = ({
                       key={day.value}
                       style={[
                         styles.dayButton,
-                        selectedDays.includes(day.value) && styles.dayButtonActive,
+                        selectedDays.includes(day.value) && [styles.dayButtonActive, { backgroundColor: primary, borderColor: primary }],
                       ]}
                       onPress={() => toggleDay(day.value)}
                     >
@@ -337,7 +342,7 @@ const AssignmentModal = ({
               <TextInput
                 style={styles.notesInput}
                 placeholder="Add notes about this training schedule..."
-                placeholderTextColor={Colors.textTertiary}
+                placeholderTextColor={Colors.textSecondary}
                 value={notes}
                 onChangeText={setNotes}
                 multiline
@@ -355,7 +360,7 @@ const AssignmentModal = ({
               <Text style={styles.cancelButtonText}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.footerButton, styles.saveButton]}
+              style={[styles.footerButton, styles.saveButton, { backgroundColor: primary }]}
               onPress={handleSave}
               disabled={saving}
             >
@@ -368,6 +373,7 @@ const AssignmentModal = ({
           {/* Android Date Pickers - native modal */}
           {Platform.OS === 'android' && showStartPicker && (
             <DateTimePicker
+              themeVariant="dark"
               value={startDate}
               mode="date"
               display="default"
@@ -381,6 +387,7 @@ const AssignmentModal = ({
           )}
           {Platform.OS === 'android' && showEndPicker && endDate && (
             <DateTimePicker
+              themeVariant="dark"
               value={endDate}
               mode="date"
               display="default"
@@ -412,6 +419,7 @@ const AssignmentModal = ({
                     <Text style={styles.datePickerTitle}>Select Start Date</Text>
                   </View>
                   <DateTimePicker
+                    themeVariant="dark"
                     value={startDate}
                     mode="date"
                     display="spinner"
@@ -444,6 +452,7 @@ const AssignmentModal = ({
                     <Text style={styles.datePickerTitle}>Select End Date</Text>
                   </View>
                   <DateTimePicker
+                    themeVariant="dark"
                     value={endDate}
                     mode="date"
                     display="spinner"
@@ -468,7 +477,7 @@ const AssignmentModal = ({
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'flex-end',
   },
   modalContainer: {
@@ -486,8 +495,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   modalTitle: {
-    fontSize: Layout.fontSize.xl,
-    fontWeight: 'bold',
+    ...labelFor(Layout.fontSize.xl),
     color: Colors.text,
   },
   closeButton: {
@@ -497,17 +505,15 @@ const styles = StyleSheet.create({
     padding: Layout.spacing.lg,
   },
   programName: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: '600',
-    color: Colors.primary,
+    ...labelFor(Layout.fontSize.lg),
     marginBottom: Layout.spacing.lg,
+    color: Colors.text,
   },
   section: {
     marginBottom: Layout.spacing.lg,
   },
   sectionLabel: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
     marginBottom: Layout.spacing.sm,
   },
@@ -522,6 +528,7 @@ const styles = StyleSheet.create({
     gap: Layout.spacing.sm,
   },
   dateButtonText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.text,
   },
@@ -546,7 +553,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.text,
   },
   toggleThumbActive: {
     alignSelf: 'flex-end',
@@ -569,13 +576,12 @@ const styles = StyleSheet.create({
     borderColor: Colors.primary,
   },
   frequencyButtonText: {
-    fontSize: Layout.fontSize.md,
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
-    fontWeight: '500',
   },
   frequencyButtonTextActive: {
-    color: Colors.white,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.onPrimary,
   },
   daysContainer: {
     flexDirection: 'row',
@@ -595,13 +601,12 @@ const styles = StyleSheet.create({
     borderColor: Colors.primary,
   },
   dayButtonText: {
-    fontSize: Layout.fontSize.sm,
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.text,
-    fontWeight: '500',
   },
   dayButtonTextActive: {
-    color: Colors.white,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.sm),
+    color: Colors.onPrimary,
   },
   segmentedControl: {
     flexDirection: 'row',
@@ -622,13 +627,12 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary,
   },
   segmentButtonText: {
-    fontSize: Layout.fontSize.md,
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
-    fontWeight: '500',
   },
   segmentButtonTextActive: {
-    color: Colors.white,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.onPrimary,
   },
   teamPickerContainer: {
     gap: Layout.spacing.sm,
@@ -645,12 +649,11 @@ const styles = StyleSheet.create({
   },
   teamOptionActive: {
     borderColor: Colors.primary,
-    backgroundColor: Colors.primaryLight + '20',
+    backgroundColor: Colors.surface,
   },
   teamOptionText: {
-    fontSize: Layout.fontSize.md,
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
-    fontWeight: '500',
   },
   notesInput: {
     backgroundColor: Colors.background,
@@ -658,6 +661,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     padding: Layout.spacing.md,
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.text,
     minHeight: 80,
@@ -681,21 +685,19 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   cancelButtonText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
   },
   saveButton: {
     backgroundColor: Colors.primary,
   },
   saveButtonText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
-    color: Colors.white,
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.onPrimary,
   },
   datePickerOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -713,8 +715,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
   },
   datePickerTitle: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.lg),
     color: Colors.text,
     textAlign: 'center',
   },
