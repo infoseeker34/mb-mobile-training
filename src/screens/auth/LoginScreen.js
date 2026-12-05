@@ -20,14 +20,13 @@ const LoginScreen = ({ navigation }) => {
       <View style={styles.content}>
         {/* Logo/Brand Section */}
         <View style={styles.brandSection}>
-          <View style={styles.logoWrapper}>
-            <Image
-              source={{ uri: 'https://lirp.cdn-website.com/9b281fe3/dms3rep/multi/opt/Image+%2811%29-1920w.png' }}
-              style={styles.logo}
-              resizeMode="contain"
-            />
-          </View>
-          <Text style={styles.title}>Steamers Crew Training</Text>
+          <Image
+            source={require('../../../assets/brand/mascot.png')}
+            style={styles.logo}
+            resizeMode="contain"
+            accessibilityLabel="Full Steam"
+          />
+          <Text style={styles.title}>Full Steam</Text>
           <Text style={styles.subtitle}>
             Level up!
           </Text>
@@ -36,14 +35,14 @@ const LoginScreen = ({ navigation }) => {
         {/* Login Button */}
         <View style={styles.buttonSection}>
           <Button
-            title="Login to Steamers Crew Training"
+            title="Login to Full Steam"
             onPress={login}
             loading={isLoading}
             size="lg"
             style={styles.loginButton}
           />
           <Text style={styles.helpText}>
-            Use your Steamers Crew Training account to sign in
+            Use your Full Steam account to sign in
           </Text>
           <Button
             title="Create an Account"
@@ -75,23 +74,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: Layout.spacing.xxl,
   },
-  logoWrapper: {
-    width: 110,
-    height: 110,
-    borderRadius: 55,
-    backgroundColor: Colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Layout.spacing.lg,
-    shadowColor: Colors.shadow,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    elevation: 4,
-  },
   logo: {
-    width: 78,
-    height: 78,
+    width: 94,
+    height: 120,
+    marginBottom: Layout.spacing.lg,
   },
   title: {
     fontSize: Layout.fontSize.xxxl,

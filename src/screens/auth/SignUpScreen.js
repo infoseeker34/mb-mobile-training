@@ -53,7 +53,7 @@ const SignUpScreen = ({ navigation }) => {
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.header}>
             <Text style={styles.title}>Create Account</Text>
-            <Text style={styles.subtitle}>Join Steamers Crew Training</Text>
+            <Text style={styles.subtitle}>Join Full Steam</Text>
           </View>
 
           {error && (

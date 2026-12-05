@@ -44,7 +44,7 @@ export const POLICY_VERSION = '2026-07-placeholder';
 
 // App Settings
 export const APP_CONFIG = {
-  appName: 'Steamers Crew Training',
+  appName: 'Full Steam',
   version: '1.0.0',
   
   // Pagination

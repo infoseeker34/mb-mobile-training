@@ -1,4 +1,4 @@
-# Steamers Crew Training — Mobile App (mb-mobile-training)
+# Full Steam (formerly Steamers Crew Training) — Mobile App (mb-mobile-training)
 
 React Native / Expo mobile app for athletes, parents/guardians, and coaches to consume
 training programs from the Magic Board cloud services API.
