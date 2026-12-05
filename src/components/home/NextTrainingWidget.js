@@ -104,7 +104,7 @@ const NextTrainingWidget = ({ userId, refreshKey = 0 }) => {
       }
     } catch (err) {
       console.error('Error fetching next training:', err);
-      setError('Unable to load training schedule');
+      setError("Couldn't load your schedule.");
     } finally {
       setLoading(false);
     }
@@ -150,9 +150,9 @@ const NextTrainingWidget = ({ userId, refreshKey = 0 }) => {
       <View style={styles.container}>
         <Text style={styles.icon}>📅</Text>
         <View style={styles.content}>
-          <Text style={styles.title}>No Upcoming Training</Text>
+          <Text style={styles.title}>Nothing scheduled yet</Text>
           <Text style={styles.message}>
-            Ready to get started? Browse training plans to schedule your next session.
+            Pick a plan in Training to schedule your next session.
           </Text>
         </View>
       </View>
@@ -182,15 +182,14 @@ const NextTrainingWidget = ({ userId, refreshKey = 0 }) => {
       onPress={handlePress}
       activeOpacity={0.7}
     >
-      {trainingIsToday && <Text style={styles.icon}>⚡</Text>}
       <View style={styles.content}>
-        <Text style={[styles.badge, trainingIsToday && styles.badgeToday]}>{trainingIsToday ? 'TODAY' : 'UPCOMING'}</Text>
+        <Text style={[styles.badge, trainingIsToday && styles.badgeToday]}>{trainingIsToday ? 'TODAY' : 'UP NEXT'}</Text>
         <Text style={styles.title}>{nextTraining.planName || 'Training Session'}</Text>
         
         {trainingIsToday ? (
           <>
             <Text style={styles.message}>
-              Your training is scheduled for today! Tap to start your session. 💪
+              Your training is scheduled for today! Tap to start your session.
             </Text>
             <View style={styles.detailsRow}>
               <Text style={styles.detailText}>⏱️ {nextTraining.duration} min</Text>

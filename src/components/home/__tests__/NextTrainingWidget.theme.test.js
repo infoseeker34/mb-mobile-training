@@ -57,6 +57,6 @@ describe('NextTrainingWidget theme', () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     render(<NextTrainingWidget userId="u" />);
     await act(async () => {});
-    expect([Colors.text, Colors.error]).toContain(flat(screen.getByText('Unable to load training schedule')).color);
+    expect([Colors.text, Colors.error]).toContain(flat(screen.getByText("Couldn't load your schedule.")).color);
   });
 });

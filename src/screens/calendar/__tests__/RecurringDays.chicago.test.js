@@ -89,10 +89,10 @@ describe('recurring assignments, Calendar and Home agree (America/Chicago)', () 
     expect(screen.getAllByText('1 event').length).toBeGreaterThan(0);
   });
 
-  it('AC-3: not started yet is UPCOMING on its first Monday', async () => {
+  it('AC-3: not started yet is UP NEXT on its first Monday', async () => {
     const w = { ...W, startDate: '2026-12-07T00:00:00.000Z', endDate: '2026-12-28T00:00:00.000Z' };
     await mountWidget([w]);
-    expect(screen.getByText('UPCOMING')).toBeTruthy();
+    expect(screen.getByText('UP NEXT')).toBeTruthy();
     expect(screen.queryByText('TODAY')).toBeNull();
     expect(screen.getByText('Monday, Dec 7')).toBeTruthy();
     expect(screen.getByText(/^Your next training is on Dec 7\./)).toBeTruthy();
@@ -105,7 +105,7 @@ describe('recurring assignments, Calendar and Home agree (America/Chicago)', () 
   it('AC-4: an ended assignment is gone from Home and the Calendar', async () => {
     const w = { ...W, startDate: '2026-11-02T00:00:00.000Z', endDate: '2026-11-23T00:00:00.000Z' };
     await mountWidget([w]);
-    expect(screen.getByText('No Upcoming Training')).toBeTruthy();
+    expect(screen.getByText('Nothing scheduled yet')).toBeTruthy();
     expect(screen.queryByText('TODAY')).toBeNull();
     screen.unmount();
     await mountCalendar([w]);
@@ -172,7 +172,7 @@ describe('recurring assignments, Calendar and Home agree (America/Chicago)', () 
       await mountWidget(list());
       expect(screen.getByText('TODAY')).toBeTruthy();
       expect(screen.getByText('Speed Ladder')).toBeTruthy();
-      expect(screen.queryByText('Unable to load training schedule')).toBeNull();
+      expect(screen.queryByText("Couldn't load your schedule.")).toBeNull();
     });
 
     it('AC-11: the Calendar still shows the good assignment, with no error', async () => {
@@ -190,7 +190,7 @@ describe('recurring assignments, Calendar and Home agree (America/Chicago)', () 
   it('AC-12: only a bad assignment gives the empty states', async () => {
     const bad = [{ ...A2, startDate: undefined }];
     await mountWidget(bad);
-    expect(screen.getByText('No Upcoming Training')).toBeTruthy();
+    expect(screen.getByText('Nothing scheduled yet')).toBeTruthy();
     screen.unmount();
     await mountCalendar(bad);
     expect(screen.getByText('No assignments found')).toBeTruthy();

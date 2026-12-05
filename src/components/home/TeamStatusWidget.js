@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import teamApi from '../../services/api/teamApi';
 import teamActivityApi from '../../services/api/teamActivityApi';
 import assignmentApi from '../../services/api/assignmentApi';
+import Glyph from '../common/Glyph';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
 import Typography, { labelFor } from '../../constants/Typography';
@@ -120,7 +121,7 @@ const TeamStatusWidget = ({ teamId, teamName, userId }) => {
       
     } catch (error) {
       console.error('Error fetching team data:', error);
-      setError('Unable to load team data');
+      setError("Couldn't load your team.");
     } finally {
       setLoading(false);
     }
@@ -144,7 +145,7 @@ const TeamStatusWidget = ({ teamId, teamName, userId }) => {
       setNudgedMembers(prev => new Set([...prev, memberId]));
       
       Alert.alert(
-        'Nudge Sent! 👋',
+        'Nudge sent',
         `${memberName} will receive a notification to complete their training.`
       );
     } catch (error) {
@@ -219,11 +220,11 @@ const TeamStatusWidget = ({ teamId, teamName, userId }) => {
         {/* Team Streak */}
         <View style={styles.statItem}>
           <View style={styles.statIconContainer}>
-            <Ionicons name="flame" size={20} color={Colors.primary} />
+            <Glyph name="team-train" size={20} color={Colors.primary} />
           </View>
           <View style={styles.statContent}>
             <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{teamStreak}</Text>
-            <Text style={styles.statLabel}>Team Streak</Text>
+            <Text style={styles.statLabel}>TEAM STEAM</Text>
           </View>
         </View>
 
@@ -238,7 +239,7 @@ const TeamStatusWidget = ({ teamId, teamName, userId }) => {
               {completionStats.completed}/{completionStats.total}
             </Text>
             <Text style={styles.statLabel}>
-              {todaysAssignment ? 'Completed Today' : 'Team Members'}
+              {todaysAssignment ? 'ON TRACK TODAY' : 'Team Members'}
             </Text>
           </View>
         </View>
@@ -250,7 +251,7 @@ const TeamStatusWidget = ({ teamId, teamName, userId }) => {
           {todaysAssignment ? (
             <>
               <View style={styles.assignmentHeader}>
-                <Text style={styles.assignmentTitle}>Today's Training</Text>
+                <Text style={styles.assignmentTitle}>TODAY'S HOMEWORK</Text>
                 <Text style={styles.assignmentName}>{todaysAssignment.programName}</Text>
               </View>
 
@@ -285,7 +286,7 @@ const TeamStatusWidget = ({ teamId, teamName, userId }) => {
                             styles.nudgeButtonText,
                             isNudged && styles.nudgeButtonTextDisabled
                           ]}>
-                            {isNudged ? '✓ Nudged' : '👋 Nudge'}
+                            {isNudged ? 'Nudged' : 'Nudge'}
                           </Text>
                         </TouchableOpacity>
                       )}
