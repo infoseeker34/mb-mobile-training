@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../../components/common/Button';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import Typography, { labelFor } from '../../constants/Typography';
 
 const AccountTypeScreen = ({ onChoose }) => {
   const choose = (accountType) => {
@@ -70,13 +71,14 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.xxl,
   },
   title: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xxxl,
-    fontWeight: 'bold',
     color: Colors.text,
     marginBottom: Layout.spacing.sm,
     textAlign: 'center',
   },
   subtitle: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.textSecondary,
     textAlign: 'center',
@@ -89,6 +91,7 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.sm,
   },
   choiceHint: {
+    ...Typography.body,
     fontSize: Layout.fontSize.xs,
     color: Colors.textSecondary,
     textAlign: 'center',

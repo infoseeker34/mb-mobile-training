@@ -6,11 +6,13 @@
  */
 
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AuthTextInput from './AuthTextInput';
 import Button from '../../components/common/Button';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import Typography, { labelFor } from '../../constants/Typography';
 import { signUp, describeCognitoError } from '../../services/auth/cognitoAuth';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -65,12 +67,10 @@ const SignUpScreen = ({ navigation }) => {
           <View style={styles.form}>
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Email *</Text>
-              <TextInput
-                style={styles.input}
+              <AuthTextInput
                 value={email}
                 onChangeText={setEmail}
                 placeholder="you@example.com"
-                placeholderTextColor={Colors.textTertiary}
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="email-address"
@@ -79,12 +79,10 @@ const SignUpScreen = ({ navigation }) => {
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Password *</Text>
-              <TextInput
-                style={styles.input}
+              <AuthTextInput
                 value={password}
                 onChangeText={setPassword}
                 placeholder="Create a password"
-                placeholderTextColor={Colors.textTertiary}
                 secureTextEntry
               />
               <Text style={styles.hint}>
@@ -94,12 +92,10 @@ const SignUpScreen = ({ navigation }) => {
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Confirm Password *</Text>
-              <TextInput
-                style={styles.input}
+              <AuthTextInput
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 placeholder="Re-enter your password"
-                placeholderTextColor={Colors.textTertiary}
                 secureTextEntry
               />
             </View>
@@ -138,23 +134,27 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.xl,
   },
   title: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xxxl,
-    fontWeight: 'bold',
     color: Colors.text,
     marginBottom: Layout.spacing.xs,
   },
   subtitle: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.textSecondary,
   },
   errorBox: {
-    backgroundColor: Colors.error + '15',
+    backgroundColor: Colors.card,
+    borderLeftWidth: 4,
+    borderLeftColor: Colors.error,
     borderRadius: Layout.borderRadius.md,
     padding: Layout.spacing.md,
     marginBottom: Layout.spacing.lg,
   },
   errorText: {
-    color: Colors.error,
+    ...Typography.body,
+    color: Colors.text,
     fontSize: Layout.fontSize.sm,
   },
   form: {
@@ -164,22 +164,12 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.lg,
   },
   label: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.sm),
     color: Colors.text,
     marginBottom: Layout.spacing.xs,
   },
-  input: {
-    height: Layout.buttonHeight.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Layout.borderRadius.md,
-    paddingHorizontal: Layout.spacing.md,
-    fontSize: Layout.fontSize.md,
-    color: Colors.text,
-    backgroundColor: Colors.background,
-  },
   hint: {
+    ...Typography.body,
     fontSize: Layout.fontSize.xs,
     color: Colors.textSecondary,
     marginTop: Layout.spacing.xs,

@@ -11,6 +11,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import Button from '../../components/common/Button';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import Typography, { labelFor } from '../../constants/Typography';
 
 const LoginScreen = ({ navigation }) => {
   const { login, isLoading } = useAuth();
@@ -80,13 +81,14 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.lg,
   },
   title: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xxxl,
-    fontWeight: 'bold',
     color: Colors.text,
     marginBottom: Layout.spacing.sm,
     textAlign: 'center',
   },
   subtitle: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.textSecondary,
     textAlign: 'center',
@@ -106,6 +108,7 @@ const styles = StyleSheet.create({
     marginTop: Layout.spacing.md,
   },
   helpText: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
     textAlign: 'center',
