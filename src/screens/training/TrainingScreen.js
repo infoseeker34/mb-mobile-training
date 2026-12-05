@@ -13,6 +13,7 @@ import planApi from '../../services/api/planApi';
 import sessionApi from '../../services/api/sessionApi';
 import progressApi from '../../services/api/progressApi';
 import assignmentApi from '../../services/api/assignmentApi';
+import Glyph from '../../components/common/Glyph';
 import AssignmentModal from '../../components/AssignmentModal';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
@@ -627,7 +628,7 @@ const TrainingScreen = ({ navigation }) => {
               <Text style={styles.historyStatValue}>{session.completionPercentage || 0}%</Text>
             </View>
             <View style={styles.historyStat}>
-              <Text style={styles.historyStatLabel}>XP Earned</Text>
+              <Text style={styles.historyStatLabel}>Steam</Text>
               <Text style={styles.historyStatValue}>+{session.xpEarned || 0}</Text>
             </View>
           </View>
@@ -705,11 +706,11 @@ const TrainingScreen = ({ navigation }) => {
         </View>
         <View style={styles.statCard}>
           <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{progressData?.totalXP || 0}</Text>
-          <Text style={styles.statLabel}>Total XP</Text>
+          <Text style={styles.statLabel}>STEAM · XP</Text>
         </View>
         <View style={styles.statCard}>
           <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{streakData?.currentStreak || 0}</Text>
-          <Text style={styles.statLabel}>Current Streak</Text>
+          <Text style={styles.statLabel}>ON TRACK · DAY STREAK</Text>
         </View>
         <View style={styles.statCard}>
           <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{averageDuration}</Text>
@@ -729,10 +730,10 @@ const TrainingScreen = ({ navigation }) => {
             </View>
           </View>
           <View style={styles.periodStat}>
-            <Text style={styles.periodStatIcon}>⚡</Text>
+            <Glyph name="steam" size={24} color={Colors.primary} />
             <View>
               <Text style={styles.periodStatValue} numberOfLines={1} adjustsFontSizeToFit>{thisWeek.xp}</Text>
-              <Text style={styles.periodStatLabel}>XP Earned</Text>
+              <Text style={styles.periodStatLabel}>Steam</Text>
             </View>
           </View>
           <View style={styles.periodStat}>
@@ -757,10 +758,10 @@ const TrainingScreen = ({ navigation }) => {
             </View>
           </View>
           <View style={styles.periodStat}>
-            <Text style={styles.periodStatIcon}>⚡</Text>
+            <Glyph name="steam" size={24} color={Colors.primary} />
             <View>
               <Text style={styles.periodStatValue} numberOfLines={1} adjustsFontSizeToFit>{thisMonth.xp}</Text>
-              <Text style={styles.periodStatLabel}>XP Earned</Text>
+              <Text style={styles.periodStatLabel}>Steam</Text>
             </View>
           </View>
           <View style={styles.periodStat}>
@@ -775,9 +776,9 @@ const TrainingScreen = ({ navigation }) => {
 
       {/* Level Info */}
       <View style={styles.completionCard}>
-        <Text style={styles.completionTitle}>Level Progress</Text>
+        <Text style={styles.completionTitle}>NEXT STOP</Text>
         <View style={styles.levelInfo}>
-          <Text style={styles.levelText}>Level {progressData?.currentLevel || 1}</Text>
+          <Text style={styles.levelText}>Station {progressData?.currentLevel || 1}</Text>
           <Text style={styles.tierText}>{progressData?.tierName || 'Beginner'}</Text>
         </View>
         <View style={styles.completionBar}>
@@ -792,7 +793,7 @@ const TrainingScreen = ({ navigation }) => {
           />
         </View>
         <Text style={styles.completionText}>
-          {progressData?.totalXP || 0} XP • {progressData?.xpToNextLevel || 100} to next level
+          {progressData?.totalXP || 0} steam • {progressData?.xpToNextLevel || 100} to next station
         </Text>
       </View>
       </>

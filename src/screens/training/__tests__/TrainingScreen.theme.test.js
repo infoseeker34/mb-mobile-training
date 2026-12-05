@@ -125,10 +125,10 @@ describe('Training tab: level bar (BR-S6 AC-5)', () => {
     expect(flat(g.parent).backgroundColor).toBe(Colors.border);
   });
 
-  it('AC-2: the level number is Brass in Display type', async () => {
+  it('AC-2: the station number is Brass in Display type', async () => {
     await mount();
     goTo('Progress');
-    const s = style('Level 3');
+    const s = style('Station 3');
     expect(s.color).toBe(Colors.station);
     expect(s.fontFamily).toBe(FONT_FAMILY.display);
   });
@@ -217,11 +217,11 @@ describe('Training tab: type roles (BR-S4 AC-1, AC-2, AC-7)', () => {
     await mount();
     goTo('Progress');
     ['1000', '9999'].forEach((n) => screen.getAllByText(n).forEach((el) => expect(flat(el).fontFamily).toBe(FONT_FAMILY.display)));
-    ['Total Sessions', 'Total XP', 'Current Streak', 'Avg Minutes'].forEach((l) => expect(style(l).fontFamily).toBe(FONT_FAMILY.label));
+    ['Total Sessions', 'STEAM · XP', 'ON TRACK · DAY STREAK', 'Avg Minutes'].forEach((l) => expect(style(l).fontFamily).toBe(FONT_FAMILY.label));
     expect(screen.getAllByText('Sessions')[0]).toBeTruthy();
     screen.getAllByText('Sessions').forEach((el) => expect(flat(el).fontFamily).toBe(FONT_FAMILY.label));
     screen.getAllByText('Minutes').forEach((el) => expect(flat(el).fontFamily).toBe(FONT_FAMILY.label));
-    screen.getAllByText('XP Earned').forEach((el) => expect(flat(el).fontFamily).toBe(FONT_FAMILY.label));
+    screen.getAllByText('Steam').forEach((el) => expect(flat(el).fontFamily).toBe(FONT_FAMILY.label));
   });
 
   it('AC-9: history stat values are Display and their labels Label', async () => {
@@ -274,6 +274,7 @@ describe('Training tab: nothing added or removed (AC-T12)', () => {
       goTo(tab);
       out[tab] = countTexts();
     });
-    expect(out).toEqual({ Browse: 22, History: 19, Progress: 41 });
+    // Progress was 41: the two lightning-emoji Text nodes (This Week, This Month) are now steam Glyphs (BR-S14).
+    expect(out).toEqual({ Browse: 22, History: 19, Progress: 39 });
   });
 });
