@@ -11,6 +11,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
 import Colors from '../constants/Colors';
+import Typography from '../constants/Typography';
 
 const OrgBrandLogo = ({ logoUrl, name, accentColor, size = 40, style }) => {
   const [failed, setFailed] = useState(false);
@@ -59,8 +60,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   initial: {
-    color: Colors.textInverse,
-    fontWeight: '700',
+    ...Typography.display,
+    color: Colors.onPrimary,
   },
 });
 

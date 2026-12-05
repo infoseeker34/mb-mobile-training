@@ -34,11 +34,13 @@ import { getOrgBranding } from '../../services/utils/orgBranding';
 import { useBrandColors } from '../../contexts/BrandThemeContext';
 import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
+import Typography, { labelFor } from '../../constants/Typography';
 
 const ProfileScreen = ({ navigation }) => {
   const { user, logout } = useAuth();
   // Repaint the app-wide brand chrome as soon as the active org changes here.
-  const { refreshBrand } = useBrandColors();
+  // Buttons follow the active org's guarded brand primary (Firebox Orange when unbranded).
+  const { refreshBrand, primary: brand } = useBrandColors();
   const [organizations, setOrganizations] = useState([]);
   const [orgsLoading, setOrgsLoading] = useState(true);
 
@@ -53,6 +55,7 @@ const ProfileScreen = ({ navigation }) => {
   const [createOrg, setCreateOrg] = useState(null);
   const [teamName, setTeamName] = useState('');
   const [creating, setCreating] = useState(false);
+  const [nameFocused, setNameFocused] = useState(false);
 
   const loadOrganizations = useCallback(async () => {
     try {
@@ -276,7 +279,7 @@ const ProfileScreen = ({ navigation }) => {
                 </View>
                 {myOrgs.length > 1 && (
                   <TouchableOpacity
-                    style={styles.switchButton}
+                    style={[styles.switchButton, { backgroundColor: brand }]}
                     onPress={() => setSwitcherVisible(true)}
                     activeOpacity={0.7}
                   >
@@ -362,7 +365,7 @@ const ProfileScreen = ({ navigation }) => {
                     </Text>
                   )}
                   <TouchableOpacity
-                    style={styles.createTeamButton}
+                    style={[styles.createTeamButton, { backgroundColor: brand }]}
                     onPress={() => handleCreateTeamPress(org)}
                     activeOpacity={0.7}
                   >
@@ -412,9 +415,12 @@ const ProfileScreen = ({ navigation }) => {
             <Text style={styles.modalTitle}>Create Team</Text>
             <Text style={styles.modalSubtitle}>in {createOrg?.name}</Text>
             <TextInput
-              style={styles.modalInput}
+              style={[styles.modalInput, nameFocused && styles.modalInputFocused]}
               placeholder="Team name"
-              placeholderTextColor={Colors.textTertiary}
+              placeholderTextColor={Colors.textSecondary}
+              keyboardAppearance="dark"
+              onFocus={() => setNameFocused(true)}
+              onBlur={() => setNameFocused(false)}
               value={teamName}
               onChangeText={setTeamName}
               autoFocus
@@ -432,13 +438,13 @@ const ProfileScreen = ({ navigation }) => {
                 <Text style={styles.modalButtonCancelText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.modalButton, styles.modalButtonCreate]}
+                style={[styles.modalButton, styles.modalButtonCreate, { backgroundColor: brand }]}
                 onPress={submitCreateTeam}
                 disabled={creating}
                 activeOpacity={0.7}
               >
                 {creating ? (
-                  <ActivityIndicator color={Colors.textInverse} />
+                  <ActivityIndicator color={Colors.onPrimary} />
                 ) : (
                   <Text style={styles.modalButtonCreateText}>Create</Text>
                 )}
@@ -493,17 +499,18 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.md,
   },
   avatarText: {
+    ...Typography.display,
     fontSize: 40,
-    fontWeight: 'bold',
-    color: Colors.textInverse,
+    color: Colors.onPrimary,
   },
   displayName: {
+    ...Typography.display,
     fontSize: Layout.fontSize.xxl,
-    fontWeight: 'bold',
     color: Colors.text,
     marginBottom: Layout.spacing.xs,
   },
   username: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.textSecondary,
   },
@@ -513,8 +520,7 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.xl,
   },
   sectionTitle: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: 'bold',
+    ...labelFor(Layout.fontSize.lg),
     color: Colors.text,
     marginBottom: Layout.spacing.md,
   },
@@ -545,11 +551,11 @@ const styles = StyleSheet.create({
     marginRight: Layout.spacing.md,
   },
   activeOrgName: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
   },
   activeOrgMeta: {
+    ...Typography.body,
     marginTop: Layout.spacing.xs,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
@@ -558,13 +564,10 @@ const styles = StyleSheet.create({
     paddingVertical: Layout.spacing.xs,
     paddingHorizontal: Layout.spacing.md,
     borderRadius: Layout.borderRadius.md,
-    borderWidth: 1,
-    borderColor: Colors.primary,
   },
   switchButtonText: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
-    color: Colors.primary,
+    ...labelFor(Layout.fontSize.sm),
+    color: Colors.onPrimary,
   },
 
   // Organization card
@@ -589,26 +592,32 @@ const styles = StyleSheet.create({
   },
   orgName: {
     flex: 1,
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
     marginRight: Layout.spacing.sm,
   },
   orgTagline: {
+    ...Typography.body,
     marginTop: Layout.spacing.xs,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
     fontStyle: 'italic',
   },
   orgMeta: {
+    ...Typography.body,
     marginTop: Layout.spacing.xs,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
   },
+  // Steam White on a Redline edge: Redline text on Iron is only 4.4:1
   orgLimitNote: {
+    ...Typography.body,
     marginTop: Layout.spacing.xs,
+    paddingLeft: Layout.spacing.sm,
+    borderLeftWidth: 3,
+    borderLeftColor: Colors.error,
     fontSize: Layout.fontSize.xs,
-    color: Colors.warning,
+    color: Colors.text,
   },
   createTeamButton: {
     alignSelf: 'flex-start',
@@ -616,13 +625,10 @@ const styles = StyleSheet.create({
     paddingVertical: Layout.spacing.xs,
     paddingHorizontal: Layout.spacing.md,
     borderRadius: Layout.borderRadius.md,
-    borderWidth: 1,
-    borderColor: Colors.primary,
   },
   createTeamButtonText: {
-    fontSize: Layout.fontSize.sm,
-    fontWeight: '600',
-    color: Colors.primary,
+    ...labelFor(Layout.fontSize.sm),
+    color: Colors.onPrimary,
   },
   tenancyBadge: {
     paddingHorizontal: 8,
@@ -630,20 +636,19 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   tenancyPersonal: {
-    backgroundColor: '#e5e7eb',
+    backgroundColor: Colors.border,
   },
   tenancyEnterprise: {
-    backgroundColor: '#dbeafe',
+    backgroundColor: Colors.background,
   },
   tenancyBadgeText: {
-    fontSize: Layout.fontSize.xs,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.xs),
   },
   tenancyPersonalText: {
-    color: '#374151',
+    color: Colors.text,
   },
   tenancyEnterpriseText: {
-    color: '#1e40af',
+    color: Colors.text,
   },
   infoRow: {
     flexDirection: 'row',
@@ -654,14 +659,14 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   infoLabel: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
-    fontWeight: '500',
   },
   infoValue: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.text,
-    fontWeight: '600',
     textAlign: 'right',
     flex: 1,
     marginLeft: Layout.spacing.md,
@@ -683,11 +688,12 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   settingLabel: {
+    ...Typography.body,
     fontSize: Layout.fontSize.md,
     color: Colors.text,
-    fontWeight: '500',
   },
   settingValue: {
+    ...Typography.body,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
   },
@@ -708,16 +714,17 @@ const styles = StyleSheet.create({
     padding: Layout.spacing.lg,
   },
   modalTitle: {
-    fontSize: Layout.fontSize.lg,
-    fontWeight: 'bold',
+    ...labelFor(Layout.fontSize.lg),
     color: Colors.text,
   },
   modalSubtitle: {
+    ...Typography.body,
     marginTop: Layout.spacing.xs,
     fontSize: Layout.fontSize.sm,
     color: Colors.textSecondary,
   },
   modalInput: {
+    ...Typography.body,
     marginTop: Layout.spacing.md,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -725,7 +732,10 @@ const styles = StyleSheet.create({
     padding: Layout.spacing.md,
     fontSize: Layout.fontSize.md,
     color: Colors.text,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.card,
+  },
+  modalInputFocused: {
+    borderColor: Colors.primary,
   },
   modalActions: {
     flexDirection: 'row',
@@ -742,27 +752,27 @@ const styles = StyleSheet.create({
     marginLeft: Layout.spacing.sm,
   },
   modalButtonCancel: {
-    backgroundColor: Colors.buttonSecondary,
+    backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   modalButtonCancelText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
+    ...labelFor(Layout.fontSize.md),
     color: Colors.text,
   },
   modalButtonCreate: {
-    backgroundColor: Colors.buttonPrimary,
+    backgroundColor: Colors.primary,
   },
   modalButtonCreateText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
-    color: Colors.textInverse,
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.onPrimary,
   },
 
   // Logout Button
   logoutButton: {
-    backgroundColor: Colors.error,
+    backgroundColor: Colors.card,
+    borderWidth: 1,
+    borderColor: Colors.border,
     paddingVertical: Layout.spacing.md,
     paddingHorizontal: Layout.spacing.xl,
     borderRadius: Layout.borderRadius.lg,
@@ -771,9 +781,8 @@ const styles = StyleSheet.create({
     marginBottom: Layout.spacing.xl,
   },
   logoutButtonText: {
-    fontSize: Layout.fontSize.md,
-    fontWeight: '600',
-    color: Colors.textInverse,
+    ...labelFor(Layout.fontSize.md),
+    color: Colors.text,
   },
 });
 
