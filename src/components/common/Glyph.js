@@ -1,4 +1,5 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import Svg, { Path, Line, Rect, Circle, Polygon } from 'react-native-svg';
 import Colors from '../../constants/Colors';
 
@@ -117,7 +118,10 @@ export default function Glyph({ name, size = 28, color = Colors.primary, accessi
   }
   const a11y = accessibilityLabel
     ? { accessible: true, accessibilityRole: 'image', accessibilityLabel }
-    : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' };
+    : Platform.OS === 'web'
+      // react-native-web ignores the native props; aria-hidden is what hides it from the a11y tree.
+      ? { 'aria-hidden': true, focusable: false }
+      : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' };
   return (
     <Svg
       width={size}
