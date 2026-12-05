@@ -27,7 +27,8 @@ const plan = {
   tasks: [{ taskId: 't1', name: 'Form Shooting', description: 'Close-range', timeTarget: 10, xpPerMinute: 8,
     primaryVideoUrl: 'https://example.com/a.mp4', instructions: 'Keep your elbow in.', game: { name: 'Target Practice' } }],
 };
-const BASELINE_TEXTS = 33;
+// 33 before P4.5; the 3 Ionicon mocks that render as Text (task and plan trophy, start play) became SVG glyphs.
+const BASELINE_TEXTS = 30;
 const BASELINE_BUTTONS = 5;
 const unassigned = { isAssigned: false, assignment: null, assignmentType: null };
 
@@ -77,7 +78,7 @@ describe('PlanDetailsScreen theme', () => {
 
   it('AC-2: Start is the only orange button; secondary actions are Iron with a Smoke outline', async () => {
     await mount();
-    const start = screen.getByText('Start Training');
+    const start = screen.getByText('FULL STEAM AHEAD');
     expect(up(start, 'backgroundColor')).toBe(Colors.primary);
     expect(flat(start).color).toBe(Colors.onPrimary);
     const add = screen.getByText('Add');
@@ -94,8 +95,8 @@ describe('PlanDetailsScreen theme', () => {
   it('AC-7: the Start button takes the guarded org accent, with Coal Black text', async () => {
     mockBrand = { primary: '#3A9BDC' };
     await mount();
-    expect(up(screen.getByText('Start Training'), 'backgroundColor')).toBe('#3A9BDC');
-    expect(flat(screen.getByText('Start Training')).color).toBe(Colors.onPrimary);
+    expect(up(screen.getByText('FULL STEAM AHEAD'), 'backgroundColor')).toBe('#3A9BDC');
+    expect(flat(screen.getByText('FULL STEAM AHEAD')).color).toBe(Colors.onPrimary);
   });
 
   it('AC-8/AC-9: Display for the title and stat numbers, Label for stat labels, buttons and badges, Body for sentences', async () => {
@@ -103,8 +104,8 @@ describe('PlanDetailsScreen theme', () => {
     expect(flat(screen.getAllByText('Shooting Fundamentals')[1]).fontFamily).toBe(FONT_FAMILY.display);
     expect(flat(screen.getAllByText('Shooting Fundamentals')[0]).fontFamily).toBe(FONT_FAMILY.display);
     ['30', '1', '9999'].forEach((n) => expect(flat(screen.getAllByText(n)[0]).fontFamily).toBe(FONT_FAMILY.display));
-    ['minutes', 'tasks', 'XP'].forEach((l) => expect(style(l).fontFamily).toBe(FONT_FAMILY.label));
-    expect(style('Start Training').fontFamily).toBe(FONT_FAMILY.label);
+    ['minutes', 'tasks', 'STEAM'].forEach((l) => expect(style(l).fontFamily).toBe(FONT_FAMILY.label));
+    expect(style('FULL STEAM AHEAD').fontFamily).toBe(FONT_FAMILY.display);
     expect(style('Add').fontFamily).toBe(FONT_FAMILY.label);
     expect(style('hard').fontFamily).toBe(FONT_FAMILY.label);
     expect(style('Training Tasks').fontFamily).toBe(FONT_FAMILY.label);
@@ -142,7 +143,7 @@ describe('PlanDetailsScreen theme', () => {
   it('AC-6: small orange or red text sits on Coal Black, never on Iron, and every pair meets AA', async () => {
     await mount();
     const pairs = [
-      ['Start Training', Colors.onPrimary, Colors.primary],
+      ['FULL STEAM AHEAD', Colors.onPrimary, Colors.primary],
       ['Add', Colors.text, Colors.card],
       ['hard', Colors.textSecondary, Colors.background],
       ['basketball', Colors.primary, Colors.background],

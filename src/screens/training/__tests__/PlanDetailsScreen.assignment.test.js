@@ -81,18 +81,18 @@ describe('PlanDetailsScreen assignments', () => {
   afterEach(() => jest.restoreAllMocks());
 
   describe('Update is offered only to people who may change the assignment', () => {
-    it('AC-1: the assigner sees Update and Start Training', async () => {
+    it('AC-1: the assigner sees Update and FULL STEAM AHEAD', async () => {
       assignmentApi.checkProgramAssignment.mockResolvedValue(personal(ME));
       await renderScreen();
       expect(await screen.findByText('Update')).toBeOnTheScreen();
-      expect(screen.getByText('Start Training')).toBeOnTheScreen();
+      expect(screen.getByText('FULL STEAM AHEAD')).toBeOnTheScreen();
     });
 
-    it('AC-2: someone else assigned it, so only Start Training shows and the label stays', async () => {
+    it('AC-2: someone else assigned it, so only FULL STEAM AHEAD shows and the label stays', async () => {
       assignmentApi.checkProgramAssignment.mockResolvedValue(personal(COACH));
       await renderScreen();
-      expect(await screen.findByText('Personal Assignment')).toBeOnTheScreen();
-      expect(screen.getByText('Start Training')).toBeOnTheScreen();
+      expect(await screen.findByText('My plan')).toBeOnTheScreen();
+      expect(screen.getByText('FULL STEAM AHEAD')).toBeOnTheScreen();
       expect(screen.queryByText('Update')).not.toBeOnTheScreen();
       expect(screen.queryByText('Add')).not.toBeOnTheScreen();
     });
@@ -107,7 +107,7 @@ describe('PlanDetailsScreen assignments', () => {
     it.each([[null], [undefined]])('AC-4: assignedBy %p (legacy row) gives a non-admin no Update', async (assignedBy) => {
       assignmentApi.checkProgramAssignment.mockResolvedValue(personal(assignedBy));
       await renderScreen();
-      expect(await screen.findByText('Personal Assignment')).toBeOnTheScreen();
+      expect(await screen.findByText('My plan')).toBeOnTheScreen();
       expect(screen.queryByText('Update')).not.toBeOnTheScreen();
     });
 
@@ -120,12 +120,12 @@ describe('PlanDetailsScreen assignments', () => {
   });
 
   describe('regressions', () => {
-    it('AC-5: with no assignment the footer shows Add and Start Training, and saving creates a personal assignment', async () => {
+    it('AC-5: with no assignment the footer shows Add and FULL STEAM AHEAD, and saving creates a personal assignment', async () => {
       assignmentApi.checkProgramAssignment.mockResolvedValue(unassigned);
       assignmentApi.createAssignment.mockResolvedValue({ assignmentId: 'a-new' });
       await renderScreen();
       expect(await screen.findByText('Add')).toBeOnTheScreen();
-      expect(screen.getByText('Start Training')).toBeOnTheScreen();
+      expect(screen.getByText('FULL STEAM AHEAD')).toBeOnTheScreen();
 
       fireEvent.press(screen.getByText('Add'));
       fireEvent.press(await screen.findByText('Save'));
@@ -137,15 +137,15 @@ describe('PlanDetailsScreen assignments', () => {
       expect(alertSpy).toHaveBeenCalledWith('Success', 'Training plan added to your schedule');
     });
 
-    it('AC-5: a team assignment shows only Start Training', async () => {
+    it('AC-5: a team assignment shows only FULL STEAM AHEAD', async () => {
       assignmentApi.checkProgramAssignment.mockResolvedValue({
         isAssigned: true,
         assignmentType: 'team',
         assignment: { assignmentId: 'a-2', assignedToTeam: 'team-1', assignedBy: ME },
       });
       await renderScreen();
-      expect(await screen.findByText('Team Assignment')).toBeOnTheScreen();
-      expect(screen.getByText('Start Training')).toBeOnTheScreen();
+      expect(await screen.findByText('HomeWork')).toBeOnTheScreen();
+      expect(screen.getByText('FULL STEAM AHEAD')).toBeOnTheScreen();
       expect(screen.queryByText('Update')).not.toBeOnTheScreen();
       expect(screen.queryByText('Add')).not.toBeOnTheScreen();
     });
