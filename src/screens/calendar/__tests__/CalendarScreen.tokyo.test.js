@@ -42,7 +42,7 @@ describe('Calendar east of UTC', () => {
     assignmentApi.getUserAssignments.mockResolvedValue([A1, A2]);
     render(<CalendarScreen navigation={{ navigate: jest.fn() }} />);
     await act(async () => {});
-    expect(screen.queryByText('No assignments found')).toBeNull();
+    expect(screen.queryByText('No HomeWork yet')).toBeNull();
     expect(screen.getByText('Today')).toBeTruthy();
     expect(screen.getByText('1 event')).toBeTruthy();
     expect(screen.getAllByText('Speed Ladder')).toHaveLength(1);

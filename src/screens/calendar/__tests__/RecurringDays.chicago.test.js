@@ -109,7 +109,7 @@ describe('recurring assignments, Calendar and Home agree (America/Chicago)', () 
     expect(screen.queryByText('TODAY')).toBeNull();
     screen.unmount();
     await mountCalendar([w]);
-    expect(screen.getByText('No assignments found')).toBeTruthy();
+    expect(screen.getByText('No HomeWork yet')).toBeTruthy();
   });
 
   it('AC-5: a daily assignment with no weekdays shows TODAY on Home and five days in the Calendar', async () => {
@@ -193,7 +193,7 @@ describe('recurring assignments, Calendar and Home agree (America/Chicago)', () 
     expect(screen.getByText('Nothing scheduled yet')).toBeTruthy();
     screen.unmount();
     await mountCalendar(bad);
-    expect(screen.getByText('No assignments found')).toBeTruthy();
+    expect(screen.getByText('No HomeWork yet')).toBeTruthy();
   });
 
   it('AC-13: a bad end date is treated as no end date', async () => {

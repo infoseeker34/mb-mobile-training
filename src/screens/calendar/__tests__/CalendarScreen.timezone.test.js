@@ -61,7 +61,7 @@ afterEach(() => {
 describe('Calendar on the coach\'s day (America/Chicago)', () => {
   it('AC-6: today\'s assignment shows under Today with 1 event; cancelled copy left out', async () => {
     await mount([A1, A2]);
-    expect(screen.queryByText('No assignments found')).toBeNull();
+    expect(screen.queryByText('No HomeWork yet')).toBeNull();
     expect(screen.getByText('Today')).toBeTruthy();
     expect(screen.getByText('1 event')).toBeTruthy();
     expect(screen.getAllByText('Speed Ladder')).toHaveLength(1);
@@ -89,12 +89,12 @@ describe('Calendar on the coach\'s day (America/Chicago)', () => {
 
   it('AC-9: the default "today" filter drops yesterday', async () => {
     await mount([{ ...A2, startDate: '2026-11-29T00:00:00.000Z' }]);
-    expect(screen.getByText('No assignments found')).toBeTruthy();
+    expect(screen.getByText('No HomeWork yet')).toBeTruthy();
   });
 
   it('AC-9: "all" shows yesterday', async () => {
     await mount([{ ...A2, startDate: '2026-11-29T00:00:00.000Z' }], { filter: 'All' });
-    expect(screen.queryByText('No assignments found')).toBeNull();
+    expect(screen.queryByText('No HomeWork yet')).toBeNull();
     expect(screen.getByText('Sunday, Nov 29')).toBeTruthy();
   });
 

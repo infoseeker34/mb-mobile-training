@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { render, screen, fireEvent, act } from '@testing-library/react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Glyph from '../../../components/common/Glyph';
 import CalendarScreen, { getEventStyle } from '../CalendarScreen';
 import assignmentApi from '../../../services/api/assignmentApi';
 import Colors from '../../../constants/Colors';
@@ -145,8 +146,8 @@ describe('Calendar: dark theme (BR-S7 AC-1)', () => {
 
   it('AC-1: empty state uses Steam Grey on Coal Black', async () => {
     await mount([]);
-    expect(style('No assignments found').color).toBe(Colors.textSecondary);
-    expect(style('Your coach will assign training plans soon').color).toBe(Colors.textSecondary);
+    expect(style('No HomeWork yet').color).toBe(Colors.textSecondary);
+    expect(style('Your coach will add some soon').color).toBe(Colors.textSecondary);
   });
 
   it('AC-1: a done item keeps a Signal Green check', async () => {
@@ -167,14 +168,14 @@ describe('Calendar: item type colours (BR-S7 AC-4)', () => {
 
   it('AC-4: listed items show those colours on icon and type badge; the org colour never recolours them', async () => {
     await mount();
-    const team = icons().find((i) => i.props.name === 'people');
+    const team = screen.UNSAFE_getAllByType(Glyph).find((g) => g.props.name === 'homework');
     const personal = icons().find((i) => i.props.name === 'barbell');
     expect(team.props.color).toBe(Colors.primary);
     expect(personal.props.color).toBe(Colors.textSecondary);
     // Small orange text sits on Coal Black, never Iron
-    const teamBadge = screen.getAllByText('Team').find((t) => flat(t).color === Colors.primary);
+    const teamBadge = screen.getAllByText('HomeWork').find((t) => flat(t).color === Colors.primary);
     expect(up(teamBadge, 'backgroundColor')).toBe(Colors.background);
-    const personalBadge = screen.getAllByText('Personal').find((t) => flat(t).color === Colors.textSecondary);
+    const personalBadge = screen.getAllByText('My plan').find((t) => flat(t).color === Colors.textSecondary);
     expect(up(personalBadge, 'backgroundColor')).toBe(Colors.background);
     icons().forEach((i) => expect(i.props.color).not.toBe(PURPLE));
   });
@@ -202,7 +203,7 @@ describe('Calendar: type roles (BR-S4 AC-1)', () => {
     expect(style('Tomorrow').fontFamily).toBe(FONT_FAMILY.label);
     expect(style('Filter').fontFamily).toBe(FONT_FAMILY.label);
     expect(style(' 30 min').fontFamily).toBe(FONT_FAMILY.body);
-    expect(screen.getAllByText('Team').some((t) => flat(t).fontFamily === FONT_FAMILY.label)).toBe(true);
+    expect(screen.getAllByText('HomeWork').some((t) => flat(t).fontFamily === FONT_FAMILY.label)).toBe(true);
     fireEvent.press(screen.getByText('Filter'));
     expect(style('Event Type').fontFamily).toBe(FONT_FAMILY.label);
     expect(style('Next Week').fontFamily).toBe(FONT_FAMILY.label);
@@ -219,10 +220,12 @@ describe('Calendar: structure is unchanged (AC-T10)', () => {
   // Numbers measured on develop before the reskin (icon glyphs render as Text too).
   it('AC-T10: same Text nodes, buttons and sections as before the reskin', async () => {
     await mount();
-    expect(countTexts()).toBe(72);
+    // 5 team items each swapped an Ionicons glyph (a Text node) for an SVG Glyph: 72 -> 67, 84 -> 79.
+    expect(screen.getAllByText('HomeWork')).toHaveLength(5);
+    expect(countTexts()).toBe(67);
     expect(screen.UNSAFE_getAllByType(require('react-native').TouchableOpacity)).toHaveLength(8);
     fireEvent.press(screen.getByText('Filter'));
-    expect(countTexts()).toBe(84);
+    expect(countTexts()).toBe(79);
     expect(screen.UNSAFE_getAllByType(require('react-native').TouchableOpacity)).toHaveLength(15);
   });
 });
