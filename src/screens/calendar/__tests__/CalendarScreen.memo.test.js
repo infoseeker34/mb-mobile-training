@@ -46,7 +46,7 @@ afterEach(() => {
 const open = async (assignments) => {
   assignmentApi.getUserAssignments.mockResolvedValue(assignments);
   render(<CalendarScreen navigation={nav} />);
-  await waitFor(() => expect(screen.queryByText('Loading assignments...')).toBeNull());
+  await waitFor(() => expect(screen.queryByText('Loading your schedule...')).toBeNull());
 };
 const chooseChip = (label) => {
   if (screen.queryAllByText('Event Type').length === 0) fireEvent.press(screen.getByText('Filter'));
@@ -91,7 +91,7 @@ describe('Calendar recomputes only when events, filters or the day change', () =
     ]);
     const initial = data();
     expect(initial.length).toBe(3);
-    chooseChip('Personal');
+    chooseChip('My plan');
     const typed = data();
     expect(typed).not.toBe(initial);
     expect(typed).toEqual([localToday(), addDays(localToday(), 10)]);

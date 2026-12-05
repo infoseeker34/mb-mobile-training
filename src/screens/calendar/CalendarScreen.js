@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import Glyph from '../../components/common/Glyph';
 import { useAuth } from '../../contexts/AuthContext';
 import assignmentApi from '../../services/api/assignmentApi';
 import Colors from '../../constants/Colors';
@@ -68,9 +69,9 @@ export const expandRecurringAssignment = (assignment, today = localToday()) => {
 export const getEventStyle = (type) => {
   switch (type) {
     case 'training':
-      return { iconName: 'barbell', color: Colors.textSecondary, label: 'Personal' };
+      return { iconName: 'barbell', color: Colors.textSecondary, label: 'My plan' };
     case 'team':
-      return { iconName: 'people', color: Colors.primary, label: 'Team' };
+      return { iconName: 'people', glyph: 'homework', color: Colors.primary, label: 'HomeWork' };
     case 'event':
       return { iconName: 'calendar', color: Colors.border, label: 'Event' };
     default:
@@ -155,7 +156,7 @@ const CalendarScreen = ({ navigation }) => {
       
     } catch (err) {
       console.error('Error fetching assignments:', err);
-      setError(err.message || 'Failed to load assignments');
+      setError(err.message || "Couldn't load your schedule");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -267,7 +268,7 @@ const CalendarScreen = ({ navigation }) => {
                 style={{ marginRight: 4 }}
               />
               <Text style={[styles.filterChipText, filters.eventTypes.includes('training') && styles.filterChipTextActive]}>
-                Personal
+                My plan
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -281,7 +282,7 @@ const CalendarScreen = ({ navigation }) => {
                 style={{ marginRight: 4 }}
               />
               <Text style={[styles.filterChipText, filters.eventTypes.includes('team') && styles.filterChipTextActive]}>
-                Team
+                HomeWork
               </Text>
             </TouchableOpacity>
           </View>
@@ -292,7 +293,7 @@ const CalendarScreen = ({ navigation }) => {
           <Text style={styles.filterSectionTitle}>Team</Text>
           <View style={styles.filterChips}>
             {teams.length === 0 ? (
-              <Text style={styles.noTeamsText}>No team assignments</Text>
+              <Text style={styles.noTeamsText}>No HomeWork</Text>
             ) : (
               teams.map(team => (
               <TouchableOpacity
@@ -381,7 +382,9 @@ const CalendarScreen = ({ navigation }) => {
         }}
       >
         <View style={styles.eventIconContainer}>
-          <Ionicons name={style.iconName} size={20} color={style.color} />
+          {style.glyph
+            ? <Glyph name={style.glyph} size={20} color={style.color} />
+            : <Ionicons name={style.iconName} size={20} color={style.color} />}
         </View>
         
         <View style={styles.eventContent}>
@@ -529,7 +532,7 @@ const CalendarScreen = ({ navigation }) => {
           loading ? (
             <View style={styles.loadingContainer}>
               <ActivityIndicator size="large" color={Colors.primary} />
-              <Text style={styles.loadingText}>Loading assignments...</Text>
+              <Text style={styles.loadingText}>Loading your schedule...</Text>
             </View>
           ) : error ? (
             <View style={styles.errorContainer}>
@@ -542,9 +545,9 @@ const CalendarScreen = ({ navigation }) => {
           ) : (
             <View style={styles.emptyState}>
               <Ionicons name="calendar-outline" size={64} color={Colors.textSecondary} />
-              <Text style={styles.emptyStateText}>No assignments found</Text>
+              <Text style={styles.emptyStateText}>No HomeWork yet</Text>
               <Text style={styles.emptyStateSubtext}>
-                {hasActiveFilters ? 'Try adjusting your filters' : 'Your coach will assign training plans soon'}
+                {hasActiveFilters ? 'Try adjusting your filters' : 'Your coach will add some soon'}
               </Text>
             </View>
           )

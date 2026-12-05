@@ -37,7 +37,7 @@ afterEach(() => jest.restoreAllMocks());
 const open = async (assignments) => {
   assignmentApi.getUserAssignments.mockResolvedValue(assignments);
   render(<CalendarScreen navigation={nav} />);
-  await waitFor(() => expect(screen.queryByText('Loading assignments...')).toBeNull());
+  await waitFor(() => expect(screen.queryByText('Loading your schedule...')).toBeNull());
 };
 
 // Scroll the list to the very end, as a player would, until no new sections appear.
@@ -124,7 +124,7 @@ describe('Calendar with ordinary assignments', () => {
 
   it('AC-5: empty state', async () => {
     await open([]);
-    expect(screen.getByText('No assignments found')).toBeTruthy();
+    expect(screen.getByText('No HomeWork yet')).toBeTruthy();
   });
 
   it('AC-5: error state with Retry reloads', async () => {
@@ -139,7 +139,7 @@ describe('Calendar with ordinary assignments', () => {
   it('AC-5: loading state shows while fetching', async () => {
     assignmentApi.getUserAssignments.mockReturnValue(new Promise(() => {}));
     render(<CalendarScreen navigation={nav} />);
-    expect(screen.getByText('Loading assignments...')).toBeTruthy();
+    expect(screen.getByText('Loading your schedule...')).toBeTruthy();
   });
 
   it('AC-5: pull-to-refresh refetches', async () => {
