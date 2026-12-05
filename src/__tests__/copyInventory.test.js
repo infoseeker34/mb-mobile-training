@@ -1,5 +1,9 @@
 import fs from 'fs';
 import path from 'path';
+import { parse } from '@babel/parser';
+import traverseModule from '@babel/traverse';
+
+const traverse = traverseModule.default || traverseModule;
 
 // AC-P4-2 / BR-E3: no retired game word or emoji remains in the athlete app (design 4.6, PRD 6 and 7 rule 6,
 // decision D-05d), and the plain-area files carry no train word.
@@ -20,20 +24,26 @@ const PLAIN_AREAS = [
   /^components\/(InviteDetailModal|OrgSwitcherModal|OrgBrandLogo|AssignmentModal)\.js$/,
 ];
 
-const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '');
-// The user-facing text of a file: string and template literals plus JSX text, with comments and
-// console.* lines and `new Error(` lines (developer errors thrown by the API layer, never rendered; the
-// screens show their own strings) removed, and API paths skipped. Identifiers (handleCelebrate, currentStreak) are not text.
+// The user-facing text of a file, read from the syntax tree: every string literal, template-literal chunk
+// and JSX text. Comments and identifiers (handleCelebrate, currentStreak) are not text. Skipped by AST
+// position: arguments of console.*(), of `new Error(...)` (developer errors thrown by the API layer, never
+// rendered; the screens show their own strings), import sources, require() arguments, and API paths.
+const isConsoleCall = (n) => n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && n.callee.object.name === 'console';
+const isNewError = (n) => n.type === 'NewExpression' && n.callee.name === 'Error';
+const isRequire = (n) => n.type === 'CallExpression' && n.callee.name === 'require';
 export const userText = (source) => {
-  const code = stripComments(source).split('\n').filter((l) => !/\bconsole\.\w+\(|\bnew Error\(/.test(l)).join('\n');
+  const ast = parse(source, { sourceType: 'module', plugins: ['jsx'] });
   const out = [];
-  const literal = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g;
-  let m;
-  while ((m = literal.exec(code))) out.push(m[1] ?? m[2] ?? m[3]);
-  // JSX text runs from a `>` or `}` to the next `<` or `{`; after a `}` it can also be object-literal code.
-  const jsx = /([>}])([^<>{}]+)(?=[<{])/g;
-  while ((m = jsx.exec(code))) if (m[1] === '>' || !/[;=()]|^\s*[,.]|:\s*$|^\s*async\b/.test(m[2])) out.push(m[2]);
-  return out.map((t) => t.replace(/\$\{[^}]*\}/g, '').replace(/\s+/g, ' ').trim()).filter((t) => t && !t.startsWith('/'));
+  const add = (path, text) => {
+    if (path.findParent((p) => isConsoleCall(p.node) || isNewError(p.node) || isRequire(p.node) || p.isImportDeclaration())) return;
+    out.push(text);
+  };
+  traverse(ast, {
+    StringLiteral: (path) => add(path, path.node.value),
+    TemplateElement: (path) => add(path, path.node.value.cooked ?? path.node.value.raw),
+    JSXText: (path) => add(path, path.node.value),
+  });
+  return out.map((t) => t.replace(/\s+/g, ' ').trim()).filter((t) => t && !t.startsWith('/'));
 };
 
 const walk = (dir) =>
@@ -88,10 +98,30 @@ describe('AC-P4-2: copy guard scans the app', () => {
     });
   });
 
-  it('AC-P4-2: the extractor sees literals and JSX text, not comments, logs or identifiers', () => {
-    const sample = `// "Celebrate" here\n const handleCelebrate = () => {}; console.log('Streak');\n const a = 'Hello'; <Text>⏱️ {n} min</Text> <Text>Day Streak</Text>`;
+  it('AC-P4-2: the extractor sees literals and JSX text, not comments, logs, errors, imports or identifiers', () => {
+    const sample = `import x from 'Celebrate-lib';\n// "Celebrate" here\n const handleCelebrate = () => {}; console.log('Streak', \`XP \${a}\`); const e = new Error(m || 'Failed XP'); const r = require('Level'); const u = '/api/streak';\n const a = 'Hello'; const j = <><Text>⏱️ {n} min</Text><Text>Day Streak</Text></>;`;
     expect(userText(sample)).toEqual(['Hello', '⏱️', 'min', 'Day Streak']);
     expect(userText('const s = { celebrateButton: {}, b: 1 }; const t = `${level}, station`;')).toEqual([', station']);
+  });
+
+  // The verifier's bypasses: JSX text after a {expression} that the earlier regex extractor skipped.
+  it.each([
+    ['<Text>{teamName} XP (bonus)</Text>', 'XP (bonus)'],
+    ['<Text>{teamName} Level up (now)</Text>', 'Level up (now)'],
+    ['<Text>{n} Level:</Text>', 'Level:'],
+    ['<Text>{a}, Day Streak</Text>', ', Day Streak'],
+    ['<Text>{n}. Celebrate!</Text>', '. Celebrate!'],
+    ['<Text>{n} 🏆 (today)</Text>', '🏆 (today)'],
+    ['<Text>{n} min ⏱ (est.)</Text>', 'min ⏱ (est.)'],
+    ['<Text>{a} x = 1; y</Text>', 'x = 1; y'],
+  ])('AC-P4-2: the extractor returns text after an expression: %s', (src, text) => {
+    expect(userText(src)).toContain(text);
+  });
+
+  it('AC-P4-2: each bypass is caught by the guard rules', () => {
+    const hit = (src) => findings(userText(src), path.join(SRC, 'x.js'), [...RETIRED, ...RETIRED_OUTSIDE_PLAIN]).length + emojiFindings(userText(src), path.join(SRC, 'x.js'), [...RULE6_EMOJI, ...D05D_EMOJI]).length;
+    ['<Text>{t} XP (bonus)</Text>', '<Text>{t} Level up (now)</Text>', '<Text>{n} Level:</Text>', '<Text>{a}, Day Streak</Text>',
+      '<Text>{n}. Celebrate!</Text>', '<Text>{n} 🏆 (today)</Text>', '<Text>{n} min ⏱ (est.)</Text>'].forEach((src) => expect(hit(src)).toBeGreaterThan(0));
   });
 });
 
