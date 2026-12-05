@@ -25,6 +25,18 @@ npm start          # expo start — press i for iOS simulator, w for web
 Requires `mb-cloud-services` (the backend) running locally on `:3050`. See
 `docs/WIKI.md` for full setup, OAuth configuration, and troubleshooting.
 
+## Brand assets (interim)
+
+Sources live in `mb-operating-system/requirements/initiatives/branding/source/assets/`. These files are placeholders until the final artwork lands; BR-S20 replaces them.
+
+| File | Source | How it was made | Status |
+|---|---|---|---|
+| `assets/brand/mark.png` | `app-icon.png` | copy | interim (BR-S20 replaces) |
+| `assets/brand/mascot.png` | `mascot-full.png` | resized to 600 px tall | interim (BR-S20 replaces) |
+| `assets/icon.png` | `app-icon.png` | 1024x1024, transparent corners flattened onto `#050505`, no alpha, palette-optimised | interim (BR-S20 replaces) |
+| `assets/adaptive-icon.png` | `app-icon.png` | 1024x1024 `#050505` canvas, icon scaled into the central 61% (Android safe zone), palette-optimised | interim (BR-S20 replaces) |
+| `assets/splash.png` | `mascot-full.png` | 1024x1024 `#050505` canvas, whole mascot inside the central circle (Android 12+ masks the splash to a circle), palette-optimised | interim (BR-S20 replaces) |
+
 ## License
 
 Proprietary - Magic Board, Inc.
