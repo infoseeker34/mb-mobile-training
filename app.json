@@ -6,20 +6,33 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
-    "splash": {
-      "resizeMode": "contain",
-      "backgroundColor": "#0b3d91"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.magicboard.training"
     },
     "android": {
-      "package": "com.magicboard.training"
+      "package": "com.magicboard.training",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#050505"
+      }
     },
     "scheme": "mbtraining",
     "plugins": [
-      "expo-audio"
-    ]
+      "expo-audio",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "backgroundColor": "#050505",
+          "imageWidth": 200,
+          "resizeMode": "contain"
+        }
+      ]
+    ],
+    "icon": "./assets/icon.png",
+    "web": {
+      "favicon": "./assets/brand/mark.png"
+    }
   }
 }
