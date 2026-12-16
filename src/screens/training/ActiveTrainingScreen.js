@@ -18,6 +18,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import YoutubePlayer from 'react-native-youtube-iframe';
 import DirectVideoPlayer from '../../components/common/DirectVideoPlayer';
+import ProtectedVideoPlayer from '../../components/common/ProtectedVideoPlayer';
+import { protectedVideoOf } from '../../components/common/protectedMedia';
 import { useAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import apiClient from '../../services/api/apiClient';
 import planApi from '../../services/api/planApi';
@@ -233,9 +235,12 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   const isDirectVideoUrl = (url) => typeof url === 'string' && /^https:\/\/\S+$/i.test(url);
 
   // Media decision: media[0].kind when the server sends media, else primaryVideoUrl (older API).
-  // Returns { kind: 'youtube', id } or { kind: 'direct', url }, or null (any other URL, http:,
-  // Vimeo or unknown kind counts as no media).
+  // Returns { kind: 'youtube', id }, { kind: 'direct', url } or { kind: 'protected', mediaId } (an
+  // official video, played through a playback link), or null (any other URL, http:, Vimeo or
+  // unknown kind counts as no media).
   const getPlayableMedia = (task) => {
+    const official = protectedVideoOf(task);
+    if (official) return { kind: 'protected', mediaId: official.mediaId };
     const first = Array.isArray(task?.media) ? task.media[0] : null;
     if (first && first.kind !== 'video') return null;
     const url = first ? (first.url || task.primaryVideoUrl) : task?.primaryVideoUrl;
@@ -640,6 +645,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   const currentVideoKey = `video-${currentTaskIndex}-${videoKey}`;
   const showDirect = media?.kind === 'direct' && failedVideoKey !== currentVideoKey;
   const showYouTube = media?.kind === 'youtube';
+  const showProtected = media?.kind === 'protected';
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
@@ -679,7 +685,18 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
         </View>
 
         {/* Optimized Video Player, or the instructions card when there is nothing to play */}
-        {!showDirect && !showYouTube && renderInstructionsCard(currentTask)}
+        {!showDirect && !showYouTube && !showProtected && renderInstructionsCard(currentTask)}
+        {showProtected && (
+          <ProtectedVideoPlayer
+            key={`protected-${currentTaskIndex}-${media.mediaId}`}
+            mediaId={media.mediaId}
+            programId={planData?.programId || programId}
+            label={`Task video: ${currentTask.name}`}
+            containerStyle={styles.videoContainer}
+            style={styles.directVideo}
+            fallback={renderInstructionsCard(currentTask)}
+          />
+        )}
         {showDirect && (
           <View style={styles.videoContainer}>
             <DirectVideoPlayer

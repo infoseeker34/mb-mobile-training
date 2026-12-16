@@ -20,6 +20,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Glyph from '../../components/common/Glyph';
+import { protectedVideoOf } from '../../components/common/protectedMedia';
+import { getPlaybackLink } from '../../services/api/playbackApi';
 import YoutubePlayer from 'react-native-youtube-iframe';
 import { useAuth } from '../../contexts/AuthContext';
 import planApi from '../../services/api/planApi';
@@ -180,6 +182,17 @@ const PlanDetailsScreen = ({ route, navigation }) => {
     }
   };
 
+  // An official video has no address of its own: get a short-lived playback link when the player
+  // asks for it (TL P5.10), and say so if that fails.
+  const openProtectedVideo = async (mediaId) => {
+    try {
+      const { url } = await getPlaybackLink(mediaId, programId);
+      await Linking.openURL(url);
+    } catch (error) {
+      Alert.alert('Error', "We couldn't open this video right now. Please try again.");
+    }
+  };
+
   const renderIntroVideo = () => {
     if (!planData.introVideoUrl) {
       console.log('No introVideoUrl found');
@@ -284,10 +297,14 @@ const PlanDetailsScreen = ({ route, navigation }) => {
           </View>
         )}
 
-        {task.primaryVideoUrl && (
+        {(task.primaryVideoUrl || protectedVideoOf(task)) && (
           <TouchableOpacity
             style={styles.taskVideoButton}
-            onPress={() => openVideo(task.primaryVideoUrl)}
+            onPress={() => {
+              const official = protectedVideoOf(task);
+              if (official) openProtectedVideo(official.mediaId);
+              else openVideo(task.primaryVideoUrl);
+            }}
           >
             <Ionicons name="play-circle-outline" size={20} color={Colors.primary} />
             <Text style={styles.taskVideoButtonText}>Watch Demo</Text>
