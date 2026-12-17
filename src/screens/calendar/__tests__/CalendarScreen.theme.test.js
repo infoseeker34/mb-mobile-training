@@ -32,10 +32,14 @@ const countTexts = () => screen.UNSAFE_getAllByType('Text').length;
 const icons = () => screen.UNSAFE_getAllByType(Ionicons);
 const iconNamed = (name) => icons().find((i) => i.props.name === name);
 
-// An assignment `days` from the device's local today. Its day is the UTC date of `startDate` (TD P2.30),
-// so build that date from the local calendar date, never from `toISOString()` of a local time.
+// Tuesday 15 Dec 2026, 20:00 in Chicago: already Wednesday in UTC, so the local and UTC dates differ.
+const NOW = '2026-12-16T02:00:00.000Z';
+
+// An assignment `days` from the device's local today at NOW (the pinned clock, so the data and the screen
+// agree on "today" whatever the real date). Its day is the UTC date of `startDate` (TD P2.30), so build
+// that date from the local calendar date, never from `toISOString()` of a local time.
 const at = (days) => {
-  const d = new Date();
+  const d = new Date(NOW);
   d.setDate(d.getDate() + days);
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T15:00:00.000Z`;
@@ -50,9 +54,6 @@ const mount = async (assignments = [TEAM, PERSONAL, DONE]) => {
   await act(async () => {});
   return r;
 };
-
-// Tuesday 15 Dec 2026, 20:00 in Chicago: already Wednesday in UTC, so the local and UTC dates differ.
-const NOW = '2026-12-16T02:00:00.000Z';
 
 beforeEach(() => {
   expect(new Date(NOW).getDate()).not.toBe(new Date(NOW).getUTCDate());
