@@ -1,3 +1,7 @@
+/**
+ * @jest-timezone America/Chicago
+ */
+
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { render, screen, fireEvent, act } from '@testing-library/react-native';
@@ -28,10 +32,17 @@ const countTexts = () => screen.UNSAFE_getAllByType('Text').length;
 const icons = () => screen.UNSAFE_getAllByType(Ionicons);
 const iconNamed = (name) => icons().find((i) => i.props.name === name);
 
+// Tuesday 15 Dec 2026, 20:00 in Chicago: already Wednesday in UTC, so the local and UTC dates differ.
+const NOW = '2026-12-16T02:00:00.000Z';
+
+// An assignment `days` from the device's local today at NOW (the pinned clock, so the data and the screen
+// agree on "today" whatever the real date). Its day is the UTC date of `startDate` (TD P2.30), so build
+// that date from the local calendar date, never from `toISOString()` of a local time.
 const at = (days) => {
-  const d = new Date();
+  const d = new Date(NOW);
   d.setDate(d.getDate() + days);
-  return d.toISOString().split('T')[0] + 'T15:00:00.000Z';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T15:00:00.000Z`;
 };
 const TEAM = { assignmentId: 't1', programName: 'Team passing', isRecurring: false, assignmentType: 'team', status: 'active', teamId: 'tm1', teamName: 'U12 Blue', assignedByName: 'Coach Dana', isAllDay: true, startDate: at(1), duration: 30 };
 const PERSONAL = { assignmentId: 'p1', programName: 'Solo dribbling', isRecurring: false, assignmentType: 'personal', status: 'active', isAllDay: true, startDate: at(2), duration: 20 };
@@ -45,10 +56,18 @@ const mount = async (assignments = [TEAM, PERSONAL, DONE]) => {
 };
 
 beforeEach(() => {
+  expect(new Date(NOW).getDate()).not.toBe(new Date(NOW).getUTCDate());
+  jest.useFakeTimers({
+    now: new Date(NOW),
+    doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'nextTick', 'queueMicrotask'],
+  });
   jest.spyOn(console, 'log').mockImplementation(() => {});
   jest.spyOn(console, 'error').mockImplementation(() => {});
 });
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
 
 const textPairs = () => {
   const out = [];
