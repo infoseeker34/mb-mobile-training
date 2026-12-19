@@ -185,6 +185,7 @@ describe('ActiveTrainingScreen theme: summary', () => {
     fireEvent.press(screen.getByText('icon:play'));
     tick(30);
     fireEvent.press(screen.getByText('Finish'));
+    tick(1); // past the double-tap guard (IT P5.4)
     fireEvent.press(screen.getByText('Skip'));
     await act(async () => { jest.advanceTimersByTime(2000); });
     const note = screen.getByText('1 task skipped');
