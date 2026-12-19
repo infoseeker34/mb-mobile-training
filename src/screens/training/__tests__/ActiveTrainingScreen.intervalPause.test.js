@@ -315,6 +315,7 @@ describe('skip and double taps', () => {
     fireEvent.press(screen.getByText('Skip'));
     await advance(100);
     expect(text('Task 2/2')).toBeOnTheScreen();
+    await advance(500); // past the double-tap guard (IT P5.4)
     fireEvent.press(screen.getByText('Skip'));
     await advance(100);
     expect(sentPerformance()[0]).toMatchObject({ completed: false, skipped: true });

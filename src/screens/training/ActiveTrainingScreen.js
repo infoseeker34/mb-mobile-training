@@ -37,6 +37,8 @@ import useIntervalCues from './useIntervalCues';
 import IntervalPanel from './IntervalPanel';
 import { intervalsOf, summaryOf, totalClockOf, visibleReps } from './intervalDisplay';
 
+const DOUBLE_TAP_GUARD_MS = 500; // taps on Finish or Skip this soon after an item ended are ignored
+
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const VIDEO_HEIGHT = SCREEN_WIDTH * 0.5; // Optimized for space usage
 
@@ -104,6 +106,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   const timeRemainingRef = useRef(0);
   const timerStartedRef = useRef(false);
   const minutesTrainedRef = useRef({}); // itemKey -> minutes trained, filled as items end
+  const lastEndedAtRef = useRef(0); // when an item last ended: taps just after it are a double tap, not the next item's
   const endedItemsRef = useRef(new Set()); // itemKeys already completed or skipped: each ends once
   const autoFinishRef = useRef(null); // pending auto-finish timeout after the timer hits 0
   const sessionRecordsRef = useRef(null); // the session-start records (exact durations of interval items)
@@ -414,6 +417,11 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     clearTimeout(autoFinishRef.current);
     autoFinishRef.current = null;
     if (!currentTask || endedItemsRef.current.has(itemKey(currentTask))) return false;
+    // A second tap that lands after the screen moved on would end the next item; it can't be
+    // a deliberate finish that fast.
+    const now = Date.now();
+    if (now - lastEndedAtRef.current < DOUBLE_TAP_GUARD_MS) return false;
+    lastEndedAtRef.current = now;
     endedItemsRef.current.add(itemKey(currentTask));
     return true;
   };
@@ -578,6 +586,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     timerStartedRef.current = false;
     minutesTrainedRef.current = {};
     endedItemsRef.current = new Set();
+    lastEndedAtRef.current = 0;
     await startTrainingSession();
   };
 
