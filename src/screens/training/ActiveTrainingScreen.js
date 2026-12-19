@@ -13,7 +13,8 @@ import {
   ActivityIndicator,
   Dimensions,
   ScrollView,
-  AppState
+  AppState,
+  AccessibilityInfo
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -104,6 +105,9 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   const minutesTrainedRef = useRef({}); // itemKey -> minutes trained, filled as items end
   const endedItemsRef = useRef(new Set()); // itemKeys already completed or skipped: each ends once
   const autoFinishRef = useRef(null); // pending auto-finish timeout after the timer hits 0
+  const sessionRecordsRef = useRef(null); // the session-start records (exact durations of interval items)
+  const completedSessionRef = useRef(null); // sessionId already sent to /complete: sent once only
+  const pauseRef = useRef(null); // latest pauseIntervals, for the AppState listener
   
   // Audio players using expo-audio
   const player30s = useAudioPlayer(require('../../assets/sounds/beep.mp3'));
@@ -157,7 +161,13 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     };
     keepScreenOn();
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') keepScreenOn();
+      if (state === 'active') {
+        keepScreenOn();
+      } else {
+        // Leaving the app (background, lock, a hidden tab on web) pauses an interval task in the
+        // phase and second where it left; coming back does not resume it (IT P3.4).
+        pauseRef.current?.();
+      }
     });
     return () => {
       released = true;
@@ -351,13 +361,28 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     }
   };
 
+  const pauseIntervals = () => {
+    intervalClock.pause();
+    setTimerPaused(true);
+    attempt(() => AccessibilityInfo.announceForAccessibility?.('Paused')).catch(() => {});
+  };
+
+  // Only a running interval task pauses when the app is left.
+  pauseRef.current = () => {
+    if (currentIntervals && timerActive && !timerPaused) pauseIntervals();
+  };
+
   const toggleTimer = () => {
     if (!timerActive) {
       startTimer();
-    } else {
-      if (currentIntervals) {
-        if (timerPaused) intervalClock.resume(); else intervalClock.pause();
+    } else if (currentIntervals) {
+      if (timerPaused) {
+        intervalClock.resume();
+        setTimerPaused(false);
+      } else {
+        pauseIntervals();
       }
+    } else {
       setTimerPaused(!timerPaused);
     }
   };
@@ -373,21 +398,29 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   };
 
   // Record the minutes the timer actually ran for the item that is ending (0 if it never started).
+  // Returns the seconds trained when the interval clock ran, else null.
   const recordTimeTrained = () => {
     const intervalSeconds = currentIntervals ? intervalClock.trainedSeconds() : null;
-    const trainedSeconds = intervalSeconds !== null
-      ? intervalSeconds
-      : timerStartedRef.current
-        ? Math.max(currentTask.timeTarget * 60 - timeRemainingRef.current, 0)
-        : 0;
+    if (intervalSeconds !== null) {
+      // Work and rest that ran, as exact minutes: the server's 1 s rule then sees what was trained.
+      minutesTrainedRef.current[itemKey(currentTask)] = intervalSeconds / 60;
+      return intervalSeconds;
+    }
+    const trainedSeconds = timerStartedRef.current
+      ? Math.max(currentTask.timeTarget * 60 - timeRemainingRef.current, 0)
+      : 0;
     minutesTrainedRef.current[itemKey(currentTask)] = Math.round((trainedSeconds / 60) * 100) / 100;
+    return null;
   };
 
   const handleSkipTask = () => {
     if (!beginEndingTask()) return;
-    recordTimeTrained();
-    // Add time spent on this task (even if skipped) to total
-    if (taskStartTime) {
+    const intervalSeconds = recordTimeTrained();
+    // Add time spent on this task (even if skipped) to total. Interval tasks count work and rest
+    // that ran, not get-ready or time paused.
+    if (intervalSeconds !== null) {
+      setTotalTrainingTime(prev => prev + intervalSeconds);
+    } else if (taskStartTime) {
       const taskEndTime = new Date();
       const taskDuration = Math.floor((taskEndTime - taskStartTime) / 1000); // seconds
       setTotalTrainingTime(prev => prev + taskDuration);
@@ -405,9 +438,11 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
 
   const handleTaskComplete = () => {
     if (!beginEndingTask()) return;
-    recordTimeTrained();
-    // Add time spent on this task to total
-    if (taskStartTime) {
+    const intervalSeconds = recordTimeTrained();
+    // Add time spent on this task to total (interval tasks: work and rest that ran)
+    if (intervalSeconds !== null) {
+      setTotalTrainingTime(prev => prev + intervalSeconds);
+    } else if (taskStartTime) {
       const taskEndTime = new Date();
       const taskDuration = Math.floor((taskEndTime - taskStartTime) / 1000); // seconds
       setTotalTrainingTime(prev => prev + taskDuration);
@@ -447,6 +482,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
 
       if (response.data.status === 'success') {
         setSessionId(response.data.data.session.sessionId);
+        sessionRecordsRef.current = response.data.data.session.performanceData ?? null;
         setTotalTrainingTime(0);
         console.log('✅ Training session started:', response.data.data.session.sessionId);
       }
@@ -459,6 +495,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
         if (activeSession.programId === planData.programId) {
           console.log('♻️ Reusing existing session for same program:', activeSession.sessionId);
           setSessionId(activeSession.sessionId);
+          sessionRecordsRef.current = activeSession.performanceData ?? null;
           // Reset training time accumulator for resumed session
           setTotalTrainingTime(0);
         } else {
@@ -470,6 +507,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
             const retryResponse = await apiClient.post('/api/gamification/sessions/start', startBody);
             if (retryResponse.data.status === 'success') {
               setSessionId(retryResponse.data.data.session.sessionId);
+              sessionRecordsRef.current = retryResponse.data.data.session.performanceData ?? null;
               setTotalTrainingTime(0);
               console.log('✅ New training session started:', retryResponse.data.data.session.sessionId);
             }
@@ -507,6 +545,8 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   // Start over from the first task once a retried start works.
   const retryStart = async () => {
     setStartFailure(null);
+    completedSessionRef.current = null;
+    sessionRecordsRef.current = null;
     intervalClock.stop();
     setCurrentTaskIndex(0);
     setCompletedTasks([]);
@@ -526,6 +566,11 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
         console.log('No session ID, skipping completion');
         return;
       }
+
+      // Completion is sent once per session (the server replays the first answer anyway), so a
+      // repeated trigger never changes the steam shown (IT-S4 AC-10).
+      if (completedSessionRef.current === sessionId) return;
+      completedSessionRef.current = sessionId;
 
       // Convert accumulated seconds to minutes
       // The server accepts a whole number of minutes from 1 to 1440
@@ -571,6 +616,16 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  // The exact duration the server scores an interval item on: from the session-start record. A
+  // record without it is a plain item (or a session started before the server sent it). Only when
+  // the start response carried no records at all do we use the plan's own figure.
+  const exactDurationOf = (task) => {
+    const records = sessionRecordsRef.current;
+    if (!Array.isArray(records)) return intervalsOf(task) ? task.durationSeconds : null;
+    const mine = records.find(r => (r.planTaskId || r.taskId) === itemKey(task));
+    return mine?.durationSeconds ?? null;
+  };
+
   const calculateStats = () => {
     const totalTasks = tasks.length;
     const completed = completedTasks.length;
@@ -580,6 +635,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     const totalXp = serverXp ?? estimateSessionXP(tasks.map(task => ({
       xpRate: task.xpPerMinute,
       timeTarget: task.timeTarget,
+      durationSeconds: exactDurationOf(task),
       minutes: minutesTrainedRef.current[itemKey(task)] || 0,
       completed: completedTasks.includes(itemKey(task)),
     })));
@@ -791,7 +847,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
               style={styles.timerButton}
               onPress={toggleTimer}
               accessibilityRole="button"
-              accessibilityLabel={!timerActive ? 'Start timer' : (timerPaused ? 'Resume timer' : 'Pause timer')}
+              accessibilityLabel={!timerActive ? 'Start timer' : (timerPaused ? 'Resume' : 'Pause') + (currentIntervals ? ' intervals' : ' timer')}
             >
               <Ionicons 
                 name={!timerActive ? "play" : (timerPaused ? "play" : "pause")} 
