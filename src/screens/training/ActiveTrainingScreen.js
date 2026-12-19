@@ -381,6 +381,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
 
   const pauseIntervals = () => {
     intervalClock.pause();
+    cues.stopSpeech(); // a waiting or running utterance must not talk over the pause
     setTimerPaused(true);
     attempt(() => AccessibilityInfo.announceForAccessibility?.('Paused')).catch(() => {});
   };

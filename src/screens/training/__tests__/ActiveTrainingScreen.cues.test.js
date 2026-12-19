@@ -171,6 +171,20 @@ describe('interval cues on the screen', () => {
   });
 });
 
+describe('pausing', () => {
+  it('AC-4: pausing (button or leaving the app) drops a spoken cue that has not started and stops speech', async () => {
+    await mount(intervalPlan());
+    await startTimer();
+    await advance(5000 + 100); // go sound played, "Round 1, go" waits 300 ms
+    Speech.stop.mockClear();
+    Speech.speak.mockClear();
+    fireEvent.press(screen.getByLabelText('Pause intervals'));
+    await advance(1000);
+    expect(Speech.stop).toHaveBeenCalled();
+    expect(Speech.speak).not.toHaveBeenCalled();
+  });
+});
+
 describe('Voice toggle', () => {
   it('AC-5/AC-12: shown only for an interval task, as a switch labelled "Voice cues", on by default', async () => {
     await mount(intervalPlan());
