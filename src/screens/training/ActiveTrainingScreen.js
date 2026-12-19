@@ -33,6 +33,7 @@ import Typography, { labelFor } from '../../constants/Typography';
 import { useBrandColors } from '../../contexts/BrandThemeContext';
 import { estimateSessionXP, itemKey, serverTotalXP } from './sessionXp';
 import useIntervalClock from './useIntervalClock';
+import useIntervalCues from './useIntervalCues';
 import IntervalPanel from './IntervalPanel';
 import { intervalsOf, summaryOf, totalClockOf, visibleReps } from './intervalDisplay';
 
@@ -115,9 +116,22 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   // Using beep for completion since horn.mp3 is corrupted
   const playerComplete = useAudioPlayer(require('../../assets/sounds/beep.mp3'));
 
+  // Cue sounds for interval tasks (IT P3.5). The complete sound is handleTaskComplete's, as before; the hook only primes it.
+  const playerTick = useAudioPlayer(require('../../assets/sounds/tick.mp3'));
+  const playerGo = useAudioPlayer(require('../../assets/sounds/go.mp3'));
+  const playerRest = useAudioPlayer(require('../../assets/sounds/rest.mp3'));
+  const cues = useIntervalCues({ tick: playerTick, go: playerGo, rest: playerRest, complete: playerComplete });
+
   // Interval tasks run on their own clock (IT P3.3); plain tasks keep the countdown above.
-  // The cards that follow plug in through this hook's callbacks (see useIntervalClock.js).
-  const intervalClock = useIntervalClock({ onDone: () => handleTaskComplete() });
+  // Sounds, voice and buzz hang off its callbacks (IT P3.5, see useIntervalCues.js).
+  const intervalClock = useIntervalClock({
+    onDone: () => {
+      cues.onDone();
+      handleTaskComplete();
+    },
+    onPhaseChange: cues.onPhaseChange,
+    onSecondChange: cues.onSecondChange,
+  });
 
   const tasks = planData?.tasks || [];
   const currentTask = tasks[currentTaskIndex];
@@ -194,6 +208,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     setTaskStartTime(null);
     timerStartedRef.current = false;
     intervalClock.stop();
+    cues.stopSpeech();
   }, [currentTaskIndex]);
 
   // Start session when component mounts
@@ -275,6 +290,9 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
       player30s.volume = 1.0;
       player10s.volume = 1.0;
       playerComplete.volume = 1.0;
+      playerTick.volume = 1.0;
+      playerGo.volume = 1.0;
+      playerRest.volume = 1.0;
       
       console.log('Audio configured successfully');
     } catch (error) {
@@ -374,6 +392,8 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
 
   const toggleTimer = () => {
     if (!timerActive) {
+      // Inside the tap, so iPhone Safari lets the cue sounds and voice play later (IT-S5 AC-8).
+      if (currentIntervals) cues.prime();
       startTimer();
     } else if (currentIntervals) {
       if (timerPaused) {
@@ -856,6 +876,24 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
               />
             </TouchableOpacity>
             
+            {currentIntervals && cues.speechAvailable && (
+              <TouchableOpacity
+                style={styles.voiceToggle}
+                onPress={cues.toggleVoice}
+                accessibilityRole="switch"
+                accessibilityLabel="Voice cues"
+                accessibilityState={{ checked: cues.voiceOn }}
+                aria-checked={cues.voiceOn}
+              >
+                <Ionicons
+                  name={cues.voiceOn ? 'volume-high' : 'volume-mute'}
+                  size={18}
+                  color={Colors.primary}
+                />
+                <Text style={styles.voiceToggleText}>{cues.voiceOn ? 'Voice on' : 'Voice off'}</Text>
+              </TouchableOpacity>
+            )}
+
             {currentIntervals && timerActive && intervalClock.clock ? (
               <IntervalPanel
                 clock={intervalClock.clock}
@@ -1061,6 +1099,16 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  voiceToggle: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 44,
+    minHeight: 44,
+  },
+  voiceToggleText: {
+    ...labelFor(Layout.fontSize.xs),
+    color: Colors.textSecondary,
   },
   timerInfo: {
     flex: 1,
