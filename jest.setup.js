@@ -20,6 +20,12 @@ jest.mock('expo-audio', () => ({
   setAudioModeAsync: jest.fn().mockResolvedValue(undefined),
 }));
 
+// The training screen reads and writes the Voice cues preference (IT P3.5). Importing the real
+// module throws without a native build, so every suite gets the package's own in-memory mock.
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
+);
+
 // Slow CI runners can exceed the 1s default for findBy*/waitFor on first render.
 const { configure } = require('@testing-library/react-native');
 configure({ asyncUtilTimeout: 5000 });

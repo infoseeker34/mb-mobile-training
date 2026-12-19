@@ -22,6 +22,7 @@ export default function useIntervalClock({ onDone, onPhaseChange, onSecondChange
   const pollRef = useRef(null);
   const lastKeyRef = useRef(null);
   const lastPhaseRef = useRef(null);
+  const lastSecondRef = useRef(null);
   const callbacks = useRef({});
   callbacks.current = { onDone, onPhaseChange, onSecondChange };
 
@@ -39,10 +40,14 @@ export default function useIntervalClock({ onDone, onPhaseChange, onSecondChange
     const previousKey = lastKeyRef.current;
     lastKeyRef.current = key;
     setClock(c);
+    const second = Math.ceil(c.remainingMs / 1000);
+    const secondChanged = lastSecondRef.current !== second;
+    lastSecondRef.current = second;
     if (lastPhaseRef.current !== c.phaseIndex) {
       lastPhaseRef.current = c.phaseIndex;
       callbacks.current.onPhaseChange?.(c);
-    } else if (previousKey && !c.done) {
+    } else if (previousKey && !c.done && secondChanged) {
+      // not on a pause or resume: the shown second is the same, so no second tick
       callbacks.current.onSecondChange?.(c);
     }
     if (c.done) {
@@ -56,6 +61,7 @@ export default function useIntervalClock({ onDone, onPhaseChange, onSecondChange
     stateRef.current = null;
     lastKeyRef.current = null;
     lastPhaseRef.current = null;
+    lastSecondRef.current = null;
     setClock(null);
   }, []);
 
@@ -67,6 +73,7 @@ export default function useIntervalClock({ onDone, onPhaseChange, onSecondChange
     stateRef.current = startClock(schedule);
     lastKeyRef.current = null;
     lastPhaseRef.current = null;
+    lastSecondRef.current = null;
     poll();
     pollRef.current = setInterval(poll, POLL_MS);
     return true;
