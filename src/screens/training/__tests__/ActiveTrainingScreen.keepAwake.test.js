@@ -53,7 +53,7 @@ beforeEach(() => {
   jest.spyOn(console, 'log').mockImplementation(() => {});
   jest.spyOn(console, 'error').mockImplementation(() => {});
   activateKeepAwakeAsync.mockReset().mockResolvedValue(undefined);
-  deactivateKeepAwake.mockReset();
+  deactivateKeepAwake.mockReset().mockResolvedValue(undefined);
   removeListener = jest.fn();
   appStateListener = null;
   jest.spyOn(AppState, 'addEventListener').mockImplementation((type, fn) => {
@@ -121,6 +121,46 @@ describe('keep the screen awake during a session', () => {
     const view = await mount(plan([item()]));
     expect(screen.getAllByText('Form Shooting').length).toBeGreaterThan(0);
     expect(() => view.unmount()).not.toThrow();
+  });
+
+  it('AC-4: a release that rejects (web, no lock taken: ERR_KEEP_AWAKE_TAG_INVALID) is not an unhandled rejection', async () => {
+    activateKeepAwakeAsync.mockRejectedValue(new Error('unsupported'));
+    deactivateKeepAwake.mockRejectedValue(new Error('ERR_KEEP_AWAKE_TAG_INVALID'));
+    const unhandled = jest.fn();
+    process.on('unhandledRejection', unhandled);
+    const view = await mount(plan([item()]));
+    view.unmount();
+    await new Promise((resolve) => setImmediate(resolve));
+    process.removeListener('unhandledRejection', unhandled);
+    expect(deactivateKeepAwake).toHaveBeenCalledWith(TAG);
+    expect(unhandled).not.toHaveBeenCalled();
+  });
+
+  it('AC-3: leaving before activation resolves releases the lock once it is taken', async () => {
+    let resolveActivate;
+    activateKeepAwakeAsync.mockReturnValue(new Promise((resolve) => { resolveActivate = resolve; }));
+    const view = await mount(plan([item()]));
+    view.unmount();
+    deactivateKeepAwake.mockClear();
+    await act(async () => { resolveActivate(); });
+    expect(deactivateKeepAwake).toHaveBeenCalledWith(TAG);
+  });
+
+  it('AC-3: a session still on screen is not released when a pending activation resolves', async () => {
+    let resolveActivate;
+    activateKeepAwakeAsync.mockReturnValue(new Promise((resolve) => { resolveActivate = resolve; }));
+    await mount(plan([item()]));
+    await act(async () => { resolveActivate(); });
+    expect(deactivateKeepAwake).not.toHaveBeenCalled();
+  });
+
+  it('does not keep the screen awake on the start-refusal screen', async () => {
+    apiClient.post.mockRejectedValue(
+      Object.assign(new Error('gone'), { response: { status: 404, data: { status: 'error', message: 'gone' } } })
+    );
+    await mount(plan([item()]));
+    expect(screen.queryByText('icon:play')).toBeNull();
+    expect(deactivateKeepAwake).toHaveBeenCalledWith(TAG);
   });
 
   it('AC-5: returning to active mid-session activates keep-awake again', async () => {
