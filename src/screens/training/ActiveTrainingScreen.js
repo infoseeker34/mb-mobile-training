@@ -12,7 +12,8 @@ import {
   TouchableOpacity, 
   ActivityIndicator,
   Dimensions,
-  ScrollView
+  ScrollView,
+  AppState
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -21,6 +22,7 @@ import DirectVideoPlayer from '../../components/common/DirectVideoPlayer';
 import ProtectedVideoPlayer from '../../components/common/ProtectedVideoPlayer';
 import { protectedVideoOf } from '../../components/common/protectedMedia';
 import { useAudioPlayer, setAudioModeAsync } from 'expo-audio';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import apiClient from '../../services/api/apiClient';
 import planApi from '../../services/api/planApi';
 import Glyph from '../../components/common/Glyph';
@@ -32,6 +34,19 @@ import { estimateSessionXP, itemKey, serverTotalXP } from './sessionXp';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const VIDEO_HEIGHT = SCREEN_WIDTH * 0.5; // Optimized for space usage
+
+const KEEP_AWAKE_TAG = 'training-session';
+
+// Keep-awake is a nicety: a rejection or a missing module must never reach the player.
+// The module's calls are async (on web, releasing with no lock taken rejects), so catch both ways.
+const attempt = (call) => {
+  try {
+    return Promise.resolve(call());
+  } catch (e) {
+    return Promise.reject(e);
+  }
+};
+const releaseScreen = () => attempt(() => deactivateKeepAwake(KEEP_AWAKE_TAG)).catch(() => {});
 
 const START_FAILURE_COPY = {
   assignment: {
@@ -119,6 +134,29 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
       setLoadingPlan(false);
     }
   };
+
+  // Keep the screen on while a session is on screen; release it on the summary or when leaving.
+  // Browsers drop a wake lock when the page is hidden, so activate again on every return to 'active'.
+  const sessionOnScreen = !!planData && !startFailure && !allTasksComplete;
+  useEffect(() => {
+    if (!sessionOnScreen) return undefined;
+    let released = false;
+    const keepScreenOn = () => {
+      attempt(() => activateKeepAwakeAsync(KEEP_AWAKE_TAG))
+        // The player left before the lock was taken: let it go now.
+        .then(() => { if (released) releaseScreen(); })
+        .catch(() => {});
+    };
+    keepScreenOn();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') keepScreenOn();
+    });
+    return () => {
+      released = true;
+      subscription.remove();
+      releaseScreen();
+    };
+  }, [sessionOnScreen]);
 
   // Cancel a pending auto-finish when the screen goes away
   useEffect(() => () => clearTimeout(autoFinishRef.current), []);
