@@ -60,6 +60,15 @@ export default {
   buttonSecondaryPressed: palette.smoke,
   buttonDisabled: palette.smokeboxGrey,
 
+  // Interval phases (existing palette values only, decided Q1 (a))
+  work: palette.fireboxOrange,
+  onWork: palette.coalBlack,
+  rest: palette.iron,
+  onRest: palette.steamWhite,
+  getReady: palette.iron,
+  getReadyBorder: palette.fireboxOrange,
+  onGetReady: palette.steamWhite,
+
   // Special Features
   achievementGold: palette.brass,
 

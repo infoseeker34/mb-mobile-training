@@ -31,6 +31,9 @@ import Layout from '../../constants/Layout';
 import Typography, { labelFor } from '../../constants/Typography';
 import { useBrandColors } from '../../contexts/BrandThemeContext';
 import { estimateSessionXP, itemKey, serverTotalXP } from './sessionXp';
+import useIntervalClock from './useIntervalClock';
+import IntervalPanel from './IntervalPanel';
+import { intervalsOf, summaryOf, totalClockOf, visibleReps } from './intervalDisplay';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const VIDEO_HEIGHT = SCREEN_WIDTH * 0.5; // Optimized for space usage
@@ -108,8 +111,13 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   // Using beep for completion since horn.mp3 is corrupted
   const playerComplete = useAudioPlayer(require('../../assets/sounds/beep.mp3'));
 
+  // Interval tasks run on their own clock (IT P3.3); plain tasks keep the countdown above.
+  // The cards that follow plug in through this hook's callbacks (see useIntervalClock.js).
+  const intervalClock = useIntervalClock({ onDone: () => handleTaskComplete() });
+
   const tasks = planData?.tasks || [];
   const currentTask = tasks[currentTaskIndex];
+  const currentIntervals = intervalsOf(currentTask);
   const isLastTask = currentTaskIndex === tasks.length - 1;
   const allTasksComplete = currentTaskIndex >= tasks.length;
 
@@ -175,6 +183,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     // Reset task start time for new task
     setTaskStartTime(null);
     timerStartedRef.current = false;
+    intervalClock.stop();
   }, [currentTaskIndex]);
 
   // Start session when component mounts
@@ -322,7 +331,16 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   };
 
   const startTimer = () => {
-    if (currentTask) {
+    if (currentTask && currentIntervals) {
+      // The interval clock owns the time; the one-second countdown stays idle (timeRemaining 0).
+      setTimeRemaining(0);
+      timeRemainingRef.current = 0;
+      timerStartedRef.current = true;
+      intervalClock.start(currentIntervals);
+      setTimerActive(true);
+      setTimerPaused(false);
+      setTaskStartTime(new Date());
+    } else if (currentTask) {
       setTimeRemaining(currentTask.timeTarget * 60); // Convert minutes to seconds
       timeRemainingRef.current = currentTask.timeTarget * 60;
       timerStartedRef.current = true;
@@ -337,6 +355,9 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     if (!timerActive) {
       startTimer();
     } else {
+      if (currentIntervals) {
+        if (timerPaused) intervalClock.resume(); else intervalClock.pause();
+      }
       setTimerPaused(!timerPaused);
     }
   };
@@ -353,9 +374,12 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
 
   // Record the minutes the timer actually ran for the item that is ending (0 if it never started).
   const recordTimeTrained = () => {
-    const trainedSeconds = timerStartedRef.current
-      ? Math.max(currentTask.timeTarget * 60 - timeRemainingRef.current, 0)
-      : 0;
+    const intervalSeconds = currentIntervals ? intervalClock.trainedSeconds() : null;
+    const trainedSeconds = intervalSeconds !== null
+      ? intervalSeconds
+      : timerStartedRef.current
+        ? Math.max(currentTask.timeTarget * 60 - timeRemainingRef.current, 0)
+        : 0;
     minutesTrainedRef.current[itemKey(currentTask)] = Math.round((trainedSeconds / 60) * 100) / 100;
   };
 
@@ -465,6 +489,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
     console.error('❌ Error starting training session:', error.message);
     clearTimeout(autoFinishRef.current);
     autoFinishRef.current = null;
+    intervalClock.stop();
     setTimerActive(false);
     const status = error.response?.status;
     if (status === 404) {
@@ -482,6 +507,7 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
   // Start over from the first task once a retried start works.
   const retryStart = async () => {
     setStartFailure(null);
+    intervalClock.stop();
     setCurrentTaskIndex(0);
     setCompletedTasks([]);
     setSkippedTasks([]);
@@ -774,27 +800,40 @@ const ActiveTrainingScreen = ({ route, navigation }) => {
               />
             </TouchableOpacity>
             
+            {currentIntervals && timerActive && intervalClock.clock ? (
+              <IntervalPanel
+                clock={intervalClock.clock}
+                rounds={currentIntervals.rounds}
+                nextTaskName={tasks[currentTaskIndex + 1]?.name}
+              />
+            ) : (
             <View style={styles.timerInfo}>
               <Text style={styles.timerLabel}>
                 {timerActive ? (timerPaused ? 'Paused' : 'Time Remaining') : 'Target'}
               </Text>
               <Text style={styles.timerDisplay}>
-                {timerActive ? formatTime(timeRemaining) : `${currentTask?.timeTarget || 0} min`}
+                {currentIntervals
+                  ? totalClockOf(currentIntervals)
+                  : timerActive ? formatTime(timeRemaining) : `${currentTask?.timeTarget || 0} min`}
               </Text>
+              {currentIntervals && !timerActive && (
+                <Text style={styles.timerLabel}>{summaryOf(currentIntervals)}</Text>
+              )}
               {!timerActive && (
                 <Text style={styles.timerHint} accessibilityRole="text">
                   Start the timer to earn steam for this task.
                 </Text>
               )}
             </View>
+            )}
           </View>
 
-          {!!currentTask?.reps && (
+          {!!visibleReps(currentTask) && (
             <Text
               style={styles.repsText}
-              accessibilityLabel={`Reps: ${currentTask.reps}`}
+              accessibilityLabel={`Reps: ${visibleReps(currentTask)}`}
             >
-              {currentTask.reps}
+              {visibleReps(currentTask)}
             </Text>
           )}
 
