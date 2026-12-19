@@ -8,6 +8,7 @@ import { useAudioPlayer } from 'expo-audio';
 import ActiveTrainingScreen from '../ActiveTrainingScreen';
 import apiClient from '../../../services/api/apiClient';
 import { intervalPlan, intervalItem, plainItem } from '../__fixtures__/intervalPlan';
+import { removeVibrate, restoreWebGlobals } from '../__fixtures__/webGlobals';
 
 // Each sound file is a distinct token, so a test can tell which player a screen asked for.
 jest.mock('../../../assets/sounds/tick.mp3', () => 'tick', { virtual: false });
@@ -75,8 +76,7 @@ afterEach(() => {
   jest.useRealTimers();
   jest.restoreAllMocks();
   Platform.OS = 'ios';
-  delete global.speechSynthesis;
-  delete global.navigator.vibrate;
+  restoreWebGlobals();
 });
 
 describe('interval cues on the screen', () => {
@@ -172,6 +172,20 @@ describe('interval cues on the screen', () => {
 });
 
 describe('pausing', () => {
+  it('a pause and resume in the last 3 s of a phase does not repeat the tick', async () => {
+    await mount(intervalPlan());
+    await startTimer();
+    await advance(2000); // 3 s left: one tick
+    expect(plays('tick')).toBe(1);
+    fireEvent.press(screen.getByLabelText('Pause intervals'));
+    await advance(500);
+    fireEvent.press(screen.getByLabelText('Resume intervals'));
+    await advance(100);
+    expect(plays('tick')).toBe(1);
+    await advance(1000); // 2 s left: the next tick
+    expect(plays('tick')).toBe(2);
+  });
+
   it('AC-4: pausing (button or leaving the app) drops a spoken cue that has not started and stops speech', async () => {
     await mount(intervalPlan());
     await startTimer();
@@ -234,7 +248,7 @@ describe('web without speech or vibration (AC-T2)', () => {
   it('AC-T2: a full interval task completes with no thrown error and no toggle', async () => {
     Platform.OS = 'web';
     delete global.speechSynthesis;
-    delete global.navigator.vibrate;
+    removeVibrate();
     await mount(intervalPlan([intervalItem()]));
     expect(screen.queryByLabelText('Voice cues')).toBeNull();
     await startTimer();

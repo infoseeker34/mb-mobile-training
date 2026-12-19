@@ -30,6 +30,17 @@ const safely = (fn) => {
   try { return fn(); } catch (e) { return undefined; }
 };
 
+// expo-speech's web functions are async, so a missing speechSynthesis rejects instead of throwing:
+// catch both. Speech is only touched where it was found to exist.
+const speech = (isAvailable, fn) => {
+  if (!isAvailable()) return;
+  try {
+    Promise.resolve(fn()).catch(() => {});
+  } catch (e) {
+    // no speech engine: the sounds still play
+  }
+};
+
 const playFromStart = (player) => safely(() => {
   player.seekTo(0);
   player.play();
@@ -72,7 +83,7 @@ export default function useIntervalCues(players) {
 
   const stopSpeech = useCallback(() => {
     cancelPending();
-    safely(() => Speech.stop());
+    speech(() => speechRef.current, () => Speech.stop());
   }, []);
 
   useEffect(() => stopSpeech, [stopSpeech]);
@@ -93,7 +104,7 @@ export default function useIntervalCues(players) {
       player.seekTo(0);
     }));
     Object.values(playersRef.current || {}).forEach((player) => safely(() => { player.volume = 1; }));
-    safely(() => Speech.speak('', { volume: 0 }));
+    speech(() => speechRef.current, () => Speech.speak('', { volume: 0 }));
   }, []);
 
   const onSecondChange = useCallback((clock) => {
@@ -116,8 +127,8 @@ export default function useIntervalCues(players) {
     pendingRef.current = setTimeout(() => {
       pendingRef.current = null;
       if (!voiceRef.current) return;
-      safely(() => Speech.stop());
-      safely(() => Speech.speak(words, { rate: 1.05 }));
+      speech(() => speechRef.current, () => Speech.stop());
+      speech(() => speechRef.current, () => Speech.speak(words, { rate: 1.05 }));
     }, delay);
   }, []);
 

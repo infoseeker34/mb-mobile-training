@@ -5,6 +5,7 @@ import * as Speech from 'expo-speech';
 import * as Haptics from 'expo-haptics';
 import useIntervalCues from '../useIntervalCues';
 import { vibrate } from '../vibrate';
+import { setVibrate, removeVibrate, restoreWebGlobals } from '../__fixtures__/webGlobals';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
@@ -14,6 +15,12 @@ jest.mock('expo-speech', () => ({
   stop: jest.fn(),
   getAvailableVoicesAsync: jest.fn(),
 }));
+
+// expo-speech's web functions are async: with no speechSynthesis they reject, they don't throw.
+const rejectLikeWeb = () => Promise.reject(new TypeError("Cannot read properties of undefined (reading 'speak')"));
+const unhandled = [];
+const onUnhandled = (reason) => unhandled.push(reason);
+const flushRejections = async () => { await new Promise((r) => setImmediate(r)); };
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn().mockResolvedValue(undefined),
   ImpactFeedbackStyle: { Heavy: 'heavy' },
@@ -51,8 +58,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   jest.useRealTimers();
-  delete global.speechSynthesis;
-  delete global.navigator.vibrate;
+  restoreWebGlobals();
 });
 
 describe('ticks (AC-1)', () => {
@@ -217,15 +223,16 @@ describe('vibration (AC-7)', () => {
 
   it('AC-7: on web it uses navigator.vibrate where it exists', () => {
     Platform.OS = 'web';
-    global.navigator.vibrate = jest.fn();
+    const buzz = jest.fn();
+    setVibrate(buzz);
     vibrate();
-    expect(global.navigator.vibrate).toHaveBeenCalledWith(150);
+    expect(buzz).toHaveBeenCalledWith(150);
     expect(Haptics.impactAsync).not.toHaveBeenCalled();
   });
 
   it('AC-7: on web without navigator.vibrate (iPhone Safari) nothing happens and nothing throws', () => {
     Platform.OS = 'web';
-    delete global.navigator.vibrate;
+    removeVibrate();
     expect(() => vibrate()).not.toThrow();
     expect(Haptics.impactAsync).not.toHaveBeenCalled();
   });
@@ -257,11 +264,55 @@ describe('priming (AC-8)', () => {
   });
 });
 
+describe('speech that rejects like the web build (AC-T2)', () => {
+  beforeEach(() => {
+    unhandled.length = 0;
+    process.on('unhandledRejection', onUnhandled);
+    Speech.speak.mockImplementation(rejectLikeWeb);
+    Speech.stop.mockImplementation(rejectLikeWeb);
+    Speech.getAvailableVoicesAsync.mockImplementation(rejectLikeWeb);
+  });
+  afterEach(() => process.off('unhandledRejection', onUnhandled));
+
+  it('AC-T2: where speech is unavailable, mount, prime, a phase change and unmount never call expo-speech or reject', async () => {
+    jest.useRealTimers();
+    Platform.OS = 'web';
+    delete global.speechSynthesis;
+    Speech.speak.mockClear();
+    Speech.stop.mockClear();
+    const view = renderHook(() => useIntervalCues(players));
+    await act(async () => {});
+    act(() => { view.result.current.prime(); });
+    view.result.current.onPhaseChange(clockOf('work', 1, 30000));
+    view.result.current.stopSpeech();
+    view.unmount();
+    await flushRejections();
+    expect(Speech.speak).not.toHaveBeenCalled();
+    expect(Speech.stop).not.toHaveBeenCalled();
+    expect(unhandled).toEqual([]);
+  });
+
+  it('AC-T2: where speech exists but rejects, every call is caught', async () => {
+    jest.useRealTimers();
+    Speech.getAvailableVoicesAsync.mockResolvedValue([{ identifier: 'v' }]);
+    const view = renderHook(() => useIntervalCues(players));
+    await act(async () => {});
+    act(() => { view.result.current.prime(); });
+    view.result.current.onPhaseChange(clockOf('work', 1, 30000));
+    await new Promise((r) => setTimeout(r, 400));
+    view.result.current.toggleVoice();
+    view.unmount();
+    await flushRejections();
+    expect(Speech.speak).toHaveBeenCalled();
+    expect(unhandled).toEqual([]);
+  });
+});
+
 describe('missing capabilities never throw (AC-T2)', () => {
   it('AC-T2: web with speechSynthesis and navigator.vibrate removed, a full run of events', async () => {
     Platform.OS = 'web';
     delete global.speechSynthesis;
-    delete global.navigator.vibrate;
+    removeVibrate();
     Speech.speak.mockImplementation(() => { throw new Error('no speechSynthesis'); });
     const { result } = await mountCues();
     expect(() => {
