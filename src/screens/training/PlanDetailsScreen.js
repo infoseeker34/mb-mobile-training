@@ -31,6 +31,7 @@ import Colors from '../../constants/Colors';
 import Layout from '../../constants/Layout';
 import Typography, { labelFor } from '../../constants/Typography';
 import { useBrandColors } from '../../contexts/BrandThemeContext';
+import { intervalsOf, intervalMeta, visibleReps } from './intervalDisplay';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const VIDEO_HEIGHT = SCREEN_WIDTH * 0.5625; // 16:9 aspect ratio
@@ -277,16 +278,20 @@ const PlanDetailsScreen = ({ route, navigation }) => {
         <View style={styles.taskMeta}>
           <View style={styles.taskMetaItem}>
             <Ionicons name="time-outline" size={16} color={Colors.primary} />
-            <Text style={styles.taskMetaText}>{task.timeTarget} min</Text>
+            {intervalsOf(task) ? (
+              <Text style={styles.taskMetaText}>{intervalMeta(intervalsOf(task))}</Text>
+            ) : (
+              <Text style={styles.taskMetaText}>{task.timeTarget} min</Text>
+            )}
           </View>
           <View style={styles.taskMetaItem}>
             <Ionicons name="trophy-outline" size={16} color={Colors.primary} />
             <Text style={styles.taskMetaText}>{totalXp} steam</Text>
           </View>
-          {!!task.reps && (
+          {!!visibleReps(task) && (
             <View style={styles.taskMetaItem}>
               <Ionicons name="repeat-outline" size={16} color={Colors.primary} />
-              <Text style={styles.taskMetaText}>Reps: {task.reps}</Text>
+              <Text style={styles.taskMetaText}>Reps: {visibleReps(task)}</Text>
             </View>
           )}
         </View>
