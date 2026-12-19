@@ -150,10 +150,10 @@ describe('interval task running', () => {
   it('Pause button freezes the interval clock and Resume continues it', async () => {
     await start();
     await advance(2000);
-    fireEvent.press(screen.getByLabelText('Pause timer'));
+    fireEvent.press(screen.getByLabelText('Pause intervals'));
     await advance(10000);
     expect(text('0:03')).toBeOnTheScreen();
-    fireEvent.press(screen.getByLabelText('Resume timer'));
+    fireEvent.press(screen.getByLabelText('Resume intervals'));
     await advance(1000);
     expect(text('0:02')).toBeOnTheScreen();
   });
